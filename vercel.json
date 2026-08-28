@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/auth/:path*",
-      "destination": "https://ep-rough-morning-auagibr4.neonauth.c-10.us-east-1.aws.neon.tech/neondb/auth/:path*"
+      "destination": "/api/auth-proxy?path=:path*"
     },
     {
       "source": "/:path((?!api/).*)",
