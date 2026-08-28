@@ -1,0 +1,15 @@
+import { db } from "./_lib/db.js";
+import { requireSession } from "./_lib/auth.js";
+
+export default async function handler(req, res) {
+  if (req.method !== "DELETE") {
+    res.setHeader("Allow", "DELETE");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+  const auth = await requireSession(req, res);
+  if (!auth) return;
+  const sql = db();
+  await sql.query(`DELETE FROM neon_auth."user" WHERE id = $1`, [auth.user.id]);
+  res.setHeader("Set-Cookie", "better-auth.session_token=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
+  return res.status(200).json({ deleted: true });
+}

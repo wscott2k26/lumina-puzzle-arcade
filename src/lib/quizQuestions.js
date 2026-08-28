@@ -1,0 +1,98 @@
+export const QUESTIONS = [
+  {
+    key: "science", name: "Science", questions: [
+      { q: "What planet is known as the Red Planet?", options: ["Venus", "Mars", "Jupiter", "Saturn"], answer: 1 },
+      { q: "What is the chemical symbol for gold?", options: ["Au", "Ag", "Gd", "Go"], answer: 0 },
+      { q: "How many bones are in the adult human body?", options: ["206", "201", "198", "212"], answer: 0 },
+      { q: "What gas do plants absorb from the atmosphere?", options: ["Oxygen", "Carbon dioxide", "Nitrogen", "Hydrogen"], answer: 1 },
+      { q: "What is the largest organ in the human body?", options: ["Liver", "Brain", "Skin", "Heart"], answer: 2 },
+      { q: "What is the speed of light approximately?", options: ["300,000 km/s", "150,000 km/s", "30,000 km/s", "3,000 km/s"], answer: 0 },
+      { q: "Who developed the theory of relativity?", options: ["Newton", "Einstein", "Tesla", "Darwin"], answer: 1 },
+      { q: "What is the hardest natural substance on Earth?", options: ["Iron", "Diamond", "Quartz", "Gold"], answer: 1 },
+    ],
+  },
+  {
+    key: "history", name: "History", questions: [
+      { q: "In which year did World War II end?", options: ["1943", "1944", "1945", "1946"], answer: 2 },
+      { q: "Who was the first President of the United States?", options: ["Jefferson", "Washington", "Lincoln", "Adams"], answer: 1 },
+      { q: "The Great Wall was built to defend against which group?", options: ["Mongols", "Romans", "Persians", "Japanese"], answer: 0 },
+      { q: "Which civilization built the pyramids of Giza?", options: ["Romans", "Greeks", "Egyptians", "Mayans"], answer: 2 },
+      { q: "Who painted the Mona Lisa?", options: ["Van Gogh", "Picasso", "Da Vinci", "Michelangelo"], answer: 2 },
+      { q: "In what year did the Berlin Wall fall?", options: ["1987", "1989", "1991", "1993"], answer: 1 },
+      { q: "Who was known as the 'Iron Lady'?", options: ["Thatcher", "Queen Elizabeth", "Indira Gandhi", "Merkel"], answer: 0 },
+      { q: "Which empire was ruled by Julius Caesar?", options: ["Greek", "Roman", "Ottoman", "Persian"], answer: 1 },
+    ],
+  },
+  {
+    key: "geography", name: "Geography", questions: [
+      { q: "What is the capital of Australia?", options: ["Sydney", "Melbourne", "Canberra", "Perth"], answer: 2 },
+      { q: "Which is the largest ocean on Earth?", options: ["Atlantic", "Indian", "Arctic", "Pacific"], answer: 3 },
+      { q: "Mount Everest is in which mountain range?", options: ["Andes", "Alps", "Himalayas", "Rockies"], answer: 2 },
+      { q: "What is the smallest country in the world?", options: ["Monaco", "Vatican City", "San Marino", "Malta"], answer: 1 },
+      { q: "Which river is the longest in the world?", options: ["Amazon", "Nile", "Yangtze", "Mississippi"], answer: 1 },
+      { q: "What continent is the Sahara Desert on?", options: ["Asia", "Africa", "Australia", "South America"], answer: 1 },
+      { q: "Which country has the most natural lakes?", options: ["Canada", "Russia", "USA", "Brazil"], answer: 0 },
+      { q: "What is the capital of Japan?", options: ["Osaka", "Kyoto", "Tokyo", "Nagoya"], answer: 2 },
+    ],
+  },
+  {
+    key: "sports", name: "Sports", questions: [
+      { q: "How many players are on a soccer team on the field?", options: ["9", "10", "11", "12"], answer: 2 },
+      { q: "In which sport would you perform a slam dunk?", options: ["Tennis", "Basketball", "Golf", "Baseball"], answer: 1 },
+      { q: "How often are the Summer Olympics held?", options: ["Every 2 years", "Every 3 years", "Every 4 years", "Every 5 years"], answer: 2 },
+      { q: "What color is the center of an archery target?", options: ["White", "Black", "Blue", "Gold"], answer: 3 },
+      { q: "In tennis, a score of zero is called?", options: ["Zero", "Nil", "Love", "Duck"], answer: 2 },
+      { q: "How many holes are on a standard golf course?", options: ["9", "12", "18", "24"], answer: 2 },
+      { q: "Who won the first FIFA World Cup in 1930?", options: ["Brazil", "Uruguay", "Argentina", "Italy"], answer: 1 },
+      { q: "How long is a standard marathon?", options: ["21.1 km", "30 km", "42.195 km", "50 km"], answer: 2, fact: "The official marathon distance is 42.195 kilometers, or 26.2 miles." },
+    ],
+  },
+  {
+    key: "movies", name: "Movies", questions: [
+      { q: "Who directed the movie 'Jaws'?", options: ["Spielberg", "Lucas", "Scorsese", "Coppola"], answer: 0 },
+      { q: "Which movie features Jack Dawson?", options: ["Titanic", "Avatar", "The Notebook", "Inception"], answer: 0 },
+      { q: "Who played Jack Sparrow?", options: ["Brad Pitt", "Johnny Depp", "Tom Cruise", "DiCaprio"], answer: 1 },
+      { q: "Where would you hear 'May the Force be with you'?", options: ["Star Trek", "Star Wars", "Avatar", "Matrix"], answer: 1 },
+      { q: "Which animated film features a snowman named Olaf?", options: ["Moana", "Frozen", "Tangled", "Brave"], answer: 1 },
+      { q: "Who directed 'Pulp Fiction'?", options: ["Tarantino", "Scorsese", "Spielberg", "Fincher"], answer: 0 },
+      { q: "Which film won the first Best Picture Oscar?", options: ["Wings", "Sunrise", "Metropolis", "The Jazz Singer"], answer: 0 },
+      { q: "Who directed 'The Godfather'?", options: ["Scorsese", "Coppola", "Spielberg", "Lucas"], answer: 1 },
+    ],
+  },
+  {
+    key: "music", name: "Music", questions: [
+      { q: "How many strings does a standard guitar have?", options: ["4", "5", "6", "7"], answer: 2 },
+      { q: "Which band performed 'Bohemian Rhapsody'?", options: ["The Beatles", "Queen", "Led Zeppelin", "The Who"], answer: 1 },
+      { q: "What instrument has 88 keys?", options: ["Organ", "Piano", "Harp", "Accordion"], answer: 1 },
+      { q: "Who is known as the 'King of Pop'?", options: ["Elvis", "Michael Jackson", "Prince", "Bieber"], answer: 1 },
+      { q: "Who sang 'Like a Rolling Stone'?", options: ["Bob Dylan", "The Beatles", "Rolling Stones", "Elvis"], answer: 0 },
+      { q: "How many members are in the band BTS?", options: ["5", "6", "7", "8"], answer: 2 },
+      { q: "Who wrote the 'Moonlight Sonata'?", options: ["Mozart", "Beethoven", "Bach", "Chopin"], answer: 1 },
+      { q: "What genre originated in Jamaica?", options: ["Jazz", "Reggae", "Blues", "Salsa"], answer: 1 },
+    ],
+  },
+  {
+    key: "food", name: "Food", questions: [
+      { q: "What is the main ingredient in guacamole?", options: ["Tomato", "Avocado", "Pepper", "Onion"], answer: 1 },
+      { q: "Which country is the origin of pizza?", options: ["France", "Greece", "Italy", "Spain"], answer: 2 },
+      { q: "What spice comes from the Crocus flower?", options: ["Cinnamon", "Saffron", "Turmeric", "Paprika"], answer: 1 },
+      { q: "What is sushi traditionally wrapped in?", options: ["Rice paper", "Seaweed", "Lettuce", "Bread"], answer: 1 },
+      { q: "Which fruit is dried to make a prune?", options: ["Plum", "Apricot", "Fig", "Date"], answer: 0, fact: "Prunes are dried plums." },
+      { q: "What is the main ingredient in tofu?", options: ["Soybeans", "Rice", "Wheat", "Corn"], answer: 0 },
+      { q: "Which country invented french fries?", options: ["France", "Belgium", "USA", "Germany"], answer: 1 },
+      { q: "Paella is most closely associated with which Spanish city?", options: ["Valencia", "Bilbao", "Seville", "Madrid"], answer: 0, fact: "Paella originated in the Valencia region of Spain." },
+    ],
+  },
+  {
+    key: "tech", name: "Technology", questions: [
+      { q: "Who co-founded Apple with Steve Jobs?", options: ["Bill Gates", "Steve Wozniak", "Tim Cook", "Jeff Bezos"], answer: 1 },
+      { q: "What does 'CPU' stand for?", options: ["Computer Processing Unit", "Central Processing Unit", "Central Power Unit", "Computer Power Unit"], answer: 1 },
+      { q: "Which company developed Android?", options: ["Apple", "Microsoft", "Google", "Samsung"], answer: 2 },
+      { q: "What does 'HTTP' stand for?", options: ["HyperText Transfer Protocol", "High Transfer Text Protocol", "HyperText Transmission Protocol", "Hyper Transfer Text Process"], answer: 0 },
+      { q: "Which company introduced the Model S electric sedan?", options: ["Tesla", "Toyota", "Ford", "Volvo"], answer: 0, fact: "Tesla began customer deliveries of the Model S in 2012." },
+      { q: "What year was the first iPhone released?", options: ["2005", "2006", "2007", "2008"], answer: 2 },
+      { q: "What does 'AI' stand for?", options: ["Artificial Intelligence", "Automated Intelligence", "Applied Intelligence", "Active Intelligence"], answer: 0 },
+      { q: "Which language is used for web styling?", options: ["HTML", "CSS", "Python", "Java"], answer: 1 },
+    ],
+  },
+];
