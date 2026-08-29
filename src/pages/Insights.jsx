@@ -1,3 +1,4 @@
+import { apiUrl } from "@/lib/api";
 import { useEffect, useMemo, useState } from "react";
 import { Brain, ChevronRight, Sparkles, Target, TrendingUp } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -37,7 +38,7 @@ export default function Insights() {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
     setLoading(true);
-    fetch("/api/insights", {
+    fetch(apiUrl("/api/insights"), {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },

@@ -1,7 +1,9 @@
+import { applyCors } from "./_lib/cors.js";
 import { db } from "./_lib/db.js";
 import { requireSession } from "./_lib/auth.js";
 
 export default async function handler(req, res) {
+  if (applyCors(req, res)) return;
   if (req.method !== "DELETE") {
     res.setHeader("Allow", "DELETE");
     return res.status(405).json({ error: "Method not allowed" });

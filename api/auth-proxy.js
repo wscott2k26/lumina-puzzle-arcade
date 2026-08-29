@@ -1,3 +1,4 @@
+import { applyCors } from "./_lib/cors.js";
 import { NEON_AUTH_URL } from "./_lib/config.js";
 
 function pathFromQuery(value) {
@@ -12,6 +13,7 @@ function sanitizeSetCookie(cookie) {
 }
 
 export default async function handler(req, res) {
+  if (applyCors(req, res)) return;
   const path = pathFromQuery(req.query?.path);
   if (!path) return res.status(404).json({ error: "Auth route not found" });
 

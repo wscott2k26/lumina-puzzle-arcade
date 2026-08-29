@@ -8,6 +8,7 @@ import AuthLayout from "@/components/AuthLayout";
 import GoogleIcon from "@/components/GoogleIcon";
 import { safeReturnTo } from "@/lib/authReturnTo";
 import { useAuth } from "@/lib/AuthContext";
+import { nativeGoogleAvailable } from "@/lib/nativeRuntime";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -16,6 +17,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const { user, isLoadingAuth, signInEmail, signInGoogle } = useAuth();
   const returnTo = safeReturnTo();
+  const googleAvailable = nativeGoogleAvailable();
 
   useEffect(() => {
     if (!isLoadingAuth && user) window.location.replace(returnTo);
@@ -50,9 +52,9 @@ export default function Login() {
 
   return (
     <AuthLayout icon={LogIn} title="Welcome back" subtitle="Sync your streak, XP and achievements on every device." footer={<>New to Lumina? <Link to={`/register?returnTo=${encodeURIComponent(returnTo)}`} className="font-black text-cyan-200 hover:text-white">Create an account</Link></>}>
-      <button type="button" onClick={handleGoogle} disabled={loading} className="group flex min-h-14 w-full items-center justify-center gap-3 rounded-[18px] border border-white/10 bg-white text-sm font-black text-indigo-950 shadow-xl transition active:scale-[.985] disabled:opacity-60">
+      {googleAvailable && <button type="button" onClick={handleGoogle} disabled={loading} className="group flex min-h-14 w-full items-center justify-center gap-3 rounded-[18px] border border-white/10 bg-white text-sm font-black text-indigo-950 shadow-xl transition active:scale-[.985] disabled:opacity-60">
         <GoogleIcon className="h-5 w-5" /> Continue with Google <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-      </button>
+      </button>}
       <div className="my-6 flex items-center gap-3"><div className="h-px flex-1 bg-white/10" /><span className="text-[9px] font-black uppercase tracking-[.22em] text-white/25">or email</span><div className="h-px flex-1 bg-white/10" /></div>
       {error && <div className="mb-4 rounded-2xl border border-rose-300/15 bg-rose-400/10 p-3 text-xs font-semibold text-rose-100">{error}</div>}
       <form onSubmit={handleSubmit} className="space-y-4">

@@ -1,3 +1,4 @@
+import { apiUrl } from "@/lib/api";
 import { useState } from "react";
 import { Accessibility, BookOpen, Brain, Calculator, CheckCircle2, Cloud, CloudOff, Flame, Grid2X2, LayoutGrid, Lightbulb, Loader2, LogOut, Lock, Shapes, Sparkles, Star, Target, Trash2, Trophy, UserCircle2, Zap } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
@@ -40,7 +41,7 @@ export default function Profile() {
     if (!deleteArmed) { setDeleteArmed(true); return; }
     setDeleting(true);
     try {
-      const response = await fetch("/api/account", { method: "DELETE", credentials: "include" });
+      const response = await fetch(apiUrl("/api/account"), { method: "DELETE", credentials: "include" });
       if (!response.ok) throw new Error();
       await logout();
       clearLocalProgress();

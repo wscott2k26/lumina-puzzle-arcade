@@ -1,3 +1,4 @@
+import { apiUrl } from "@/lib/api";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   ACHIEVEMENTS,
@@ -116,14 +117,14 @@ export function PlayerProvider({ children }) {
       saveDeck(date, "local", fallback);
     }
     setCloudState("syncing");
-    fetch("/api/player", { credentials: "include" })
+    fetch(apiUrl("/api/player"), { credentials: "include" })
       .then((res) => { if (!res.ok) throw new Error("Cloud profile unavailable"); return res.json(); })
       .then(async (data) => {
         if (cancelled) return;
         const merged = mergePlayerProgress(localForMerge, data?.progress || {});
         setPlayer(merged);
         playerRef.current = merged;
-        const saved = await fetch("/api/player", {
+        const saved = await fetch(apiUrl("/api/player"), {
           method: "PUT", credentials: "include", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ progress: merged }),
         });
@@ -137,7 +138,7 @@ export function PlayerProvider({ children }) {
   useEffect(() => {
     if (!isAuthenticated || !user?.id || cloudReadyRef.current !== user.id) return undefined;
     const timer = setTimeout(() => {
-      fetch("/api/player", {
+      fetch(apiUrl("/api/player"), {
         method: "PUT", credentials: "include", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ progress: playerRef.current }),
       }).then((res) => setCloudState(res.ok ? "synced" : "offline")).catch(() => setCloudState("offline"));
@@ -178,7 +179,7 @@ export function PlayerProvider({ children }) {
     setChallengeLoading(true);
     const profilePlayer = playerRef.current;
 
-    fetch("/api/daily-challenges", {
+    fetch(apiUrl("/api/daily-challenges"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -230,7 +231,7 @@ export function PlayerProvider({ children }) {
 
   const recordGameResult = useCallback((game, data = {}) => {
     if (isAuthenticated) {
-      fetch("/api/game-result", {
+      fetch(apiUrl("/api/game-result"), {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },

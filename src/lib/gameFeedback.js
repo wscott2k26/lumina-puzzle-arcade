@@ -1,4 +1,5 @@
 import { storageGet } from "@/lib/storage";
+import { nativeImpact } from "@/lib/nativeRuntime";
 
 let audioContext;
 
@@ -28,7 +29,10 @@ export function playTone(kind, enabled) {
 }
 
 export function haptic(pattern, enabled) {
-  if (enabled && typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(pattern);
+  if (!enabled) return;
+  const max = Array.isArray(pattern) ? Math.max(...pattern, 0) : Number(pattern || 0);
+  if (nativeImpact(max >= 80 ? "heavy" : max >= 35 ? "medium" : "light")) return;
+  if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(pattern);
 }
 
 export const soundOn = () => readPreference("lumina-sound", "prism-sound");

@@ -1,8 +1,10 @@
+import { applyCors } from "./_lib/cors.js";
 import { db } from "./_lib/db.js";
 import { requireSession } from "./_lib/auth.js";
 import { mergeProgress, sanitizeProgress } from "./_lib/player.js";
 
 export default async function handler(req, res) {
+  if (applyCors(req, res)) return;
   res.setHeader("Cache-Control", "no-store");
   const auth = await requireSession(req, res);
   if (!auth) return;

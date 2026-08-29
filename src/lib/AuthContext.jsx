@@ -36,7 +36,11 @@ export function AuthProvider({ children }) {
     return refreshSession();
   }, [refreshSession]);
 
-  const signInGoogle = useCallback((returnTo) => authClient.signInGoogle(returnTo), []);
+  const signInGoogle = useCallback(async (returnTo) => {
+    const result = await authClient.signInGoogle(returnTo);
+    if (result?.native) return refreshSession();
+    return result;
+  }, [refreshSession]);
 
   const logout = useCallback(async () => {
     await authClient.signOut();
