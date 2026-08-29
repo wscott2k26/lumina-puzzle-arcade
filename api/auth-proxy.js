@@ -3,21 +3,21 @@ import { APP_ORIGIN, NEON_AUTH_URL } from "./_lib/config.js";
 
 function pathFromQuery(value) {
   if (Array.isArray(value)) return value.join("/");
-  return String(value || "").replace(/^\\/+/, "");
+  return String(value || "").replace(/^\/+/, "");
 }
 
 export function sanitizeSetCookie(cookie, nativeRequest = false) {
   let value = String(cookie || "")
-    .replace(/;\\s*Domain=[^;]+/gi, "")
+    .replace(/;\s*Domain=[^;]+/gi, "")
     .trim();
 
   if (!nativeRequest) return value;
 
   value = value
-    .replace(/;\\s*SameSite=[^;]+/gi, "")
+    .replace(/;\s*SameSite=[^;]+/gi, "")
     .trim();
 
-  if (!/(?:^|;)\\s*Secure(?:;|$)/i.test(value)) {
+  if (!/(?:^|;)\s*Secure(?:;|$)/i.test(value)) {
     value += "; Secure";
   }
 
