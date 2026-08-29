@@ -22,7 +22,7 @@ export default async function handler(req, res) {
   return res.status(database === "error" ? 503 : 200).json({
     ok: database !== "error",
     app: "lumina-puzzle-arcade",
-    version: "2.0.0",
+    version: "3.0.0",
     backend: "neon",
     database,
     auth: NEON_AUTH_URL ? "neon-auth" : "unavailable",
