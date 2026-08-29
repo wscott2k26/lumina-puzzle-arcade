@@ -1,6 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
+  "buildCommand": "npm run qa",
+  "outputDirectory": "dist",
   "rewrites": [
     {
       "source": "/api/auth/:path*",

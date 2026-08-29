@@ -1,45 +1,82 @@
 import { useState } from "react";
-import { Brain, CheckCircle2, Cloud, CloudOff, Flame, Grid2X2, Lightbulb, Loader2, LogOut, Lock, Shapes, Sparkles, Star, Trash2, Trophy, UserCircle2 } from "lucide-react";
+import { Accessibility, BookOpen, Brain, Calculator, CheckCircle2, Cloud, CloudOff, Flame, Grid2X2, LayoutGrid, Lightbulb, Loader2, LogOut, Lock, Shapes, Sparkles, Star, Target, Trash2, Trophy, UserCircle2, Zap } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import AmbientBackground from "@/components/lumina/AmbientBackground";
 import BottomNav from "@/components/lumina/BottomNav";
 import { usePlayer } from "@/context/PlayerContext";
 import { useAuth } from "@/lib/AuthContext";
-import { clearLocalProgress, todayKey } from "@/lib/playerProgress";
+import { clearLocalProgress, SKILL_META, todayKey } from "@/lib/playerProgress";
 
 const STAT_ROWS = [
+  { key: "focus", title: "Color Focus", Icon: Target, value: (p) => (p.stats.focus.best || 0).toLocaleString(), label: "best score" },
+  { key: "speed", title: "Quick Tap", Icon: Zap, value: (p) => p.stats.speed.bestMs ? `${p.stats.speed.bestMs} ms` : "—", label: "best average" },
+  { key: "memory", title: "Memory Match", Icon: Brain, value: (p) => p.stats.memory.bestMoves || "—", label: "best moves" },
+  { key: "tiles", title: "Tile Calm", Icon: LayoutGrid, value: (p) => p.stats.tiles.level || "—", label: "highest level" },
+  { key: "math", title: "Math Sprint", Icon: Calculator, value: (p) => (p.stats.math.best || 0).toLocaleString(), label: "best score" },
+  { key: "word", title: "Word Spark", Icon: BookOpen, value: (p) => (p.stats.word.best || 0).toLocaleString(), label: "best score" },
   { key: "block", title: "Block Flow", Icon: Shapes, value: (p) => (p.stats.block.best || 0).toLocaleString(), label: "best score" },
   { key: "2048", title: "2048", Icon: Grid2X2, value: (p) => p.stats["2048"].maxTile || "—", label: "max tile" },
-  { key: "memory", title: "Memory Match", Icon: Brain, value: (p) => p.stats.memory.bestMoves || "—", label: "best moves" },
   { key: "quiz", title: "Quiz Planet", Icon: Lightbulb, value: (p) => (p.stats.quiz.best || 0).toLocaleString(), label: "best score" },
 ];
-function recentDays(){return Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return{key:todayKey(d),label:d.toLocaleDateString(undefined,{weekday:"narrow"})};});}
 
-export default function Profile(){
-  const navigate=useNavigate();
-  const {player,level,levelXp,achievements,cloudState,user}=usePlayer();
-  const {logout,isAuthenticated}=useAuth();
-  const [deleting,setDeleting]=useState(false);
-  const [deleteArmed,setDeleteArmed]=useState(false);
-  const days=recentDays();
+function recentDays() {
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date();
+    date.setDate(date.getDate() - (6 - index));
+    return { key: todayKey(date), label: date.toLocaleDateString(undefined, { weekday: "narrow" }) };
+  });
+}
 
-  async function signOut(){await logout();navigate("/");}
-  async function deleteAccount(){
-    if(!deleteArmed){setDeleteArmed(true);return;}
+export default function Profile() {
+  const navigate = useNavigate();
+  const { player, level, levelXp, achievements, cloudState, user, skillScores, updateSettings } = usePlayer();
+  const { logout, isAuthenticated } = useAuth();
+  const [deleting, setDeleting] = useState(false);
+  const [deleteArmed, setDeleteArmed] = useState(false);
+  const days = recentDays();
+
+  async function signOut() { await logout(); navigate("/"); }
+  async function deleteAccount() {
+    if (!deleteArmed) { setDeleteArmed(true); return; }
     setDeleting(true);
-    try{const r=await fetch("/api/account",{method:"DELETE",credentials:"include"});if(!r.ok)throw new Error();await logout();clearLocalProgress();navigate("/");window.location.reload();}
-    catch{setDeleteArmed(false);setDeleting(false);}
+    try {
+      const response = await fetch("/api/account", { method: "DELETE", credentials: "include" });
+      if (!response.ok) throw new Error();
+      await logout();
+      clearLocalProgress();
+      navigate("/");
+      window.location.reload();
+    } catch {
+      setDeleteArmed(false);
+      setDeleting(false);
+    }
   }
-  const cloudLabel=cloudState==="synced"?"Cloud synced":cloudState==="syncing"?"Syncing…":cloudState==="offline"?"Cloud temporarily offline":"Guest mode";
-  const CloudIcon=cloudState==="offline"?CloudOff:cloudState==="synced"?CheckCircle2:Cloud;
 
-  return <main className="lumina-bg relative min-h-[100dvh] overflow-hidden px-5 pb-32 pt-[max(22px,env(safe-area-inset-top))]"><AmbientBackground/><div className="relative z-10 mx-auto w-full max-w-md">
-    <header className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-black uppercase tracking-[.24em] text-cyan-100/50">Your spectrum</p><h1 className="mt-1 text-3xl font-black tracking-tight text-white">Progress</h1></div><div className={`flex items-center gap-2 rounded-2xl border px-3 py-2 text-[10px] font-black ${cloudState==="synced"?'border-emerald-300/15 bg-emerald-300/8 text-emerald-100':'border-white/10 bg-white/[.05] text-white/45'}`}><CloudIcon className="h-4 w-4"/>{cloudLabel}</div></header>
-    <section className="premium-glass premium-card relative mt-5 overflow-hidden rounded-[32px] p-5"><div className="absolute -right-12 -top-16 h-44 w-44 rounded-full bg-cyan-300/10 blur-3xl"/><div className="relative flex items-center gap-4"><div className="grid h-20 w-20 shrink-0 place-items-center rounded-[26px] bg-gradient-to-br from-cyan-300 via-indigo-300 to-violet-400 text-3xl font-black text-indigo-950 shadow-xl">{level}</div><div className="min-w-0 flex-1"><p className="text-[10px] font-black uppercase tracking-[.18em] text-white/35">Level {level}</p><h2 className="mt-1 text-2xl font-black text-white">{level<3?"First Light":level<6?"Bright Orbit":"Radiant Mind"}</h2><div className="mt-3 h-2 overflow-hidden rounded-full bg-white/[.08]"><div className="h-full rounded-full bg-gradient-to-r from-cyan-300 to-violet-400" style={{width:`${levelXp.percent}%`}}/></div><p className="mt-2 text-[10px] font-semibold text-white/35">{levelXp.current.toLocaleString()} / {levelXp.needed.toLocaleString()} XP to next level</p></div></div><div className="relative mt-5 grid grid-cols-3 gap-2"><div className="rounded-2xl bg-white/[.045] p-3"><Flame className="h-4 w-4 text-orange-300"/><p className="mt-2 text-xl font-black text-white">{player.streak}</p><p className="text-[9px] font-bold uppercase tracking-wider text-white/30">Streak</p></div><div className="rounded-2xl bg-white/[.045] p-3"><Star className="h-4 w-4 text-violet-300"/><p className="mt-2 text-xl font-black text-white">{player.lumens}</p><p className="text-[9px] font-bold uppercase tracking-wider text-white/30">Lumens</p></div><div className="rounded-2xl bg-white/[.045] p-3"><Trophy className="h-4 w-4 text-amber-300"/><p className="mt-2 text-xl font-black text-white">{player.wins}</p><p className="text-[9px] font-bold uppercase tracking-wider text-white/30">Wins</p></div></div></section>
-    <section className="mt-5"><div className="flex items-end justify-between"><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-white/30">Momentum</p><h2 className="mt-1 text-xl font-black text-white">Last 7 days</h2></div><span className="text-xs font-black text-orange-200">🔥 {player.streak}</span></div><div className="premium-glass mt-3 grid grid-cols-7 gap-2 rounded-[26px] p-4">{days.map(day=>{const active=player.activeDates.includes(day.key);return <div key={day.key} className="text-center"><div className={`mx-auto grid h-9 w-9 place-items-center rounded-xl border text-xs font-black ${active?'border-cyan-300/30 bg-cyan-300/15 text-cyan-100':'border-white/[.06] bg-white/[.03] text-white/20'}`}>{active?'✦':'·'}</div><p className="mt-2 text-[9px] font-bold text-white/30">{day.label}</p></div>;})}</div></section>
-    <section className="mt-5"><p className="text-[10px] font-black uppercase tracking-[.2em] text-white/30">Personal bests</p><div className="mt-3 grid grid-cols-2 gap-3">{STAT_ROWS.map(({key,title,Icon,value,label})=><div key={key} className="premium-glass rounded-[24px] p-4"><Icon className="h-5 w-5 text-cyan-200"/><p className="mt-4 text-[10px] font-bold text-white/35">{title}</p><p className="mt-1 text-2xl font-black text-white">{value(player)}</p><p className="text-[9px] font-bold uppercase tracking-wider text-white/25">{label}</p></div>)}</div></section>
-    <section className="mt-5"><div className="flex items-end justify-between"><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-white/30">Milestones</p><h2 className="mt-1 text-xl font-black text-white">Achievements</h2></div><span className="text-xs font-black text-cyan-100">{player.unlocked.length}/{achievements.length}</span></div><div className="mt-3 grid grid-cols-2 gap-3">{achievements.map(a=>{const unlocked=player.unlocked.includes(a.id);return <div key={a.id} className={`premium-glass relative min-h-[142px] overflow-hidden rounded-[24px] p-4 ${unlocked?'':'opacity-55'}`}><div className={`grid h-11 w-11 place-items-center rounded-2xl text-xl ${unlocked?'bg-gradient-to-br from-amber-300/20 to-violet-400/20':'bg-white/[.04]'}`}>{unlocked?a.icon:<Lock className="h-4 w-4 text-white/35"/>}</div><h3 className="mt-3 text-sm font-black text-white">{a.title}</h3><p className="mt-1 text-[10px] leading-4 text-white/40">{a.desc}</p></div>;})}</div></section>
-    <section className="premium-glass mt-5 rounded-[26px] p-4">{isAuthenticated?<><div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-2xl bg-cyan-300/10 text-cyan-200"><UserCircle2 className="h-5 w-5"/></div><div className="min-w-0"><p className="truncate text-sm font-black text-white">{user?.name||"Lumina Player"}</p><p className="truncate text-xs text-white/35">{user?.email}</p></div></div><div className="mt-4 grid grid-cols-2 gap-2"><button onClick={signOut} className="min-h-11 rounded-2xl border border-white/10 bg-white/[.05] text-xs font-black text-white/60"><LogOut className="mr-2 inline h-4 w-4"/>Sign out</button><button onClick={deleteAccount} disabled={deleting} className={`min-h-11 rounded-2xl border text-xs font-black ${deleteArmed?'border-rose-300/30 bg-rose-400/12 text-rose-100':'border-white/10 bg-white/[.05] text-white/45'}`}>{deleting?<Loader2 className="mx-auto h-4 w-4 animate-spin"/>:<><Trash2 className="mr-2 inline h-4 w-4"/>{deleteArmed?'Tap again to delete':'Delete account'}</>}</button></div></>:<><div className="flex gap-3"><div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-cyan-300/10 text-cyan-200"><Cloud className="h-5 w-5"/></div><div><p className="text-sm font-black text-white">Guest mode · instant play</p><p className="mt-1 text-xs leading-5 text-white/45">Your progress is private on this device. Sign in when you want cloud sync and rankings.</p></div></div><button onClick={()=>navigate("/login")} className="mt-4 min-h-11 w-full rounded-2xl border border-white/10 bg-white/[.06] text-xs font-black text-white/70"><Sparkles className="mr-2 inline h-4 w-4"/>Save progress with an account</button></>}</section>
-    <footer className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-2 text-[10px] font-bold text-white/25"><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><Link to="/support">Support</Link></footer>
-  </div><BottomNav/></main>;
+  const cloudLabel = cloudState === "synced" ? "Cloud synced" : cloudState === "syncing" ? "Syncing…" : cloudState === "offline" ? "Cloud temporarily offline" : "Guest mode";
+  const CloudIcon = cloudState === "offline" ? CloudOff : cloudState === "synced" ? CheckCircle2 : Cloud;
+
+  return (
+    <main className="lumina-bg relative min-h-[100dvh] overflow-hidden px-5 pb-32 pt-[max(22px,env(safe-area-inset-top))]">
+      <AmbientBackground />
+      <div className="relative z-10 mx-auto w-full max-w-md">
+        <header className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-black uppercase tracking-[.24em] text-cyan-100/50">Your spectrum</p><h1 className="mt-1 text-3xl font-black tracking-tight text-white">Progress</h1></div><div className={`flex items-center gap-2 rounded-2xl border px-3 py-2 text-[10px] font-black ${cloudState === "synced" ? "border-emerald-300/15 bg-emerald-300/8 text-emerald-100" : "border-white/10 bg-white/[.05] text-white/45"}`}><CloudIcon className="h-4 w-4" />{cloudLabel}</div></header>
+
+        <section className="premium-glass premium-card relative mt-5 overflow-hidden rounded-[32px] p-5"><div className="absolute -right-12 -top-16 h-44 w-44 rounded-full bg-cyan-300/10 blur-3xl" /><div className="relative flex items-center gap-4"><div className="grid h-20 w-20 shrink-0 place-items-center rounded-[26px] bg-gradient-to-br from-cyan-300 via-indigo-300 to-violet-400 text-3xl font-black text-indigo-950 shadow-xl">{level}</div><div className="min-w-0 flex-1"><p className="text-[10px] font-black uppercase tracking-[.18em] text-white/35">Level {level}</p><h2 className="mt-1 text-2xl font-black text-white">{level < 3 ? "First Light" : level < 6 ? "Bright Orbit" : "Radiant Mind"}</h2><div className="mt-3 h-2 overflow-hidden rounded-full bg-white/[.08]"><div className="h-full rounded-full bg-gradient-to-r from-cyan-300 to-violet-400" style={{ width: `${levelXp.percent}%` }} /></div><p className="mt-2 text-[10px] font-semibold text-white/35">{levelXp.current.toLocaleString()} / {levelXp.needed.toLocaleString()} XP to next level</p></div></div><div className="relative mt-5 grid grid-cols-3 gap-2"><div className="rounded-2xl bg-white/[.045] p-3"><Flame className="h-4 w-4 text-orange-300" /><p className="mt-2 text-xl font-black text-white">{player.streak}</p><p className="text-[9px] font-bold uppercase tracking-wider text-white/30">Streak</p></div><div className="rounded-2xl bg-white/[.045] p-3"><Star className="h-4 w-4 text-violet-300" /><p className="mt-2 text-xl font-black text-white">{player.lumens}</p><p className="text-[9px] font-bold uppercase tracking-wider text-white/30">Lumens</p></div><div className="rounded-2xl bg-white/[.045] p-3"><Trophy className="h-4 w-4 text-amber-300" /><p className="mt-2 text-xl font-black text-white">{player.wins}</p><p className="text-[9px] font-bold uppercase tracking-wider text-white/30">Wins</p></div></div></section>
+
+        <section className="premium-glass mt-5 rounded-[28px] p-4"><div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-2xl bg-emerald-300/10 text-emerald-200"><Accessibility className="h-5 w-5" /></div><div className="min-w-0 flex-1"><p className="text-sm font-black text-white">Comfort Mode</p><p className="mt-1 text-xs leading-5 text-white/40">Larger controls, simpler pacing, and senior-friendly game layouts.</p></div><button onClick={() => updateSettings({ comfortMode: !player.settings?.comfortMode })} role="switch" aria-checked={Boolean(player.settings?.comfortMode)} className={`relative h-8 w-14 rounded-full border transition ${player.settings?.comfortMode ? "border-emerald-300/30 bg-emerald-300/25" : "border-white/10 bg-white/[.06]"}`}><span className={`absolute top-1 h-6 w-6 rounded-full bg-white transition ${player.settings?.comfortMode ? "left-7" : "left-1"}`} /></button></div></section>
+
+        <section className="mt-5"><div className="flex items-end justify-between"><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-white/30">Training spectrum</p><h2 className="mt-1 text-xl font-black text-white">Skill balance</h2></div><button onClick={() => navigate("/insights")} className="text-[10px] font-black text-cyan-100">View insights</button></div><div className="premium-glass mt-3 space-y-3 rounded-[26px] p-4">{SKILL_META.map((skill) => <div key={skill.key}><div className="flex justify-between text-[10px] font-black"><span className="text-white/45">{skill.label}</span><span className="text-white/70">{skillScores[skill.key] || 0}</span></div><div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/[.06]"><div className="h-full rounded-full bg-gradient-to-r from-cyan-300 to-violet-400" style={{ width: `${skillScores[skill.key] || 0}%` }} /></div></div>)}</div></section>
+
+        <section className="mt-5"><div className="flex items-end justify-between"><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-white/30">Momentum</p><h2 className="mt-1 text-xl font-black text-white">Last 7 days</h2></div><span className="text-xs font-black text-orange-200">🔥 {player.streak}</span></div><div className="premium-glass mt-3 grid grid-cols-7 gap-2 rounded-[26px] p-4">{days.map((day) => { const active = player.activeDates.includes(day.key); return <div key={day.key} className="text-center"><div className={`mx-auto grid h-9 w-9 place-items-center rounded-xl border text-xs font-black ${active ? "border-cyan-300/30 bg-cyan-300/15 text-cyan-100" : "border-white/[.06] bg-white/[.03] text-white/20"}`}>{active ? "✦" : "·"}</div><p className="mt-2 text-[9px] font-bold text-white/30">{day.label}</p></div>; })}</div></section>
+
+        <section className="mt-5"><p className="text-[10px] font-black uppercase tracking-[.2em] text-white/30">Personal bests</p><div className="mt-3 grid grid-cols-2 gap-3">{STAT_ROWS.map(({ key, title, Icon, value, label }) => <div key={key} className="premium-glass rounded-[24px] p-4"><Icon className="h-5 w-5 text-cyan-200" /><p className="mt-4 text-[10px] font-bold text-white/35">{title}</p><p className="mt-1 text-2xl font-black text-white">{value(player)}</p><p className="text-[9px] font-bold uppercase tracking-wider text-white/25">{label}</p></div>)}</div></section>
+
+        <section className="mt-5"><div className="flex items-end justify-between"><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-white/30">Milestones</p><h2 className="mt-1 text-xl font-black text-white">Achievements</h2></div><span className="text-xs font-black text-cyan-100">{player.unlocked.length}/{achievements.length}</span></div><div className="mt-3 grid grid-cols-2 gap-3">{achievements.map((achievement) => { const unlocked = player.unlocked.includes(achievement.id); return <div key={achievement.id} className={`premium-glass relative min-h-[142px] overflow-hidden rounded-[24px] p-4 ${unlocked ? "" : "opacity-55"}`}><div className={`grid h-11 w-11 place-items-center rounded-2xl text-xl ${unlocked ? "bg-gradient-to-br from-amber-300/20 to-violet-400/20" : "bg-white/[.04]"}`}>{unlocked ? achievement.icon : <Lock className="h-4 w-4 text-white/35" />}</div><h3 className="mt-3 text-sm font-black text-white">{achievement.title}</h3><p className="mt-1 text-[10px] leading-4 text-white/40">{achievement.desc}</p></div>; })}</div></section>
+
+        <section className="premium-glass mt-5 rounded-[26px] p-4">{isAuthenticated ? <><div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-2xl bg-cyan-300/10 text-cyan-200"><UserCircle2 className="h-5 w-5" /></div><div className="min-w-0"><p className="truncate text-sm font-black text-white">{user?.name || "Lumina Player"}</p><p className="truncate text-xs text-white/35">{user?.email}</p></div></div><div className="mt-4 grid grid-cols-2 gap-2"><button onClick={signOut} className="min-h-11 rounded-2xl border border-white/10 bg-white/[.05] text-xs font-black text-white/60"><LogOut className="mr-2 inline h-4 w-4" />Sign out</button><button onClick={deleteAccount} disabled={deleting} className={`min-h-11 rounded-2xl border text-xs font-black ${deleteArmed ? "border-rose-300/30 bg-rose-400/12 text-rose-100" : "border-white/10 bg-white/[.05] text-white/45"}`}>{deleting ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : <><Trash2 className="mr-2 inline h-4 w-4" />{deleteArmed ? "Tap again to delete" : "Delete account"}</>}</button></div></> : <><div className="flex gap-3"><div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-cyan-300/10 text-cyan-200"><Cloud className="h-5 w-5" /></div><div><p className="text-sm font-black text-white">Guest mode · instant play</p><p className="mt-1 text-xs leading-5 text-white/45">Progress stays on this device. Sign in when you want cloud sync and rankings.</p></div></div><button onClick={() => navigate("/login")} className="mt-4 min-h-11 w-full rounded-2xl border border-white/10 bg-white/[.06] text-xs font-black text-white/70"><Sparkles className="mr-2 inline h-4 w-4" />Save progress with an account</button></>}</section>
+        <footer className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-2 text-[10px] font-bold text-white/25"><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><Link to="/support">Support</Link></footer>
+      </div>
+      <BottomNav />
+    </main>
+  );
 }

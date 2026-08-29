@@ -1,0 +1,16 @@
+html[data-comfort="true"] body { font-size: 18px; }
+html[data-comfort="true"] button,
+html[data-comfort="true"] input,
+html[data-comfort="true"] a { min-height: 52px; }
+html[data-comfort="true"] .premium-glass { backdrop-filter: blur(18px) saturate(125%); -webkit-backdrop-filter: blur(18px) saturate(125%); }
+html[data-comfort="true"] .lumina-orb { animation: none !important; opacity: .34; }
+html[data-comfort="true"] .lumina-grid,
+html[data-comfort="true"] .lumina-noise { opacity: .05; }
+html[data-comfort="true"] .premium-card { transform: none !important; }
+
+.brain-spectrum-glow {
+  background:
+    radial-gradient(70% 70% at 12% 0%, rgba(103,232,249,.18), transparent 65%),
+    radial-gradient(64% 70% at 88% 15%, rgba(196,181,253,.20), transparent 62%),
+    linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.025));
+}
