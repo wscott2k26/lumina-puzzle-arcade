@@ -1,25 +1,42 @@
 export const STORAGE_KEY = "lumina-player-v3";
-export const DECK_KEY = "lumina-daily-deck-v2";
+export const DECK_KEY = "lumina-daily-deck-v3";
 export const PLAYER_OWNER_KEY = "lumina-player-owner-v1";
 
 export const GAME_META = {
-  block: { name: "Block Flow", path: "/block", skill: "Strategy", icon: "blocks" },
-  "2048": { name: "2048", path: "/2048", skill: "Planning", icon: "grid" },
+  block: { name: "Block Flow", path: "/block", skill: "Logic", icon: "blocks" },
+  "2048": { name: "2048", path: "/2048", skill: "Logic", icon: "grid" },
   memory: { name: "Memory Match", path: "/memory", skill: "Memory", icon: "brain" },
   quiz: { name: "Quiz Planet", path: "/quiz", skill: "Knowledge", icon: "bulb" },
+  focus: { name: "Color Focus", path: "/focus", skill: "Focus", icon: "target" },
+  speed: { name: "Quick Tap", path: "/speed", skill: "Speed", icon: "zap" },
+  math: { name: "Math Sprint", path: "/math", skill: "Math", icon: "calculator" },
+  word: { name: "Word Spark", path: "/word", skill: "Words", icon: "letters" },
+  tiles: { name: "Tile Calm", path: "/tiles", skill: "Memory", icon: "tiles" },
 };
+
+export const TRAINING_GAME_KEYS = Object.keys(GAME_META);
+
+export const SKILL_META = [
+  { key: "memory", label: "Memory" },
+  { key: "focus", label: "Focus" },
+  { key: "speed", label: "Speed" },
+  { key: "math", label: "Math" },
+  { key: "logic", label: "Logic" },
+  { key: "words", label: "Words" },
+];
 
 export const ACHIEVEMENTS = [
   { id: "first-play", title: "First Spark", desc: "Finish your first game", icon: "✨" },
-  { id: "all-rounder", title: "Full Spectrum", desc: "Play every Lumina game", icon: "🌈" },
+  { id: "all-rounder", title: "Full Spectrum", desc: "Play six different Lumina games", icon: "🌈" },
   { id: "streak-3", title: "On a Roll", desc: "Build a 3-day activity streak", icon: "🔥" },
   { id: "streak-7", title: "Week of Light", desc: "Build a 7-day activity streak", icon: "🌟" },
-  { id: "daily-clean-sweep", title: "Daily Sweep", desc: "Complete all 3 daily challenges", icon: "🏆" },
+  { id: "daily-clean-sweep", title: "Daily Sweep", desc: "Complete the full daily workout", icon: "🏆" },
   { id: "block-1000", title: "Line Architect", desc: "Score 1,000 in Block Flow", icon: "🧱" },
   { id: "tile-512", title: "Merge Master", desc: "Reach a 512 tile", icon: "🔶" },
   { id: "memory-14", title: "Photographic", desc: "Clear Memory Match in 14 moves or fewer", icon: "🧠" },
-  { id: "quiz-700", title: "Bright Mind", desc: "Score 700 in Quiz Planet", icon: "💡" },
-  { id: "level-5", title: "Radiant", desc: "Reach level 5", icon: "⚡" },
+  { id: "focus-1000", title: "Locked In", desc: "Score 1,000 in Color Focus", icon: "🎯" },
+  { id: "speed-550", title: "Quick Reflex", desc: "Average 550 ms or faster in Quick Tap", icon: "⚡" },
+  { id: "level-5", title: "Radiant", desc: "Reach level 5", icon: "💫" },
 ];
 
 const EMPTY_PLAYER = {
@@ -31,11 +48,19 @@ const EMPTY_PLAYER = {
   totalGames: 0,
   wins: 0,
   unlocked: [],
+  settings: {
+    comfortMode: false,
+  },
   stats: {
     block: { plays: 0, best: 0 },
     "2048": { plays: 0, best: 0, maxTile: 0 },
     memory: { plays: 0, bestMoves: null },
     quiz: { plays: 0, best: 0 },
+    focus: { plays: 0, best: 0, accuracy: 0 },
+    speed: { plays: 0, best: 0, bestMs: null },
+    math: { plays: 0, best: 0, accuracy: 0 },
+    word: { plays: 0, best: 0, accuracy: 0 },
+    tiles: { plays: 0, best: 0, level: 0 },
   },
   daily: { date: null, completed: [], claimed: false },
 };
@@ -51,6 +76,15 @@ function safeStorage() {
   return null;
 }
 
+function clamp(value, min = 0, max = 100) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return min;
+  return Math.min(max, Math.max(min, number));
+}
+
+function normalizedBest(value, ceiling) {
+  return Math.round(clamp((Number(value || 0) / ceiling) * 100, 0, 100));
+}
 
 export function loadPlayerOwner() {
   const storage = safeStorage();
@@ -119,6 +153,20 @@ export function xpIntoLevel(xp = 0) {
   return { current: remaining, needed, percent: Math.min(100, Math.round((remaining / needed) * 100)) };
 }
 
+function mergeStats(raw = {}) {
+  return {
+    block: { ...EMPTY_PLAYER.stats.block, ...(raw.block || {}) },
+    "2048": { ...EMPTY_PLAYER.stats["2048"], ...(raw["2048"] || {}) },
+    memory: { ...EMPTY_PLAYER.stats.memory, ...(raw.memory || {}) },
+    quiz: { ...EMPTY_PLAYER.stats.quiz, ...(raw.quiz || {}) },
+    focus: { ...EMPTY_PLAYER.stats.focus, ...(raw.focus || {}) },
+    speed: { ...EMPTY_PLAYER.stats.speed, ...(raw.speed || {}) },
+    math: { ...EMPTY_PLAYER.stats.math, ...(raw.math || {}) },
+    word: { ...EMPTY_PLAYER.stats.word, ...(raw.word || {}) },
+    tiles: { ...EMPTY_PLAYER.stats.tiles, ...(raw.tiles || {}) },
+  };
+}
+
 export function loadPlayer() {
   const storage = safeStorage();
   if (!storage) return freshPlayer();
@@ -128,14 +176,10 @@ export function loadPlayer() {
     return {
       ...freshPlayer(),
       ...raw,
+      settings: { ...EMPTY_PLAYER.settings, ...(raw.settings || {}) },
       unlocked: Array.isArray(raw.unlocked) ? raw.unlocked : [],
       activeDates: Array.isArray(raw.activeDates) ? raw.activeDates : [],
-      stats: {
-        block: { ...EMPTY_PLAYER.stats.block, ...(raw.stats?.block || {}) },
-        "2048": { ...EMPTY_PLAYER.stats["2048"], ...(raw.stats?.["2048"] || {}) },
-        memory: { ...EMPTY_PLAYER.stats.memory, ...(raw.stats?.memory || {}) },
-        quiz: { ...EMPTY_PLAYER.stats.quiz, ...(raw.stats?.quiz || {}) },
-      },
+      stats: mergeStats(raw.stats),
       daily: { ...EMPTY_PLAYER.daily, ...(raw.daily || {}), completed: Array.isArray(raw.daily?.completed) ? raw.daily.completed : [] },
     };
   } catch {
@@ -149,9 +193,18 @@ export function savePlayer(player) {
   try { storage.setItem(STORAGE_KEY, JSON.stringify(player)); } catch { /* best-effort local progress */ }
 }
 
+function bestLow(a, b) {
+  const values = [a, b].filter((value) => Number.isFinite(Number(value)) && Number(value) > 0).map(Number);
+  return values.length ? Math.min(...values) : null;
+}
+
+function statHigh(a, b, key) {
+  return Math.max(Number(a?.[key] || 0), Number(b?.[key] || 0));
+}
+
 export function mergePlayerProgress(local, cloud) {
-  const a = local && typeof local === "object" ? local : freshPlayer();
-  const b = cloud && typeof cloud === "object" ? cloud : freshPlayer();
+  const a = { ...freshPlayer(), ...(local || {}), stats: mergeStats(local?.stats), settings: { ...EMPTY_PLAYER.settings, ...(local?.settings || {}) } };
+  const b = { ...freshPlayer(), ...(cloud || {}), stats: mergeStats(cloud?.stats), settings: { ...EMPTY_PLAYER.settings, ...(cloud?.settings || {}) } };
   const dates = [...new Set([...(a.activeDates || []), ...(b.activeDates || [])])].filter(Boolean).sort().slice(-120);
   const aDaily = a.daily || EMPTY_PLAYER.daily;
   const bDaily = b.daily || EMPTY_PLAYER.daily;
@@ -165,7 +218,6 @@ export function mergePlayerProgress(local, cloud) {
   } else {
     daily = String(aDaily.date || "") >= String(bDaily.date || "") ? aDaily : bDaily;
   }
-  const moves = [a.stats?.memory?.bestMoves, b.stats?.memory?.bestMoves].filter((v) => Number.isFinite(Number(v)) && Number(v) > 0).map(Number);
   return {
     ...freshPlayer(),
     xp: Math.max(Number(a.xp || 0), Number(b.xp || 0)),
@@ -176,13 +228,73 @@ export function mergePlayerProgress(local, cloud) {
     totalGames: Math.max(Number(a.totalGames || 0), Number(b.totalGames || 0)),
     wins: Math.max(Number(a.wins || 0), Number(b.wins || 0)),
     unlocked: [...new Set([...(a.unlocked || []), ...(b.unlocked || [])])],
+    settings: { comfortMode: Boolean(a.settings?.comfortMode || b.settings?.comfortMode) },
     stats: {
-      block: { plays: Math.max(Number(a.stats?.block?.plays || 0), Number(b.stats?.block?.plays || 0)), best: Math.max(Number(a.stats?.block?.best || 0), Number(b.stats?.block?.best || 0)) },
-      "2048": { plays: Math.max(Number(a.stats?.["2048"]?.plays || 0), Number(b.stats?.["2048"]?.plays || 0)), best: Math.max(Number(a.stats?.["2048"]?.best || 0), Number(b.stats?.["2048"]?.best || 0)), maxTile: Math.max(Number(a.stats?.["2048"]?.maxTile || 0), Number(b.stats?.["2048"]?.maxTile || 0)) },
-      memory: { plays: Math.max(Number(a.stats?.memory?.plays || 0), Number(b.stats?.memory?.plays || 0)), bestMoves: moves.length ? Math.min(...moves) : null },
-      quiz: { plays: Math.max(Number(a.stats?.quiz?.plays || 0), Number(b.stats?.quiz?.plays || 0)), best: Math.max(Number(a.stats?.quiz?.best || 0), Number(b.stats?.quiz?.best || 0)) },
+      block: { plays: statHigh(a.stats.block, b.stats.block, "plays"), best: statHigh(a.stats.block, b.stats.block, "best") },
+      "2048": { plays: statHigh(a.stats["2048"], b.stats["2048"], "plays"), best: statHigh(a.stats["2048"], b.stats["2048"], "best"), maxTile: statHigh(a.stats["2048"], b.stats["2048"], "maxTile") },
+      memory: { plays: statHigh(a.stats.memory, b.stats.memory, "plays"), bestMoves: bestLow(a.stats.memory.bestMoves, b.stats.memory.bestMoves) },
+      quiz: { plays: statHigh(a.stats.quiz, b.stats.quiz, "plays"), best: statHigh(a.stats.quiz, b.stats.quiz, "best") },
+      focus: { plays: statHigh(a.stats.focus, b.stats.focus, "plays"), best: statHigh(a.stats.focus, b.stats.focus, "best"), accuracy: statHigh(a.stats.focus, b.stats.focus, "accuracy") },
+      speed: { plays: statHigh(a.stats.speed, b.stats.speed, "plays"), best: statHigh(a.stats.speed, b.stats.speed, "best"), bestMs: bestLow(a.stats.speed.bestMs, b.stats.speed.bestMs) },
+      math: { plays: statHigh(a.stats.math, b.stats.math, "plays"), best: statHigh(a.stats.math, b.stats.math, "best"), accuracy: statHigh(a.stats.math, b.stats.math, "accuracy") },
+      word: { plays: statHigh(a.stats.word, b.stats.word, "plays"), best: statHigh(a.stats.word, b.stats.word, "best"), accuracy: statHigh(a.stats.word, b.stats.word, "accuracy") },
+      tiles: { plays: statHigh(a.stats.tiles, b.stats.tiles, "plays"), best: statHigh(a.stats.tiles, b.stats.tiles, "best"), level: statHigh(a.stats.tiles, b.stats.tiles, "level") },
     },
     daily: { ...EMPTY_PLAYER.daily, ...(daily || {}) },
+  };
+}
+
+export function deriveSkillScores(player = EMPTY_PLAYER) {
+  const s = mergeStats(player.stats);
+  const memoryMoves = Number(s.memory.bestMoves || 0);
+  const memoryFromMatch = memoryMoves ? Math.round(clamp((28 - memoryMoves) * 6.25, 10, 100)) : 0;
+  const memoryFromTiles = normalizedBest(s.tiles.best, 1400);
+  const focusScore = Math.round(clamp((normalizedBest(s.focus.best, 1400) * .7) + (clamp(s.focus.accuracy, 0, 100) * .3)));
+  const speedMs = Number(s.speed.bestMs || 0);
+  const speedFromMs = speedMs ? Math.round(clamp((1200 - speedMs) / 9, 5, 100)) : 0;
+  const speedScore = Math.max(speedFromMs, normalizedBest(s.speed.best, 1200));
+  const mathScore = Math.round(clamp((normalizedBest(s.math.best, 1400) * .75) + (clamp(s.math.accuracy, 0, 100) * .25)));
+  const logicFromBlocks = normalizedBest(s.block.best, 1400);
+  const logicFrom2048 = Math.round(clamp(Math.log2(number(s?["2048"]?.maxTile || 1)) * 9, 0, 100));
+  const logicScore = Math.max(logicFromBlocks, logicFrom2048);
+  const wordScore = Math.round(clamp((normalizedBest(s.word.best, 1200) * .75) + (clamp(s.word.accuracy, 0, 100) * .25)));
+  return {
+    memory: Math.max(memoryFromMatch, memoryFromTiles),
+    focus: focusScore,
+    speed: speedScore,
+    math: mathScore,
+    logic: logicScore,
+    words: wordScore,
+  };
+}
+
+export function weakestSkills(player) {
+  const scores = deriveSkillScores(player);
+  return SKILL_META.map((skill) => ({ ...skill, score: scores[skill.key] || 0 })).sort((a, b) => a.score - b.score);
+}
+
+export function buildLocalInsights(player = EMPTY_PLAYER) {
+  const ordered = weakestSkills(player);
+  const strongest = [...ordered].sort((a, b) => b.score - a.score)[0];
+  const focus = ordered[0];
+  const played = Number(player.totalGames || 0);
+  if (!played) {
+    return {
+      headline: "Build your baseline",
+      summary: "Play a few short sessions so Lumina can shape tomorrow’s workout around your actual game performance.",
+      focusSkill: focus.label,
+      notes: ["Start with Memory, Focus, and Speed", "Short consistent sessions beat marathon sessions", "Comfort Mode can make every game larger and calmer"],
+    };
+  }
+  return {
+    headline: `${strongest.label} is leading your board`,
+    summary: `Your current game results are strongest in ${strongest.label.toLowerCase()}. Lumina will lean a little more into ${focus.label.toLowerCase()} while keeping the mix balanced.`,
+    focusSkill: focus.label,
+    notes: [
+      `${focus.label} is your best next training target`,
+      `${strongest.label} is currently your strongest measured game area`,
+      `${Number(player.streak || 0)} day streak · ${played} total games logged`,
+    ],
   };
 }
 
@@ -195,16 +307,36 @@ function hashString(value) {
   return hash >>> 0;
 }
 
-function rotateGames(date) {
-  const games = ["block", "2048", "memory", "quiz"];
-  const start = hashString(date) % games.length;
-  return [games[start], games[(start + 1) % 4], games[(start + 2) % 4]];
+const SKILL_GAMES = {
+  memory: ["memory", "tiles"],
+  focus: ["focus"],
+  speed: ["speed"],
+  math: ["math"],
+  logic: ["block", "2048"],
+  words: ["word", "quiz"],
+};
+
+function pickWorkoutGames(date, player) {
+  const seed = hashString(date);
+  const selected = [];
+  const skills = weakestSkills(player);
+  for (let i = 0; i < skills.length && selected.length < 5; i += 1) {
+    const pool = SKILL_GAMES[skills[i].key] || [];
+    const game = pool[(seed + i) % pool.length];
+    if (game && !selected.includes(game)) selected.push(game);
+  }
+  const rotation = TRAINING_GAME_KEYS.slice().sort((a, b) => hashString(`${date}-${a}`) - hashString(`${date}-${b}`));
+  for (const game of rotation) {
+    if (selected.length >= 5) break;
+    if (!selected.includes(game)) selected.push(game);
+  }
+  return selected;
 }
 
 function fallbackFor(game, player) {
   if (game === "block") {
     const best = Number(player.stats?.block?.best || 0);
-    const target = Math.max(300, Math.min(1200, Math.round((best ? best * 0.72 : 450) / 50) * 50));
+    const target = Math.max(300, Math.min(1400, Math.round((best ? best * 0.72 : 450) / 50) * 50));
     return { game, title: "Build the Glow", subtitle: "Clear clean lines and keep the board breathing.", metric: "score", target };
   }
   if (game === "2048") {
@@ -214,20 +346,33 @@ function fallbackFor(game, player) {
   }
   if (game === "memory") {
     const best = Number(player.stats?.memory?.bestMoves || 0);
-    const target = best ? Math.max(12, Math.min(22, best + 2)) : 20;
+    const target = best ? Math.max(12, Math.min(24, best + 2)) : 20;
     return { game, title: "Perfect Recall", subtitle: "Find every pair with a calm, efficient run.", metric: "maxMoves", target };
   }
-  const best = Number(player.stats?.quiz?.best || 0);
-  const target = Math.max(400, Math.min(800, Math.round((best ? best * 0.75 : 500) / 50) * 50));
-  return { game: "quiz", title: "Knowledge Spark", subtitle: "Stack correct answers and finish with a strong score.", metric: "score", target };
+  if (game === "quiz") {
+    const best = Number(player.stats?.quiz?.best || 0);
+    const target = Math.max(350, Math.min(850, Math.round((best ? best * 0.72 : 500) / 50) * 50));
+    return { game, title: "Knowledge Spark", subtitle: "Stack correct answers and finish with a strong score.", metric: "score", target };
+  }
+  const config = {
+    focus: { title: "Stay Locked In", subtitle: "Ignore the word and tap the color you actually see.", base: 650, max: 1500 },
+    speed: { title: "Quick Signal", subtitle: "React cleanly when the light changes — no guessing.", base: 650, max: 1200 },
+    math: { title: "Number Rhythm", subtitle: "Solve a short run of mental math with steady accuracy.", base: 700, max: 1600 },
+    word: { title: "Word Spark", subtitle: "Unscramble each clue and keep your language streak alive.", base: 600, max: 1400 },
+    tiles: { title: "Tile Calm", subtitle: "Clear large matching tiles with a relaxed, deliberate pace.", base: 600, max: 1800 },
+  }[game];
+  const best = Number(player.stats?.[game]?.best || 0);
+  const target = Math.max(300, Math.min(config.max, Math.round((best ? best * 0.75 : config.base) / 50) * 50));
+  return { game, title: config.title, subtitle: config.subtitle, metric: "score", target };
 }
 
 function rewardFor(game) {
-  return game === "memory" ? { rewardXp: 180, rewardLumens: 18 } : { rewardXp: 160, rewardLumens: 16 };
+  if (game === "memory" || game === "tiles") return { rewardXp: 180, rewardLumens: 18 };
+  return { rewardXp: 160, rewardLumens: 16 };
 }
 
 export function buildFallbackChallenges(date, player = EMPTY_PLAYER) {
-  return rotateGames(date).map((game, index) => ({
+  return pickWorkoutGames(date, player).map((game, index) => ({
     ...fallbackFor(game, player),
     ...rewardFor(game),
     id: `${date}-${game}-${index + 1}`,
@@ -239,10 +384,15 @@ const TARGET_RULES = {
   "2048": { metric: "maxTile", values: [128, 256, 512, 1024] },
   memory: { metric: "maxMoves", min: 12, max: 24 },
   quiz: { metric: "score", min: 350, max: 850 },
+  focus: { metric: "score", min: 300, max: 1600 },
+  speed: { metric: "score", min: 300, max: 1300 },
+  math: { metric: "score", min: 300, max: 1800 },
+  word: { metric: "score", min: 300, max: 1500 },
+  tiles: { metric: "score", min: 300, max: 2000 },
 };
 
 export function validateChallenges(items, date) {
-  if (!Array.isArray(items) || items.length !== 3) return null;
+  if (!Array.isArray(items) || items.length !== 5) return null;
   const seen = new Set();
   const cleaned = [];
   for (let i = 0; i < items.length; i += 1) {

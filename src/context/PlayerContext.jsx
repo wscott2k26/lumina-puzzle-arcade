@@ -5,6 +5,7 @@ import {
   challengePassed,
   clearDeck,
   dayDiff,
+  deriveSkillScores,
   freshPlayer,
   levelFromXp,
   loadDeck,
@@ -38,16 +39,24 @@ function withActivity(player, date) {
 function unlockFor(player) {
   const unlocked = new Set(player.unlocked || []);
   if (player.totalGames >= 1) unlocked.add("first-play");
-  if (["block", "2048", "memory", "quiz"].every((g) => (player.stats?.[g]?.plays || 0) > 0)) unlocked.add("all-rounder");
+  const playedTypes = Object.values(player.stats || {}).filter((stat) => Number(stat?.plays || 0) > 0).length;
+  if (playedTypes >= 6) unlocked.add("all-rounder");
   if (player.streak >= 3) unlocked.add("streak-3");
   if (player.streak >= 7) unlocked.add("streak-7");
-  if ((player.daily?.completed || []).length >= 3) unlocked.add("daily-clean-sweep");
+  if ((player.daily?.completed || []).length >= 5) unlocked.add("daily-clean-sweep");
   if ((player.stats?.block?.best || 0) >= 1000) unlocked.add("block-1000");
   if ((player.stats?.["2048"]?.maxTile || 0) >= 512) unlocked.add("tile-512");
   if (player.stats?.memory?.bestMoves && player.stats.memory.bestMoves <= 14) unlocked.add("memory-14");
-  if ((player.stats?.quiz?.best || 0) >= 700) unlocked.add("quiz-700");
+  if ((player.stats?.focus?.best || 0) >= 1000) unlocked.add("focus-1000");
+  if (player.stats?.speed?.bestMs && player.stats.speed.bestMs <= 550) unlocked.add("speed-550");
   if (levelFromXp(player.xp) >= 5) unlocked.add("level-5");
   return { ...player, unlocked: [...unlocked] };
+}
+
+function bestLower(current, value) {
+  const next = Number(value || 0);
+  if (!next) return current || null;
+  return current ? Math.min(Number(current), next) : next;
 }
 
 export function PlayerProvider({ children }) {
@@ -65,6 +74,7 @@ export function PlayerProvider({ children }) {
   useEffect(() => {
     playerRef.current = player;
     savePlayer(player);
+    if (typeof document !== "undefined") document.documentElement.dataset.comfort = player.settings?.comfortMode ? "true" : "false";
   }, [player]);
 
   useEffect(() => {
@@ -139,7 +149,7 @@ export function PlayerProvider({ children }) {
     let cancelled = false;
     const existing = loadDeck(date);
     const latestPlayer = playerRef.current;
-    const progressAlreadyStarted = (latestPlayer.daily?.date === date) && (latestPlayer.daily?.completed?.length || 0) > 0;
+    const progressAlreadyStarted = latestPlayer.daily?.date === date && (latestPlayer.daily?.completed?.length || 0) > 0;
     if (existing) {
       setChallenges(existing.challenges);
       setChallengeSource(existing.source);
@@ -154,8 +164,6 @@ export function PlayerProvider({ children }) {
       saveDeck(date, "local", fallback);
     }
 
-    // Guest play never spends AI credits. Once auth resolves, signed-in players
-    // get one server-generated deck for the day unless they already started.
     if (isLoadingAuth) {
       setChallengeLoading(true);
       return () => { cancelled = true; };
@@ -178,10 +186,17 @@ export function PlayerProvider({ children }) {
         profile: {
           level: levelFromXp(profilePlayer.xp),
           streak: profilePlayer.streak,
+          skills: deriveSkillScores(profilePlayer),
           blockBest: profilePlayer.stats.block.best,
           tileMax: profilePlayer.stats["2048"].maxTile,
           memoryBestMoves: profilePlayer.stats.memory.bestMoves,
           quizBest: profilePlayer.stats.quiz.best,
+          focusBest: profilePlayer.stats.focus.best,
+          speedBest: profilePlayer.stats.speed.best,
+          speedBestMs: profilePlayer.stats.speed.bestMs,
+          mathBest: profilePlayer.stats.math.best,
+          wordBest: profilePlayer.stats.word.best,
+          tilesBest: profilePlayer.stats.tiles.best,
         },
       }),
       signal: controller.signal,
@@ -200,7 +215,7 @@ export function PlayerProvider({ children }) {
         setChallengeSource(data.source === "ai" ? "ai" : "local");
         saveDeck(date, data.source === "ai" ? "ai" : "local", valid);
       })
-      .catch(() => { /* deterministic local deck is already usable */ })
+      .catch(() => { /* deterministic local workout is already usable */ })
       .finally(() => {
         clearTimeout(timer);
         if (!cancelled) setChallengeLoading(false);
@@ -214,24 +229,28 @@ export function PlayerProvider({ children }) {
   }, [date, isAuthenticated, isLoadingAuth, user?.id]);
 
   const recordGameResult = useCallback((game, data = {}) => {
-    if (isAuthenticated) fetch("/api/game-result", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ game, score: data.score || 0, maxTile: data.maxTile || 0, moves: data.moves || 0, won: Boolean(data.won) }) }).catch(() => {});
+    if (isAuthenticated) {
+      fetch("/api/game-result", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ game, score: data.score || 0, maxTile: data.maxTile || 0, moves: data.moves || 0, won: Boolean(data.won) }),
+      }).catch(() => {});
+    }
     setPlayer((prev) => {
       let next = withActivity(withTodayDaily(prev, date), date);
-      const current = next.stats?.[game] || {};
+      const current = next.stats?.[game] || { plays: 0 };
       const stat = { ...current, plays: (current.plays || 0) + 1 };
       const xp = Math.max(0, Number(data.xp ?? (data.won ? 90 : 40)) || 0);
       const lumens = data.won ? 8 : 3;
+      const score = Math.max(0, Number(data.score || 0));
 
-      if (game === "block") stat.best = Math.max(stat.best || 0, Number(data.score || 0));
-      if (game === "2048") {
-        stat.best = Math.max(stat.best || 0, Number(data.score || 0));
-        stat.maxTile = Math.max(stat.maxTile || 0, Number(data.maxTile || 0));
-      }
-      if (game === "memory") {
-        const moves = Number(data.moves || 0);
-        if (moves > 0) stat.bestMoves = stat.bestMoves ? Math.min(stat.bestMoves, moves) : moves;
-      }
-      if (game === "quiz") stat.best = Math.max(stat.best || 0, Number(data.score || 0));
+      if (game !== "memory" && score) stat.best = Math.max(Number(stat.best || 0), score);
+      if (game === "2048") stat.maxTile = Math.max(Number(stat.maxTile || 0), Number(data.maxTile || 0));
+      if (game === "memory") stat.bestMoves = bestLower(stat.bestMoves, data.moves);
+      if (["focus", "math", "word"].includes(game)) stat.accuracy = Math.max(Number(stat.accuracy || 0), Number(data.accuracy || 0));
+      if (game === "speed") stat.bestMs = bestLower(stat.bestMs, data.bestMs);
+      if (game === "tiles") stat.level = Math.max(Number(stat.level || 0), Number(data.level || 0));
 
       next = {
         ...next,
@@ -267,15 +286,19 @@ export function PlayerProvider({ children }) {
   const claimDaily = useCallback(() => {
     setPlayer((prev) => {
       const next = withTodayDaily(prev, date);
-      if (next.daily.completed.length < 3 || next.daily.claimed) return next;
+      if (next.daily.completed.length < 5 || next.daily.claimed) return next;
       return unlockFor({
         ...next,
-        xp: next.xp + 250,
-        lumens: next.lumens + 100,
+        xp: next.xp + 350,
+        lumens: next.lumens + 150,
         daily: { ...next.daily, claimed: true },
       });
     });
   }, [date]);
+
+  const updateSettings = useCallback((patch = {}) => {
+    setPlayer((prev) => ({ ...prev, settings: { ...(prev.settings || {}), ...patch } }));
+  }, []);
 
   const value = useMemo(() => ({
     player,
@@ -286,11 +309,13 @@ export function PlayerProvider({ children }) {
     user,
     level: levelFromXp(player.xp),
     levelXp: xpIntoLevel(player.xp),
+    skillScores: deriveSkillScores(player),
     achievements: ACHIEVEMENTS,
     recordGameResult,
     completeChallenge,
     claimDaily,
-  }), [player, challenges, challengeSource, challengeLoading, cloudState, user, recordGameResult, completeChallenge, claimDaily]);
+    updateSettings,
+  }), [player, challenges, challengeSource, challengeLoading, cloudState, user, recordGameResult, completeChallenge, claimDaily, updateSettings]);
 
   return <PlayerContext.Provider value={value}>{children}</PlayerContext.Provider>;
 }
