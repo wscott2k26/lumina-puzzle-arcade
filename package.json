@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test": "node tests/brainGames.test.mjs",
+    "test": "node tests/brainGames.test.mjs && node tests/nativeAuth.test.mjs",
     "lint": "eslint . --quiet",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc -p ./jsconfig.json",
@@ -15,7 +15,8 @@
     "native:sync": "npm run build && npx cap sync",
     "native:android": "npm run build && npx cap sync android",
     "native:ios": "npm run build && npx cap sync ios",
-    "native:assets": "npx --yes @capacitor/assets@3.0.5 generate --iconBackgroundColor \"#0B102A\" --iconBackgroundColorDark \"#070B1D\" --splashBackgroundColor \"#070B1D\" --splashBackgroundColorDark \"#070B1D\""
+    "native:assets": "npx --yes @capacitor/assets@3.0.5 generate --iconBackgroundColor \"#0B102A\" --iconBackgroundColorDark \"#070B1D\" --splashBackgroundColor \"#070B1D\" --splashBackgroundColorDark \"#070B1D\"",
+    "native:configure": "node scripts/configure-native-release.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",
