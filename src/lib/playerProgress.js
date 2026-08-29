@@ -255,7 +255,7 @@ export function deriveSkillScores(player = EMPTY_PLAYER) {
   const speedScore = Math.max(speedFromMs, normalizedBest(s.speed.best, 1200));
   const mathScore = Math.round(clamp((normalizedBest(s.math.best, 1400) * .75) + (clamp(s.math.accuracy, 0, 100) * .25)));
   const logicFromBlocks = normalizedBest(s.block.best, 1400);
-  const logicFrom2048 = Math.round(clamp(Math.log2(number(s?["2048"]?.maxTile || 1)) * 9, 0, 100));
+  const logicFrom2048 = Math.round(clamp(Math.log2(Number(s?.["2048"]?.maxTile || 1)) * 9, 0, 100));
   const logicScore = Math.max(logicFromBlocks, logicFrom2048);
   const wordScore = Math.round(clamp((normalizedBest(s.word.best, 1200) * .75) + (clamp(s.word.accuracy, 0, 100) * .25)));
   return {
