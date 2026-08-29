@@ -1,15 +1,27 @@
-import { applyCors } from "./_lib/cors.js";
-import { NEON_AUTH_URL } from "./_lib/config.js";
+import { applyCors, isNativeOrigin } from "./_lib/cors.js";
+import { APP_ORIGIN, NEON_AUTH_URL } from "./_lib/config.js";
 
 function pathFromQuery(value) {
   if (Array.isArray(value)) return value.join("/");
-  return String(value || "").replace(/^\/+/, "");
+  return String(value || "").replace(/^\\/+/, "");
 }
 
-function sanitizeSetCookie(cookie) {
-  return String(cookie || "")
-    .replace(/;\s*Domain=[^;]+/gi, "")
+export function sanitizeSetCookie(cookie, nativeRequest = false) {
+  let value = String(cookie || "")
+    .replace(/;\\s*Domain=[^;]+/gi, "")
     .trim();
+
+  if (!nativeRequest) return value;
+
+  value = value
+    .replace(/;\\s*SameSite=[^;]+/gi, "")
+    .trim();
+
+  if (!/(?:^|;)\\s*Secure(?:;|$)/i.test(value)) {
+    value += "; Secure";
+  }
+
+  return value + "; SameSite=None";
 }
 
 export default async function handler(req, res) {
@@ -27,13 +39,24 @@ export default async function handler(req, res) {
     }
   }
 
+  const nativeRequest = isNativeOrigin(req.headers.origin);
   const headers = {
     accept: req.headers.accept || "application/json",
   };
 
-  for (const name of ["cookie", "content-type", "origin", "referer", "user-agent"]) {
+  for (const name of ["cookie", "content-type", "user-agent"]) {
     const value = req.headers[name];
     if (value) headers[name] = value;
+  }
+
+  if (nativeRequest) {
+    headers.origin = APP_ORIGIN;
+    headers.referer = APP_ORIGIN + "/";
+  } else {
+    for (const name of ["origin", "referer"]) {
+      const value = req.headers[name];
+      if (value) headers[name] = value;
+    }
   }
 
   let body;
@@ -63,10 +86,10 @@ export default async function handler(req, res) {
     const getSetCookie = upstream.headers.getSetCookie?.bind(upstream.headers);
     const cookies = getSetCookie ? getSetCookie() : [];
     if (cookies?.length) {
-      res.setHeader("Set-Cookie", cookies.map(sanitizeSetCookie));
+      res.setHeader("Set-Cookie", cookies.map((cookie) => sanitizeSetCookie(cookie, nativeRequest)));
     } else {
       const cookie = upstream.headers.get("set-cookie");
-      if (cookie) res.setHeader("Set-Cookie", sanitizeSetCookie(cookie));
+      if (cookie) res.setHeader("Set-Cookie", sanitizeSetCookie(cookie, nativeRequest));
     }
 
     const payload = Buffer.from(await upstream.arrayBuffer());
