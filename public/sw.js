@@ -1,4 +1,4 @@
-const CACHE = "lumina-shell-v2";
+const CACHE = "lumina-shell-v3";
 const CORE = ["/", "/manifest.json", "/lumina-mark.svg"];
 
 self.addEventListener("install", (event) => {
