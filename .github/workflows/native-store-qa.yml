@@ -43,7 +43,8 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
-          npx @capacitor/assets generate --android             --iconBackgroundColor "#0B102A"             --iconBackgroundColorDark "#070B1D"             --splashBackgroundColor "#070B1D"             --splashBackgroundColorDark "#070B1D"
+          npm run native:assets -- --android
+          npm run native:configure
           chmod +x android/gradlew
 
       - name: Verify Android identity
@@ -51,7 +52,7 @@ jobs:
           grep -R "com.stormandme.lumina" android/app/build.gradle* android/app/src/main/AndroidManifest.xml
           grep -R "targetSdk" android/variables.gradle android/app/build.gradle* || true
 
-      - name: Build debug APK and release AAB
+      - name: Build debug APK and unsigned release AAB
         working-directory: android
         run: ./gradlew --no-daemon clean assembleDebug bundleRelease
 
@@ -87,7 +88,8 @@ jobs:
         run: |
           npx cap add ios
           npx cap sync ios
-          npx @capacitor/assets generate --ios             --iconBackgroundColor "#0B102A"             --iconBackgroundColorDark "#070B1D"             --splashBackgroundColor "#070B1D"             --splashBackgroundColorDark "#070B1D"
+          npm run native:assets -- --ios
+          npm run native:configure
 
       - name: Build iOS simulator app
         run: |
