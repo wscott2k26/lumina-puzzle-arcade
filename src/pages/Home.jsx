@@ -81,7 +81,7 @@ export default function Home() {
         {player.settings?.comfortMode && <div className="mt-4 flex items-center gap-2 rounded-2xl border border-[#8CE6C3]/20 bg-[#8CE6C3]/[.08] px-4 py-3 text-xs font-bold text-[#BDF5DB]"><Accessibility className="h-4 w-4" />Comfort Mode is on — larger controls and calmer pacing.</div>}
 
         <section className="mt-6">
-          <div className="flex items-end justify-between"><div><p className="text-[10px] font-black uppercase tracking-[.22em] text-white/38">Training library</p><h2 className="mt-1 text-xl font-black text-white">Choose your flow</h2></div><button onClick={() => navigate("/leaderboard")} className="flex items-center gap-1 text-[10px] font-black text-[#FFE08A]"><Trophy className="h-3.5 w-3.5" />Ranks</button></div>
+          <div className="flex items-end justify-between"><div><p className="text-[10px] font-black uppercase tracking-[.22em] text-white/38">Training library</p><h2 className="mt-1 text-xl font-black text-white">Choose your flow</h2></div><button onClick={() => navigate("/leaderboard")} className="flex min-h-11 items-center gap-1 rounded-xl px-2 text-[10px] font-black text-[#FFE08A]"><Trophy className="h-3.5 w-3.5" />Ranks</button></div>
           <div className="mt-3 grid grid-cols-2 gap-3">
             {GAMES.map((game, index) => (
               <motion.button key={game.key} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .12 + index * .035 }} whileTap={{ scale: .975 }} onClick={() => navigate(game.path)} className="premium-glass premium-card game-premium-card relative min-h-[166px] overflow-hidden rounded-[28px] p-4 text-left">

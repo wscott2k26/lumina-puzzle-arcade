@@ -80,7 +80,7 @@ export default function Game2048() {
             )))}
           </div>
         </div>
-        <div className="flex items-center justify-center gap-3"><span className="glass-pill px-4 py-2 text-xs font-bold text-white/55">Max tile <b className="text-white">{game.maxTile}</b></span><button onClick={finishAndRestart} className="glass-pill flex items-center gap-2 px-4 py-2 text-xs font-bold text-white/70"><RotateCcw className="h-4 w-4" />New game</button></div>
+        <div className="flex items-center justify-center gap-3"><span className="glass-pill px-4 py-2 text-xs font-bold text-white/55">Max tile <b className="text-white">{game.maxTile}</b></span><button onClick={finishAndRestart} className="glass-pill flex min-h-11 items-center gap-2 px-4 py-2 text-xs font-bold text-white/70"><RotateCcw className="h-4 w-4" />New game</button></div>
       </div>
 
       <AnimatePresence>
