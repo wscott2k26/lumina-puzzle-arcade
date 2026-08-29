@@ -3,9 +3,13 @@ const NATIVE_ORIGINS = new Set([
   "capacitor://localhost",
 ]);
 
+export function isNativeOrigin(value) {
+  return NATIVE_ORIGINS.has(String(value || ""));
+}
+
 export function applyCors(req, res) {
   const origin = String(req.headers?.origin || "");
-  if (NATIVE_ORIGINS.has(origin)) {
+  if (isNativeOrigin(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Access-Control-Allow-Credentials", "true");
     res.setHeader("Access-Control-Allow-Headers", "Content-Type, Accept");
