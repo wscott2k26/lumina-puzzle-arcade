@@ -78,16 +78,15 @@ export default function Insights() {
     <main className="lumina-bg relative min-h-[100dvh] overflow-hidden px-5 pb-32 pt-[max(22px,env(safe-area-inset-top))]">
       <AmbientBackground />
       <div className="relative z-10 mx-auto w-full max-w-md">
-        <header><p className="text-[10px] font-black uppercase tracking-[.24em] text-cyan-100/50">Performance insights</p><h1 className="mt-1 text-3xl font-black tracking-tight text-white">Your training spectrum</h1><p className="mt-2 text-sm leading-5 text-white/40">Six game-performance areas, one simple view.</p></header>
+        <header><p className="text-[10px] font-black uppercase tracking-[.24em] text-[#86d3ed]/70">Performance insights</p><h1 className="mt-1 text-3xl font-black tracking-tight text-white">Your training spectrum</h1><p className="mt-2 text-sm leading-5 text-white/40">Six game-performance areas, one simple view.</p></header>
 
-        <section className="premium-glass premium-card relative mt-5 overflow-hidden rounded-[32px] p-5">
-          <div className="absolute -right-12 -top-16 h-44 w-44 rounded-full bg-violet-400/12 blur-3xl" />
+        <section className="premium-glass lumina-hero relative mt-5 overflow-hidden rounded-[28px] p-5">
           <div className="relative">
-            <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.2em] text-cyan-100/60"><span className="ai-dot" />{loading ? "Reviewing your recent play" : source === "ai" ? "Lumina AI insight" : "Lumina smart insight"}</div>
+            <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.2em] text-white/80"><span className="ai-dot" />{loading ? "Reviewing your recent play" : source === "ai" ? "Personalized insight" : "Smart insight"}</div>
             <h2 className="mt-3 text-2xl font-black leading-tight text-white">{insight.headline}</h2>
-            <p className="mt-3 text-sm leading-6 text-white/55">{insight.summary}</p>
+            <p className="mt-3 text-sm leading-6 text-white/75">{insight.summary}</p>
             <div className="mt-4 space-y-2">
-              {insight.notes.slice(0, 3).map((note) => <div key={note} className="flex gap-3 rounded-2xl border border-white/[.07] bg-white/[.035] p-3"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-cyan-200" /><p className="text-xs leading-5 text-white/60">{note}</p></div>)}
+              {insight.notes.slice(0, 3).map((note) => <div key={note} className="flex gap-3 rounded-2xl border border-white/12 bg-black/15 p-3"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#03bffc]" /><p className="text-xs leading-5 text-white/75">{note}</p></div>)}
             </div>
           </div>
         </section>
@@ -97,7 +96,7 @@ export default function Insights() {
           <div className="premium-glass mt-3 space-y-4 rounded-[28px] p-5">
             {SKILL_META.map((skill) => {
               const value = skillScores[skill.key] || 0;
-              return <div key={skill.key}><div className="flex items-center justify-between"><span className="text-xs font-black text-white/70">{skill.label}</span><span className="text-xs font-black text-cyan-100">{value}</span></div><div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/[.07]"><div className="h-full rounded-full bg-gradient-to-r from-cyan-300 via-indigo-300 to-violet-400 transition-all duration-700" style={{ width: `${value}%` }} /></div></div>;
+              return <div key={skill.key}><div className="flex items-center justify-between"><span className="text-xs font-black text-white/70">{skill.label}</span><span className="text-xs font-black text-[#86d3ed]">{value}</span></div><div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/[.07]"><div className="h-full rounded-full bg-gradient-to-r from-[#024fc0] to-[#03bffc] transition-all duration-700" style={{ width: `${value}%` }} /></div></div>;
             })}
           </div>
         </section>
@@ -107,7 +106,7 @@ export default function Insights() {
           <section className="premium-glass rounded-[24px] p-4"><Target className="h-5 w-5 text-amber-200" /><p className="mt-4 text-[10px] font-black uppercase tracking-wider text-white/30">Next focus</p><p className="mt-1 text-xl font-black text-white">{nextFocus.label}</p><p className="mt-1 text-xs text-white/40">Balanced into daily training</p></section>
         </div>
 
-        <button onClick={() => navigate("/daily")} className="mt-4 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-white font-black text-indigo-950"><Brain className="h-5 w-5" />Train the mix<ChevronRight className="h-5 w-5" /></button>
+        <button onClick={() => navigate("/daily")} className="mt-4 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-white font-black text-[#024fc0]"><Brain className="h-5 w-5" />Train the mix<ChevronRight className="h-5 w-5" /></button>
         <p className="mt-4 text-center text-[10px] leading-5 text-white/28">These scores summarize Lumina gameplay only. They are not IQ scores, medical assessments, diagnoses, or measures of cognitive health.</p>
       </div>
       <BottomNav />

@@ -10,8 +10,8 @@ export default function CoachBar({ hint, selected, combo }) {
         : "Open space is valuable here — avoid boxing in the center.";
   return (
     <div className="premium-glass flex min-h-14 items-center gap-3 rounded-2xl px-4 py-3">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-300 to-violet-400 text-indigo-950"><Sparkles className="h-4 w-4" /></span>
-      <div><p className="text-[9px] font-black uppercase tracking-[.18em] text-cyan-100/55">Adaptive Coach</p><p className="text-sm font-medium leading-5 text-white/80">{message}</p></div>
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#024fc0] text-white"><Sparkles className="h-4 w-4" /></span>
+      <div><p className="text-[9px] font-black uppercase tracking-[.18em] text-[#86d3ed]/70">Adaptive Coach</p><p className="text-sm font-medium leading-5 text-white/80">{message}</p></div>
     </div>
   );
 }

@@ -4,8 +4,8 @@
   "description": "Premium five-minute daily brain-game workouts with memory, focus, speed, math, logic, word, tile and puzzle games.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0d22",
-  "theme_color": "#0a0d22",
+  "background_color": "#061428",
+  "theme_color": "#061428",
   "orientation": "portrait-primary",
   "icons": [
     { "src": "/lumina-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

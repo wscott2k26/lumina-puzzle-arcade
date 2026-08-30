@@ -11,14 +11,14 @@ import useQuiz from "@/hooks/useQuiz";
 import { QUESTIONS } from "@/lib/quizQuestions";
 
 const CATEGORIES = [
-  { key: "science", name: "Science", Icon: FlaskConical, gradient: "from-cyan-300 to-blue-400" },
-  { key: "history", name: "History", Icon: Landmark, gradient: "from-amber-300 to-orange-400" },
-  { key: "geography", name: "Geography", Icon: Globe, gradient: "from-emerald-300 to-teal-400" },
-  { key: "sports", name: "Sports", Icon: Trophy, gradient: "from-orange-300 to-rose-400" },
-  { key: "movies", name: "Movies", Icon: Clapperboard, gradient: "from-violet-300 to-fuchsia-400" },
-  { key: "music", name: "Music", Icon: Music, gradient: "from-pink-300 to-rose-400" },
-  { key: "food", name: "Food", Icon: UtensilsCrossed, gradient: "from-lime-300 to-emerald-400" },
-  { key: "tech", name: "Technology", Icon: Cpu, gradient: "from-sky-300 to-indigo-400" },
+  { key: "science", name: "Science", Icon: FlaskConical, gradient: "from-[#03bffc] to-[#024fc0]" },
+  { key: "history", name: "History", Icon: Landmark, gradient: "from-[#86d3ed] to-[#024fc0]" },
+  { key: "geography", name: "Geography", Icon: Globe, gradient: "from-[#03bffc] to-[#022f73]" },
+  { key: "sports", name: "Sports", Icon: Trophy, gradient: "from-[#86d3ed] to-[#0369c7]" },
+  { key: "movies", name: "Movies", Icon: Clapperboard, gradient: "from-[#03bffc] to-[#024fc0]" },
+  { key: "music", name: "Music", Icon: Music, gradient: "from-[#86d3ed] to-[#022f73]" },
+  { key: "food", name: "Food", Icon: UtensilsCrossed, gradient: "from-[#03bffc] to-[#0369c7]" },
+  { key: "tech", name: "Technology", Icon: Cpu, gradient: "from-[#86d3ed] to-[#024fc0]" },
 ];
 
 async function shareQuiz(score, category) {
@@ -67,7 +67,7 @@ export default function Quiz() {
         <div className="mx-auto w-full max-w-md">
           <GameNav title="Quiz Planet" subtitle="Knowledge" />
           <div className="mt-4"><DailyGoalBanner game="quiz" /></div>
-          <div className="premium-glass mt-4 rounded-[26px] p-4"><div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-2xl bg-fuchsia-300/10 text-fuchsia-200"><Brain className="h-5 w-5" /></div><div><p className="text-sm font-black text-white">Pick a category</p><p className="mt-0.5 text-xs text-white/40">8 questions · facts revealed after each answer</p></div></div></div>
+          <div className="premium-glass mt-4 rounded-[26px] p-4"><div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-2xl bg-[#024fc0] text-white"><Brain className="h-5 w-5" /></div><div><p className="text-sm font-black text-white">Pick a category</p><p className="mt-0.5 text-xs text-white/40">8 questions · facts revealed after each answer</p></div></div></div>
           <div className="mt-4 grid grid-cols-2 gap-3">
             {CATEGORIES.map((cat) => (
               <CategoryCard key={cat.key} name={cat.name} Icon={cat.Icon} gradient={cat.gradient} count={QUESTIONS.find((c) => c.key === cat.key)?.questions.length || 0} onClick={() => start(cat.key)} />
@@ -84,10 +84,10 @@ export default function Quiz() {
         <div className="mx-auto flex min-h-[calc(100dvh-38px)] w-full max-w-md flex-col items-center justify-center gap-4">
           <motion.div initial={{ scale: .94, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="premium-glass w-full rounded-[34px] p-8 text-center">
             <Trophy className="mx-auto h-12 w-12 text-amber-300" />
-            <p className="mt-4 text-[10px] font-black uppercase tracking-[.2em] text-cyan-100/55">Quiz complete</p>
+            <p className="mt-4 text-[10px] font-black uppercase tracking-[.2em] text-[#86d3ed]/70">Quiz complete</p>
             <h2 className="mt-2 text-5xl font-black text-white">{quiz.score.toLocaleString()}</h2>
             <p className="mt-2 text-sm text-white/55">{quiz.category.name} · Best {quiz.best.toLocaleString()}</p>
-            <div className="mt-6 flex gap-3"><button onClick={() => start(quiz.category.key)} className="min-h-12 flex-1 rounded-2xl bg-white font-extrabold text-indigo-950">Play again</button><button onClick={restart} className="min-h-12 flex-1 rounded-2xl border border-white/15 bg-white/[.06] font-bold text-white">Categories</button></div>
+            <div className="mt-6 flex gap-3"><button onClick={() => start(quiz.category.key)} className="min-h-12 flex-1 rounded-2xl bg-white font-extrabold text-[#024fc0]">Play again</button><button onClick={restart} className="min-h-12 flex-1 rounded-2xl border border-white/15 bg-white/[.06] font-bold text-white">Categories</button></div>
             <button onClick={() => shareQuiz(quiz.score, quiz.category.name)} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[.04] text-xs font-bold text-white/65"><Share2 className="h-4 w-4" />Share score</button>
           </motion.div>
         </div>
@@ -103,7 +103,7 @@ export default function Quiz() {
           <div className="glass-pill flex h-11 items-center gap-1.5 px-3 text-xs font-black text-white"><Trophy className="h-4 w-4 text-amber-300" />{quiz.score}</div>
         </GameNav>
         <DailyGoalBanner game="quiz" />
-        <div className="flex items-center gap-2"><Clock className="h-4 w-4 shrink-0 text-cyan-200" /><div className="h-2 flex-1 overflow-hidden rounded-full bg-white/[.08]"><div className="h-full rounded-full bg-gradient-to-r from-cyan-300 to-violet-400 transition-all duration-100" style={{ width: `${(timeLeft / 15) * 100}%` }} /></div>{quiz.streak > 1 && <span className="flex shrink-0 items-center gap-1 text-sm font-black text-amber-300"><Flame className="h-4 w-4" />{quiz.streak}</span>}</div>
+        <div className="flex items-center gap-2"><Clock className="h-4 w-4 shrink-0 text-[#03bffc]" /><div className="h-2 flex-1 overflow-hidden rounded-full bg-white/[.08]"><div className="h-full rounded-full bg-gradient-to-r from-[#024fc0] to-[#03bffc] transition-all duration-100" style={{ width: `${(timeLeft / 15) * 100}%` }} /></div>{quiz.streak > 1 && <span className="flex shrink-0 items-center gap-1 text-sm font-black text-[#86d3ed]"><Flame className="h-4 w-4" />{quiz.streak}</span>}</div>
         <div className="premium-glass rounded-[28px] p-5"><p className="text-lg font-bold leading-7 text-white">{q.q}</p></div>
         <div className="space-y-3">
           {q.options.map((option, index) => {
