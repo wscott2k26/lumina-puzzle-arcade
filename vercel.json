@@ -9,7 +9,7 @@
       "destination": "/api/auth-proxy?path=:path*"
     },
     {
-      "source": "/:path((?!api/).*)",
+      "source": "/((?!api/)(?!.*\\.).*)",
       "destination": "/index.html"
     }
   ],

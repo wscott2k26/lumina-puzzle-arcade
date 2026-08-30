@@ -1,4 +1,4 @@
-# Lumina v2.0.0 — Release QA
+# Lumina v3.0.0 — Release QA
 
 ## Verified green
 
@@ -21,7 +21,7 @@ Server-side secrets are intentionally not included in this archive. Production h
 ## Build identity
 
 Package: `lumina-puzzle-arcade`
-Version: `2.0.0`
+Version: `3.0.0`
 React Router: `7.18.2`
 
 This archive is the source tree corresponding to the dependency/configuration set that passed the remote production build and security audit.
