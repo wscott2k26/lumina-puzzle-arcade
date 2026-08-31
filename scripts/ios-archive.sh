@@ -8,8 +8,12 @@ if ! command -v xcodebuild >/dev/null 2>&1; then
   exit 2
 fi
 
-if ! grep -q 'PRODUCT_BUNDLE_IDENTIFIER = com.stormandme.lumina;' "$ROOT/ios/App/App.xcodeproj/project.pbxproj"; then
-  echo "FAIL: iOS bundle is not com.stormandme.lumina"
+if ! grep -q 'PRODUCT_BUNDLE_IDENTIFIER = com.stormandme.nix;' "$ROOT/ios/App/App.xcodeproj/project.pbxproj"; then
+  echo "FAIL: iOS bundle is not com.stormandme.nix"
+  exit 1
+fi
+if grep -q 'com.stormandme.lumina' "$ROOT/ios/App/App.xcodeproj/project.pbxproj"; then
+  echo "FAIL: iOS project still contains com.stormandme.lumina"
   exit 1
 fi
 

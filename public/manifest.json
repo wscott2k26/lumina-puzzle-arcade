@@ -1,17 +1,13 @@
 {
-  "name": "Lumina — Brain Games & Daily Training",
-  "short_name": "Lumina",
-  "description": "Premium five-minute daily brain-game workouts with memory, focus, speed, math, logic, word, tile and puzzle games.",
+  "name": "Nix",
+  "short_name": "Nix",
+  "description": "A moth-imp that eats forgotten free trials before they charge you.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#061428",
-  "theme_color": "#061428",
-  "orientation": "portrait-primary",
+  "background_color": "#0E0B18",
+  "theme_color": "#1A1430",
   "icons": [
-    { "src": "/lumina-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/lumina-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/lumina-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "/lumina-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "/lumina-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }

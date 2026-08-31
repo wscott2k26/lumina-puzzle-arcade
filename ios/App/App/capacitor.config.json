@@ -1,6 +1,6 @@
 {
-	"appId": "com.stormandme.lumina",
-	"appName": "Lumina",
+	"appId": "com.stormandme.nix",
+	"appName": "Nix",
 	"webDir": "dist",
 	"backgroundColor": "#0E0B18",
 	"loggingBehavior": "none",

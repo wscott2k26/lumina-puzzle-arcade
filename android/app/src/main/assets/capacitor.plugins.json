@@ -33,6 +33,6 @@
 	},
 	{
 		"pkg": "@nix/iap",
-		"classpath": "com.stormandme.lumina.iap.NixIapPlugin"
+		"classpath": "com.stormandme.nix.iap.NixIapPlugin"
 	}
 ]

@@ -2,17 +2,17 @@ import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = process.cwd();
-const STORE_ID = "com.stormandme.lumina";
-const FORBIDDEN = "com.stormandme.nix";
+const STORE_ID = "com.stormandme.nix";
+const FORBIDDEN = "com.stormandme.lumina";
 
 const targets = [
   "capacitor.config.json",
   "android/app/build.gradle",
   "android/app/src/main/res/values/strings.xml",
-  "android/app/src/main/java/com/stormandme/lumina/MainActivity.java",
+  "android/app/src/main/java/com/stormandme/nix/MainActivity.java",
   "ios/App/App.xcodeproj/project.pbxproj",
   "plugins/nix-iap/android/build.gradle",
-  "plugins/nix-iap/android/src/main/java/com/stormandme/lumina/iap/NixIapPlugin.java",
+  "plugins/nix-iap/android/src/main/java/com/stormandme/nix/iap/NixIapPlugin.java",
 ];
 
 const missing = [];
@@ -42,10 +42,10 @@ const cap = fs.existsSync("capacitor.config.json")
 
 const checks = [];
 checks.push(["capacitor appId", cap.appId === STORE_ID, cap.appId]);
-checks.push(["capacitor appName", cap.appName === "Lumina", cap.appName]);
-checks.push(["android applicationId", /applicationId\s+"com\.stormandme\.lumina"/.test(gradle), null]);
-checks.push(["android namespace", /namespace\s*=\s*"com\.stormandme\.lumina"/.test(gradle), null]);
-checks.push(["ios bundle Debug+Release", (pbx.match(/PRODUCT_BUNDLE_IDENTIFIER = com\.stormandme\.lumina;/g) || []).length >= 2, null]);
+checks.push(["capacitor appName", cap.appName === "Nix", cap.appName]);
+checks.push(["android applicationId", /applicationId\s+"com\.stormandme\.nix"/.test(gradle), null]);
+checks.push(["android namespace", /namespace\s*=\s*"com\.stormandme\.nix"/.test(gradle), null]);
+checks.push(["ios bundle Debug+Release", (pbx.match(/PRODUCT_BUNDLE_IDENTIFIER = com\.stormandme\.nix;/g) || []).length >= 2, null]);
 
 const failed = checks.filter((c) => !c[1]);
 if (missing.length || leaked.length || failed.length) {

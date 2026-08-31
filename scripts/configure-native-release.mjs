@@ -1,10 +1,10 @@
 import fs from "node:fs";
 
-const versionName = process.env.LUMINA_VERSION_NAME || process.env.NIX_VERSION_NAME || "3.0.0";
-const versionCode = Number.parseInt(process.env.LUMINA_VERSION_CODE || process.env.NIX_VERSION_CODE || "2", 10);
+const versionName = process.env.NIX_VERSION_NAME || "1.0.0";
+const versionCode = Number.parseInt(process.env.NIX_VERSION_CODE || "1", 10);
 
 if (!Number.isInteger(versionCode) || versionCode < 1) {
-  throw new Error("LUMINA_VERSION_CODE must be a positive integer");
+  throw new Error("NIX_VERSION_CODE must be a positive integer");
 }
 
 const signingValues = {
@@ -43,4 +43,4 @@ function patchIos() {
 const android = patchAndroid();
 const ios = patchIos();
 if (!android && !ios) throw new Error("No generated native project found. Run cap add first.");
-console.log(`Configured Lumina native release ${versionName} (build/code ${versionCode})${android ? " Android" : ""}${ios ? " iOS" : ""}`);
+console.log(`Configured Nix native release ${versionName} (build/code ${versionCode})${android ? " Android" : ""}${ios ? " iOS" : ""}`);

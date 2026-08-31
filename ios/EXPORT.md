@@ -1,7 +1,7 @@
 # iOS release archive / IPA
 
-Bundle ID: `com.stormandme.lumina`
-Version: 3.0.0 (CURRENT_PROJECT_VERSION 2)
+Bundle ID: `com.stormandme.nix`
+Version: 1.0.0 (CURRENT_PROJECT_VERSION 1)
 CODE_SIGN_STYLE: Automatic
 IAP: non-consumable `nix_nest_forever`
 Privacy: https://nix-eats-trials.vercel.app/privacy.html

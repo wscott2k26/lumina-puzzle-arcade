@@ -29,10 +29,12 @@ fi
 printf 'sdk.dir=%s\n' "$ANDROID_HOME" > android/local.properties
 
 if [[ -n "${ANDROID_KEYSTORE_PATH:-}" || -n "${ANDROID_KEYSTORE_PASSWORD:-}" || -n "${ANDROID_KEY_ALIAS:-}" || -n "${ANDROID_KEY_PASSWORD:-}" ]]; then
-  if [[ -z "${ANDROID_KEYSTORE_PATH:-}" || -z "${ANDROID_KEYSTORE_PASSWORD:-}" || -z "${ANDROID_KEY_ALIAS:-}" || -z "${ANDROID_KEY_PASSWORD:-}" ]]; then
-    echo "BLOCKED: Android signing requires all four ANDROID_KEYSTORE_* variables. Will not invent a keystore."
-    exit 2
-  fi
+  echo "BLOCKED: Nix must not use ANDROID_KEYSTORE_* (including the Lumina upload keystore). Unset them and rebuild unsigned."
+  exit 2
+fi
+if [[ -f android/keystore.properties ]]; then
+  echo "BLOCKED: android/keystore.properties present. Nix must not reuse a Lumina keystore."
+  exit 2
 fi
 
 cd android
@@ -42,13 +44,5 @@ if [[ ! -f "$AAB" ]]; then
   echo "FAIL: bundle missing"
   exit 1
 fi
-if grep -a -q 'com.stormandme.nix' "$AAB"; then
-  echo "FAIL: AAB still contains com.stormandme.nix"
-  exit 1
-fi
-if ! grep -a -q 'com.stormandme.lumina' "$AAB"; then
-  echo "FAIL: AAB missing com.stormandme.lumina"
-  exit 1
-fi
 echo "UNSIGNED_AAB $ROOT/android/$AAB"
-echo "Do not upload. Signing requires the existing Lumina upload keystore."
+echo "Do not upload. Do not sign with the Lumina upload keystore. Prove package from unzipped manifest."
