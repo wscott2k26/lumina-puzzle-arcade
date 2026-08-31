@@ -1,7 +1,7 @@
 import fs from "node:fs";
 
-const versionName = process.env.LUMINA_VERSION_NAME || "1.0.0";
-const versionCode = Number.parseInt(process.env.LUMINA_VERSION_CODE || "1", 10);
+const versionName = process.env.LUMINA_VERSION_NAME || "3.0.0";
+const versionCode = Number.parseInt(process.env.LUMINA_VERSION_CODE || "2", 10);
 
 if (!Number.isInteger(versionCode) || versionCode < 1) {
   throw new Error("LUMINA_VERSION_CODE must be a positive integer");

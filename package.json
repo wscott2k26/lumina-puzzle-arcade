@@ -16,7 +16,10 @@
     "native:android": "npm run build && npx cap sync android",
     "native:ios": "npm run build && npx cap sync ios",
     "native:assets": "npx --yes @capacitor/assets@3.0.5 generate --iconBackgroundColor \"#0B102A\" --iconBackgroundColorDark \"#070B1D\" --splashBackgroundColor \"#070B1D\" --splashBackgroundColorDark \"#070B1D\"",
-    "native:configure": "node scripts/configure-native-release.mjs"
+    "native:configure": "node scripts/configure-native-release.mjs",
+    "identity": "node scripts/assert-store-identity.mjs",
+    "android:bundle": "bash scripts/android-bundle-release.sh",
+    "ios:archive": "bash scripts/ios-archive.sh"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",
