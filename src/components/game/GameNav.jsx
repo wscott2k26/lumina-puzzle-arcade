@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 export default function GameNav({ title, subtitle, children = null }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const backTo = location.state?.from || "/";
+  const backTo = location.state?.from || (location.pathname.startsWith("/lab") ? "/lab" : "/");
   return (
     <header className="flex items-center justify-between gap-3">
       <button onClick={() => navigate(backTo)} aria-label="Back" className="glass-button">

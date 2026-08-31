@@ -1,8 +1,10 @@
 import { NEON_AUTH_URL } from "./_lib/config.js";
 
 function pathFromQuery(value) {
-  if (Array.isArray(value)) return value.join("/");
-  return String(value || "").replace(/^\/+/, "");
+  const raw = Array.isArray(value) ? value.join("/") : String(value || "");
+  const path = raw.replace(/^\/+/, "");
+  if (!path || path.includes("..") || path.includes("\\") || /:\/\//.test(path)) return "";
+  return path;
 }
 
 function sanitizeSetCookie(cookie) {

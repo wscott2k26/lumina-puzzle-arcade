@@ -8,7 +8,7 @@ import { studioBySlug } from "@/lib/studioCatalog";
 import { makeRound } from "@/lib/studioEngine";
 
 function nextRound(drill, history, level) {
-  return makeRound(drill.type, { history, level });
+  return makeRound(drill.type, { history, level, slug: drill.slug });
 }
 
 export default function StudioPlay() {
@@ -73,10 +73,6 @@ export default function StudioPlay() {
       timer.current = setTimeout(play, 280);
       return () => clearTimeout(timer.current);
     }
-    if (drill.type === "go-nogo" && phase === "stop") {
-      timer.current = setTimeout(() => scoreSpeed(true), 850);
-      return () => clearTimeout(timer.current);
-    }
     return undefined;
   }, [drill, phase, current, done]);
 
@@ -91,7 +87,7 @@ export default function StudioPlay() {
     );
   }
 
-  const score = correct * 120 + Math.max(0, round - 1) * 8;
+  const score = correct * 120;
 
   function finish(nextCorrect) {
     if (doneRef.current) return;
@@ -110,6 +106,7 @@ export default function StudioPlay() {
         bestMs: samples.current.length ? Math.round(samples.current.reduce((a, b) => a + b, 0) / samples.current.length) : undefined,
         won: acc >= 70,
         xp: 55 + nextCorrect * 4,
+        lab: true,
       });
     }
   }
@@ -144,6 +141,13 @@ export default function StudioPlay() {
 
   function choose(value) {
     if (doneRef.current || phase === "watch") return;
+    if (current?.warmup) {
+      const nextHistory = current.nextHistory ? [...history, current.nextHistory] : history;
+      setHistory(nextHistory);
+      setCurrent(nextRound(drill, nextHistory, roundRef.current));
+      setPhase(isWatch ? "watch" : "play");
+      return;
+    }
     if (drill.type === "sequence") {
       const expected = current.sequence[seqIndex];
       if (value !== expected) {
@@ -167,6 +171,9 @@ export default function StudioPlay() {
         startRef.current = performance.now();
         setPhase(nextCue);
         if (nextCue === "go") playTone("tick", soundOn());
+        else {
+          timer.current = setTimeout(() => scoreSpeed(true), 850);
+        }
       }, 700 + Math.random() * 1400);
       return;
     }
@@ -196,6 +203,7 @@ export default function StudioPlay() {
   }
 
   function restart() {
+    clearTimeout(timer.current);
     reported.current = false;
     samples.current = [];
     roundRef.current = 1;

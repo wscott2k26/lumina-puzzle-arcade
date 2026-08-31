@@ -1,8 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://lumina-puzzle-arcade.vercel.app/</loc></url>
+  <url><loc>https://lumina-puzzle-arcade.vercel.app/daily</loc></url>
+  <url><loc>https://lumina-puzzle-arcade.vercel.app/lab</loc></url>
+  <url><loc>https://lumina-puzzle-arcade.vercel.app/insights</loc></url>
+  <url><loc>https://lumina-puzzle-arcade.vercel.app/leaderboard</loc></url>
   <url><loc>https://lumina-puzzle-arcade.vercel.app/privacy</loc></url>
   <url><loc>https://lumina-puzzle-arcade.vercel.app/terms</loc></url>
   <url><loc>https://lumina-puzzle-arcade.vercel.app/support</loc></url>
   <url><loc>https://lumina-puzzle-arcade.vercel.app/delete-account</loc></url>
+  <url><loc>https://lumina-puzzle-arcade.vercel.app/focus</loc></url>
+  <url><loc>https://lumina-puzzle-arcade.vercel.app/speed</loc></url>
+  <url><loc>https://lumina-puzzle-arcade.vercel.app/memory</loc></url>
+  <url><loc>https://lumina-puzzle-arcade.vercel.app/math</loc></url>
+  <url><loc>https://lumina-puzzle-arcade.vercel.app/word</loc></url>
+  <url><loc>https://lumina-puzzle-arcade.vercel.app/block</loc></url>
+  <url><loc>https://lumina-puzzle-arcade.vercel.app/2048</loc></url>
+  <url><loc>https://lumina-puzzle-arcade.vercel.app/quiz</loc></url>
+  <url><loc>https://lumina-puzzle-arcade.vercel.app/tiles</loc></url>
 </urlset>

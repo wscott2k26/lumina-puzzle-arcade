@@ -40,7 +40,7 @@ export default function StudioLab() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.02 }}
                   whileTap={{ scale: 0.975 }}
-                  onClick={() => navigate(`/lab/${drill.slug}`)}
+                  onClick={() => navigate(`/lab/${drill.slug}`, { state: { from: "/lab" } })}
                   className={`skill-world ${drill.world} min-h-[148px] rounded-[22px] p-4 text-left`}
                 >
                   <div className="relative z-10">

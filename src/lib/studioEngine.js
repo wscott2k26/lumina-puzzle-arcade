@@ -37,10 +37,31 @@ const RHYMES = [
   ["calm", ["palm", "speed", "orbit"]],
   ["star", ["far", "river", "logic"]],
 ];
+const HOMOPHONES = [
+  ["sea", ["see", "set", "say"]],
+  ["pair", ["pear", "peer", "pour"]],
+  ["right", ["write", "rite", "ride"]],
+  ["know", ["no", "now", "new"]],
+  ["sun", ["son", "sin", "soon"]],
+];
 const CATEGORIES = [
   { label: "Animals", yes: ["tiger", "otter", "eagle"], no: ["table", "river", "cloud"] },
   { label: "Colors", yes: ["crimson", "azure", "amber"], no: ["circle", "piano", "storm"] },
   { label: "Tools", yes: ["hammer", "wrench", "pliers"], no: ["violin", "orchid", "comet"] },
+];
+const COMPOUNDS = ["sunlight", "notebook", "rainbow", "moonlight"];
+const SIMPLE = ["light", "book", "rain", "moon", "table", "cloud"];
+const OPPOSITES = [
+  ["hot", "cold", "warm", "fire"],
+  ["up", "down", "over", "high"],
+  ["dark", "light", "night", "black"],
+  ["fast", "slow", "quick", "rush"],
+];
+const SYNONYMS = [
+  ["calm", "quiet", "storm", "rapid"],
+  ["smart", "clever", "dull", "heavy"],
+  ["happy", "glad", "sad", "loud"],
+  ["big", "large", "tiny", "slow"],
 ];
 
 function pick(list) {
@@ -49,6 +70,16 @@ function pick(list) {
 
 function shuffle(list) {
   return [...list].sort(() => Math.random() - 0.5);
+}
+
+function uniqueByValue(options) {
+  const seen = new Set();
+  return options.filter((option) => {
+    const key = String(option.value);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 function scramble(word) {
@@ -94,10 +125,10 @@ function oddOne() {
 
 function direction() {
   const arrows = [
-    { label: "↑", value: "down", answerLabel: "opposite down" },
-    { label: "→", value: "left", answerLabel: "opposite left" },
-    { label: "↓", value: "up", answerLabel: "opposite up" },
-    { label: "←", value: "right", answerLabel: "opposite right" },
+    { label: "↑", value: "down" },
+    { label: "→", value: "left" },
+    { label: "↓", value: "up" },
+    { label: "←", value: "right" },
   ];
   const item = pick(arrows);
   return {
@@ -124,6 +155,19 @@ function countPrompt() {
   };
 }
 
+function vowelCount() {
+  const [word] = pick(WORDS);
+  const count = [...word.toLowerCase()].filter((ch) => "aeiou".includes(ch)).length;
+  const options = new Set([count]);
+  while (options.size < 4) options.add(Math.max(0, count + (options.size === 1 ? 1 : options.size === 2 ? -1 : 2)));
+  return {
+    prompt: word.toUpperCase(),
+    hint: "How many vowels?",
+    options: shuffle([...options]).map((value) => ({ label: String(value), value })),
+    answer: count,
+  };
+}
+
 function mathPrompt() {
   const a = 2 + Math.floor(Math.random() * 12);
   const b = 2 + Math.floor(Math.random() * 10);
@@ -132,7 +176,10 @@ function mathPrompt() {
   const left = kind === "−" ? Math.max(a, b) : a;
   const right = kind === "−" ? Math.min(a, b) : b;
   const options = new Set([answer]);
-  while (options.size < 4) options.add(Math.max(0, answer + (Math.floor(Math.random() * 9) - 4 || 1)));
+  while (options.size < 4) {
+    const delta = Math.floor(Math.random() * 9) - 4;
+    options.add(answer + (delta === 0 ? 1 : delta));
+  }
   return {
     prompt: `${left} ${kind} ${right}`,
     hint: "Solve it",
@@ -141,12 +188,23 @@ function mathPrompt() {
   };
 }
 
-function compare() {
+function compare(slug) {
   const a = 10 + Math.floor(Math.random() * 90);
   let b = 10 + Math.floor(Math.random() * 90);
   if (b === a) b += 3;
+  if (slug === "estimate") {
+    const target = 20 + Math.floor(Math.random() * 70);
+    const close = target + (Math.random() < 0.5 ? 2 : -2);
+    const far = target + (Math.random() < 0.5 ? 11 : -11);
+    return {
+      prompt: `Closer to ${target}?`,
+      hint: "Tap the closer estimate",
+      options: shuffle([close, far]).map((value) => ({ label: String(value), value })),
+      answer: close,
+    };
+  }
   return {
-    prompt: "Which is larger?",
+    prompt: slug === "balance-scale" ? "Which side is heavier?" : "Which is larger?",
     hint: "Tap the bigger number",
     options: shuffle([a, b]).map((value) => ({ label: String(value), value })),
     answer: Math.max(a, b),
@@ -196,17 +254,43 @@ function trueFalse() {
   };
 }
 
-function category() {
+function category(slug) {
+  if (slug === "compound") {
+    const yes = pick(COMPOUNDS);
+    const nos = shuffle(SIMPLE.filter((item) => item !== yes)).slice(0, 3);
+    return {
+      prompt: "Compound word",
+      hint: "Which is a compound word?",
+      options: shuffle([yes, ...nos]).map((label) => ({ label, value: label })),
+      answer: yes,
+    };
+  }
+  if (slug === "opposites") {
+    const [word, answer, ...foils] = pick(OPPOSITES);
+    return {
+      prompt: word.toUpperCase(),
+      hint: "Tap the opposite",
+      options: shuffle([answer, ...foils]).map((label) => ({ label, value: label })),
+      answer,
+    };
+  }
+  if (slug === "synonym-hit") {
+    const [word, answer, ...foils] = pick(SYNONYMS);
+    return {
+      prompt: word.toUpperCase(),
+      hint: "Tap the closest synonym",
+      options: shuffle([answer, ...foils]).map((label) => ({ label, value: label })),
+      answer,
+    };
+  }
   const pack = pick(CATEGORIES);
   const yes = pick(pack.yes);
-  const no = pick(pack.no);
-  const options = shuffle([yes, no, pick(pack.yes.filter((item) => item !== yes)), pick(pack.no.filter((item) => item !== no))]);
-  const answer = options.find((label) => pack.yes.includes(label)) || yes;
+  const nos = shuffle(pack.no).slice(0, 3);
   return {
     prompt: pack.label,
-    hint: "Which belongs?",
-    options: options.map((label) => ({ label, value: label })),
-    answer,
+    hint: slug === "word-sort" ? "Which belongs in this set?" : "Which belongs?",
+    options: shuffle([yes, ...nos]).map((label) => ({ label, value: label })),
+    answer: yes,
   };
 }
 
@@ -221,7 +305,16 @@ function scrambleWord() {
   };
 }
 
-function rhyme() {
+function rhyme(slug) {
+  if (slug === "homophone") {
+    const [word, options] = pick(HOMOPHONES);
+    return {
+      prompt: word.toUpperCase(),
+      hint: "Same sound, different spelling",
+      options: shuffle(options).map((label) => ({ label, value: label })),
+      answer: options[0],
+    };
+  }
   const [word, options] = pick(RHYMES);
   return {
     prompt: word.toUpperCase(),
@@ -231,15 +324,17 @@ function rhyme() {
   };
 }
 
-function missingLetter() {
+function missingLetter(slug) {
   const [word] = pick(WORDS);
-  const index = Math.floor(Math.random() * word.length);
+  let index = Math.floor(Math.random() * word.length);
+  if (slug === "first-letter" || slug === "prefix-lab") index = 0;
+  if (slug === "suffix-lab" || slug === "plural-form") index = word.length - 1;
   const letter = word[index];
   const prompt = `${word.slice(0, index).toUpperCase()}_${word.slice(index + 1).toUpperCase()}`;
   const extras = shuffle(LETTERS.filter((item) => item !== letter.toUpperCase())).slice(0, 3);
   return {
     prompt,
-    hint: "Missing letter",
+    hint: slug === "first-letter" ? "Restore the first letter" : slug === "suffix-lab" ? "Restore the last letter" : "Missing letter",
     options: shuffle([letter.toUpperCase(), ...extras]).map((label) => ({ label, value: label })),
     answer: letter.toUpperCase(),
   };
@@ -247,13 +342,13 @@ function missingLetter() {
 
 function pairFlash() {
   const shown = shuffle(SHAPES).slice(0, 3);
-  const answer = pick(shown);
-  const foil = pick(SHAPES.filter((item) => !shown.includes(item)));
+  const answer = shown[0];
+  const foils = SHAPES.filter((item) => !shown.includes(item)).slice(0, 3);
   return {
     flash: shown.join("  "),
     prompt: "Which was in the flash?",
     hint: "Hold it in mind",
-    options: shuffle([answer, foil, pick(shown.filter((item) => item !== answer)), pick(SHAPES.filter((item) => item !== answer && item !== foil))]).map((label) => ({ label, value: label })),
+    options: uniqueByValue(shuffle([answer, ...foils]).map((label) => ({ label, value: label }))),
     answer,
   };
 }
@@ -262,7 +357,7 @@ function nback(history) {
   const letter = pick(LETTERS);
   const last = history.at(-1);
   const useRepeat = last && Math.random() < 0.45;
-  const current = useRepeat ? last : letter;
+  const current = useRepeat ? last : letter === last ? pick(LETTERS.filter((item) => item !== last)) : letter;
   return {
     prompt: current,
     hint: history.length ? "Same as last?" : "Remember this",
@@ -274,6 +369,7 @@ function nback(history) {
       : [{ label: "Got it", value: "new" }],
     answer: history.length && current === last ? "same" : "new",
     nextHistory: current,
+    warmup: !history.length,
   };
 }
 
@@ -294,7 +390,7 @@ function sequence(level) {
   };
 }
 
-export function makeRound(type, { history = [], level = 1 } = {}) {
+export function makeRound(type, { history = [], level = 1, slug = "" } = {}) {
   switch (type) {
     case "stroop":
       return stroop();
@@ -305,11 +401,11 @@ export function makeRound(type, { history = [], level = 1 } = {}) {
     case "direction":
       return direction();
     case "count":
-      return countPrompt();
+      return slug === "vowel-count" ? vowelCount() : countPrompt();
     case "math":
       return mathPrompt();
     case "compare":
-      return compare();
+      return compare(slug);
     case "even-odd":
       return evenOdd();
     case "pattern":
@@ -317,13 +413,13 @@ export function makeRound(type, { history = [], level = 1 } = {}) {
     case "true-false":
       return trueFalse();
     case "category":
-      return category();
+      return category(slug);
     case "scramble":
       return scrambleWord();
     case "rhyme":
-      return rhyme();
+      return rhyme(slug);
     case "missing-letter":
-      return missingLetter();
+      return missingLetter(slug);
     case "pair-flash":
       return pairFlash();
     case "nback":

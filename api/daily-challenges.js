@@ -149,6 +149,10 @@ Titles should feel premium, adult-friendly, upbeat, concise, and distinct. Subti
     if (!text) throw new Error("No structured output returned");
     const parsed = JSON.parse(text);
     if (!validateGenerated(parsed?.challenges)) throw new Error("Generated challenge set failed validation");
+    const banned = /\b(iq|dementia|adhd|diagnos|alzheimer|medical|cognitive health)\b/i;
+    if (parsed.challenges.some((item) => banned.test(`${item.title} ${item.subtitle}`))) {
+      throw new Error("Generated challenge copy failed safety checks");
+    }
 
     if (sql) {
       try {

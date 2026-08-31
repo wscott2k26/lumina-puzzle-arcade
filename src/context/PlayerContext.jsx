@@ -229,7 +229,8 @@ export function PlayerProvider({ children }) {
   }, [date, isAuthenticated, isLoadingAuth, user?.id]);
 
   const recordGameResult = useCallback((game, data = {}) => {
-    if (isAuthenticated) {
+    const lab = Boolean(data.lab);
+    if (isAuthenticated && !lab) {
       fetch("/api/game-result", {
         method: "POST",
         credentials: "include",
@@ -240,27 +241,29 @@ export function PlayerProvider({ children }) {
     setPlayer((prev) => {
       let next = withActivity(withTodayDaily(prev, date), date);
       const current = next.stats?.[game] || { plays: 0 };
-      const stat = { ...current, plays: (current.plays || 0) + 1 };
+      const stat = lab ? { ...current } : { ...current, plays: (current.plays || 0) + 1 };
       const xp = Math.max(0, Number(data.xp ?? (data.won ? 90 : 40)) || 0);
       const lumens = data.won ? 8 : 3;
       const score = Math.max(0, Number(data.score || 0));
 
-      if (game !== "memory" && score) stat.best = Math.max(Number(stat.best || 0), score);
-      if (game === "2048") stat.maxTile = Math.max(Number(stat.maxTile || 0), Number(data.maxTile || 0));
-      if (game === "memory") stat.bestMoves = bestLower(stat.bestMoves, data.moves);
-      if (["focus", "math", "word"].includes(game)) stat.accuracy = Math.max(Number(stat.accuracy || 0), Number(data.accuracy || 0));
-      if (game === "speed") stat.bestMs = bestLower(stat.bestMs, data.bestMs);
-      if (game === "tiles") stat.level = Math.max(Number(stat.level || 0), Number(data.level || 0));
+      if (!lab) {
+        if (game !== "memory" && score) stat.best = Math.max(Number(stat.best || 0), score);
+        if (game === "2048") stat.maxTile = Math.max(Number(stat.maxTile || 0), Number(data.maxTile || 0));
+        if (game === "memory") stat.bestMoves = bestLower(stat.bestMoves, data.moves);
+        if (["focus", "math", "word"].includes(game)) stat.accuracy = Math.max(Number(stat.accuracy || 0), Number(data.accuracy || 0));
+        if (game === "speed") stat.bestMs = bestLower(stat.bestMs, data.bestMs);
+        if (game === "tiles") stat.level = Math.max(Number(stat.level || 0), Number(data.level || 0));
+      }
 
       next = {
         ...next,
         xp: next.xp + xp,
         lumens: next.lumens + lumens,
-        totalGames: next.totalGames + 1,
-        wins: next.wins + (data.won ? 1 : 0),
+        totalGames: next.totalGames + (lab ? 0 : 1),
+        wins: next.wins + (!lab && data.won ? 1 : 0),
         stats: { ...next.stats, [game]: stat },
       };
-      return unlockFor(next);
+      return lab ? next : unlockFor(next);
     });
   }, [date, isAuthenticated]);
 
