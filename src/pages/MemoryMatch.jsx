@@ -7,11 +7,18 @@ import DailyGoalBanner from "@/components/lumina/DailyGoalBanner";
 import GameChrome from "@/components/lumina/GameChrome";
 import { usePlayer } from "@/context/PlayerContext";
 import useMemory from "@/hooks/useMemory";
+import { triggerMascotReaction } from "@/lib/mascotReactions";
 
 export default function MemoryMatch() {
   const { cards, flip, moves, matches, won, restart: restartGame } = useMemory(8);
   const { player, completeChallenge, recordGameResult } = usePlayer();
   const reported = useRef(false);
+  const previousMatches = useRef(0);
+
+  useEffect(() => {
+    if (matches > previousMatches.current) triggerMascotReaction("memory");
+    previousMatches.current = matches;
+  }, [matches]);
 
   useEffect(() => {
     if (!won || reported.current) return;
@@ -22,6 +29,7 @@ export default function MemoryMatch() {
 
   const restart = () => {
     reported.current = false;
+    previousMatches.current = 0;
     restartGame();
   };
 
