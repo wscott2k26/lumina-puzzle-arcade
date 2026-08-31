@@ -9,8 +9,8 @@ const avatar = read("src/components/lumina/GameAvatar.jsx");
 const css = read("src/mascotReactions.css");
 assert.match(chrome, /LUMINA_MASCOT_REACTION/);
 assert.match(chrome, /reactionKey/);
+assert.match(chrome, /mascotReactions\.css/);
 assert.match(avatar, /reaction/);
-assert.match(avatar, /mascotReactions\.css/);
 for (const name of ["focus","speed","memory","tiles","math","word","block","2048","quiz"]) assert.match(css, new RegExp(`mascot-react-${name}`));
 for (const [path, marker] of [
  ["src/pages/ColorFocus.jsx", 'triggerMascotReaction("focus")'],
