@@ -46,7 +46,7 @@ export default function StudioLab() {
                 >
                   <div className="relative z-10">
                     <div className="flex items-start justify-between gap-2">
-                      <GameAvatar kind={avatarKindForSkill(skill)} size={46} />
+                      <GameAvatar kind={avatarKindForSkill(skill)} size={46} mode="svg" />
                       <span className="skill-chip">{LABELS[skill]}</span>
                     </div>
                     <h3 className="mt-3 text-base font-black leading-5 text-white">{drill.title}</h3>

@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 
 const SKILL_KIND = {
   focus: "focus",
@@ -7,6 +7,18 @@ const SKILL_KIND = {
   math: "math",
   logic: "block",
   words: "word",
+};
+
+const RENDER = {
+  focus: { avif: "/mascots/focus.avif", webp: "/mascots/focus.webp" },
+  speed: { avif: "/mascots/speed.avif", webp: "/mascots/speed.webp" },
+  memory: { avif: "/mascots/memory.avif", webp: "/mascots/memory.webp" },
+  tiles: { avif: "/mascots/tiles.avif", webp: "/mascots/tiles.webp" },
+  math: { avif: "/mascots/math.avif", webp: "/mascots/math.webp" },
+  word: { avif: "/mascots/word.avif", webp: "/mascots/word.webp" },
+  block: { avif: "/mascots/block.avif", webp: "/mascots/block.webp" },
+  "2048": { avif: "/mascots/2048.avif", webp: "/mascots/2048.webp" },
+  quiz: { avif: "/mascots/quiz.avif", webp: "/mascots/quiz.webp" },
 };
 
 export function avatarKindForSkill(skill) {
@@ -193,7 +205,7 @@ const AVATARS = {
   quiz: QuizAvatar,
 };
 
-export default function GameAvatar({ kind = "focus", size = 56, className = "" }) {
+function SvgAvatar({ kind = "focus", size = 56, className = "" }) {
   const uid = useId().replace(/:/g, "");
   const Avatar = AVATARS[kind] || FocusAvatar;
   return (
@@ -201,4 +213,34 @@ export default function GameAvatar({ kind = "focus", size = 56, className = "" }
       <Avatar uid={uid} />
     </div>
   );
+}
+
+function RenderAvatar({ kind, size, className }) {
+  const [failed, setFailed] = useState(false);
+  const src = RENDER[kind];
+  if (failed || !src) return <SvgAvatar kind={kind} size={size} className={className} />;
+  return (
+    <div className={`game-avatar game-avatar-render ${className}`} style={{ width: size, height: size }}>
+      <picture>
+        <source type="image/avif" srcSet={src.avif} />
+        <img
+          src={src.webp}
+          alt=""
+          width={size}
+          height={size}
+          decoding="async"
+          loading={size >= 80 ? "eager" : "lazy"}
+          draggable={false}
+          className="mascot-render"
+          onError={() => setFailed(true)}
+        />
+      </picture>
+    </div>
+  );
+}
+
+export default function GameAvatar({ kind = "focus", size = 56, className = "", mode = "auto" }) {
+  const useRender = mode === "render" || (mode !== "svg" && size >= 48 && RENDER[kind]);
+  if (useRender) return <RenderAvatar kind={kind} size={size} className={className} />;
+  return <SvgAvatar kind={kind} size={size} className={className} />;
 }
