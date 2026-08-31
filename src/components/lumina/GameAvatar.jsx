@@ -205,22 +205,22 @@ const AVATARS = {
   quiz: QuizAvatar,
 };
 
-function SvgAvatar({ kind = "focus", size = 56, className = "" }) {
+function SvgAvatar({ kind = "focus", size = 56, className = "", reaction = null }) {
   const uid = useId().replace(/:/g, "");
   const Avatar = AVATARS[kind] || FocusAvatar;
   return (
-    <div className={`game-avatar ${className}`} style={{ width: size, height: size }}>
+    <div className={`game-avatar mascot-kind-${kind} ${reaction ? `mascot-react-${reaction}` : ""} ${className}`} style={{ width: size, height: size }}>
       <Avatar uid={uid} />
     </div>
   );
 }
 
-function RenderAvatar({ kind, size, className }) {
+function RenderAvatar({ kind, size, className, reaction }) {
   const [failed, setFailed] = useState(false);
   const src = RENDER[kind];
-  if (failed || !src) return <SvgAvatar kind={kind} size={size} className={className} />;
+  if (failed || !src) return <SvgAvatar kind={kind} size={size} className={className} reaction={reaction} />;
   return (
-    <div className={`game-avatar game-avatar-render ${className}`} style={{ width: size, height: size }}>
+    <div className={`game-avatar game-avatar-render mascot-kind-${kind} ${reaction ? `mascot-react-${reaction}` : ""} ${className}`} style={{ width: size, height: size }}>
       <picture>
         <source type="image/avif" srcSet={src.avif} />
         <img
@@ -239,8 +239,8 @@ function RenderAvatar({ kind, size, className }) {
   );
 }
 
-export default function GameAvatar({ kind = "focus", size = 56, className = "", mode = "auto" }) {
+export default function GameAvatar({ kind = "focus", size = 56, className = "", mode = "auto", reaction = null }) {
   const useRender = mode === "render" || (mode !== "svg" && size >= 48 && RENDER[kind]);
-  if (useRender) return <RenderAvatar kind={kind} size={size} className={className} />;
-  return <SvgAvatar kind={kind} size={size} className={className} />;
+  if (useRender) return <RenderAvatar kind={kind} size={size} className={className} reaction={reaction} />;
+  return <SvgAvatar kind={kind} size={size} className={className} reaction={reaction} />;
 }
