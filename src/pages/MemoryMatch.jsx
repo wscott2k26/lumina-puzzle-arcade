@@ -28,7 +28,7 @@ export default function MemoryMatch() {
   const best = player.stats.memory.bestMoves;
 
   return (
-    <GameChrome>
+    <GameChrome className="world-memory">
       <div className="mx-auto flex min-h-[calc(100dvh-38px)] w-full max-w-md flex-col gap-4">
         <GameNav title={`${moves} moves`} subtitle="Memory Match">
           <button onClick={restart} aria-label="Restart" className="glass-button"><RotateCcw className="h-5 w-5" /></button>

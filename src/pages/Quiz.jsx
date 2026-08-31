@@ -11,14 +11,14 @@ import useQuiz from "@/hooks/useQuiz";
 import { QUESTIONS } from "@/lib/quizQuestions";
 
 const CATEGORIES = [
-  { key: "science", name: "Science", Icon: FlaskConical, gradient: "from-[#03bffc] to-[#024fc0]" },
-  { key: "history", name: "History", Icon: Landmark, gradient: "from-[#86d3ed] to-[#024fc0]" },
-  { key: "geography", name: "Geography", Icon: Globe, gradient: "from-[#03bffc] to-[#022f73]" },
-  { key: "sports", name: "Sports", Icon: Trophy, gradient: "from-[#86d3ed] to-[#0369c7]" },
-  { key: "movies", name: "Movies", Icon: Clapperboard, gradient: "from-[#03bffc] to-[#024fc0]" },
-  { key: "music", name: "Music", Icon: Music, gradient: "from-[#86d3ed] to-[#022f73]" },
-  { key: "food", name: "Food", Icon: UtensilsCrossed, gradient: "from-[#03bffc] to-[#0369c7]" },
-  { key: "tech", name: "Technology", Icon: Cpu, gradient: "from-[#86d3ed] to-[#024fc0]" },
+  { key: "science", name: "Science", Icon: FlaskConical, gradient: "from-[#22d3ee] to-[#0284c7]" },
+  { key: "history", name: "History", Icon: Landmark, gradient: "from-[#fbbf24] to-[#b45309]" },
+  { key: "geography", name: "Geography", Icon: Globe, gradient: "from-[#2dd4bf] to-[#0f766e]" },
+  { key: "sports", name: "Sports", Icon: Trophy, gradient: "from-[#fb7185] to-[#e11d48]" },
+  { key: "movies", name: "Movies", Icon: Clapperboard, gradient: "from-[#c4b5fd] to-[#6d28d9]" },
+  { key: "music", name: "Music", Icon: Music, gradient: "from-[#fdba74] to-[#ea580c]" },
+  { key: "food", name: "Food", Icon: UtensilsCrossed, gradient: "from-[#86efac] to-[#15803d]" },
+  { key: "tech", name: "Technology", Icon: Cpu, gradient: "from-[#60a5fa] to-[#024fc0]" },
 ];
 
 async function shareQuiz(score, category) {
@@ -63,7 +63,7 @@ export default function Quiz() {
 
   if (!quiz.category) {
     return (
-      <GameChrome>
+      <GameChrome className="world-quiz">
         <div className="mx-auto w-full max-w-md">
           <GameNav title="Quiz Planet" subtitle="Knowledge" />
           <div className="mt-4"><DailyGoalBanner game="quiz" /></div>
@@ -80,7 +80,7 @@ export default function Quiz() {
 
   if (quiz.finished) {
     return (
-      <GameChrome>
+      <GameChrome className="world-quiz">
         <div className="mx-auto flex min-h-[calc(100dvh-38px)] w-full max-w-md flex-col items-center justify-center gap-4">
           <motion.div initial={{ scale: .94, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="premium-glass w-full rounded-[34px] p-8 text-center">
             <Trophy className="mx-auto h-12 w-12 text-amber-300" />
@@ -97,7 +97,7 @@ export default function Quiz() {
 
   const q = quiz.current;
   return (
-    <GameChrome>
+    <GameChrome className="world-quiz">
       <div className="mx-auto flex min-h-[calc(100dvh-38px)] w-full max-w-md flex-col gap-4">
         <GameNav title={quiz.category.name} subtitle={`Question ${quiz.index + 1}/${quiz.total}`}>
           <div className="glass-pill flex h-11 items-center gap-1.5 px-3 text-xs font-black text-white"><Trophy className="h-4 w-4 text-amber-300" />{quiz.score}</div>

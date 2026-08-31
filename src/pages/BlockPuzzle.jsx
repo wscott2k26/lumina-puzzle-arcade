@@ -34,7 +34,7 @@ export default function BlockPuzzle() {
   };
 
   return (
-    <GameChrome>
+    <GameChrome className="world-block">
       <div className="mx-auto flex min-h-[calc(100dvh-38px)] w-full max-w-md flex-col gap-4">
         <GameHeader score={game.score} best={game.best} canUndo={game.canUndo} onUndo={game.undo} onSettings={() => setSettings(true)} />
         <DailyGoalBanner game="block" />

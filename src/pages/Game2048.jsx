@@ -8,10 +8,10 @@ import { usePlayer } from "@/context/PlayerContext";
 import use2048 from "@/hooks/use2048";
 
 const tileColors = {
-  2: "bg-white/90 text-indigo-950", 4: "bg-cyan-100 text-indigo-950", 8: "bg-cyan-300 text-indigo-950",
-  16: "bg-violet-300 text-indigo-950", 32: "bg-violet-400 text-white", 64: "bg-fuchsia-400 text-white",
-  128: "bg-rose-400 text-white", 256: "bg-amber-300 text-indigo-950", 512: "bg-emerald-300 text-indigo-950",
-  1024: "bg-emerald-400 text-white", 2048: "bg-gradient-to-br from-amber-300 via-orange-400 to-rose-500 text-white",
+  2: "bg-[#fff7ed] text-[#7c2d12]", 4: "bg-[#fed7aa] text-[#7c2d12]", 8: "bg-[#fdba74] text-[#7c2d12]",
+  16: "bg-[#fb923c] text-white", 32: "bg-[#f97316] text-white", 64: "bg-[#ea580c] text-white",
+  128: "bg-[#fbbf24] text-[#78350f]", 256: "bg-[#f59e0b] text-white", 512: "bg-[#d97706] text-white",
+  1024: "bg-[#b45309] text-white", 2048: "bg-gradient-to-br from-[#fde68a] via-[#f59e0b] to-[#b45309] text-white",
 };
 
 export default function Game2048() {
@@ -58,7 +58,7 @@ export default function Game2048() {
   };
 
   return (
-    <GameChrome>
+    <GameChrome className="world-merge">
       <div className="mx-auto flex min-h-[calc(100dvh-38px)] w-full max-w-md flex-col gap-4" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <GameNav title={game.score.toLocaleString()} subtitle="2048">
           <div className="glass-pill flex h-11 items-center gap-1.5 px-3 text-xs font-black text-white"><span className="text-white/40">Best</span>{game.best.toLocaleString()}</div>

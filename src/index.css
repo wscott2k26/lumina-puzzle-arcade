@@ -130,6 +130,42 @@
   .world-merge { --world-from: #b45309; --world-to: #f59e0b; --world-glow: rgba(245, 158, 11, .4); }
   .world-quiz { --world-from: #15803d; --world-to: #86efac; --world-glow: rgba(74, 222, 128, .38); }
 
+  .lumina-bg.world-focus,
+  .lumina-bg.world-speed,
+  .lumina-bg.world-memory,
+  .lumina-bg.world-tiles,
+  .lumina-bg.world-math,
+  .lumina-bg.world-word,
+  .lumina-bg.world-block,
+  .lumina-bg.world-merge,
+  .lumina-bg.world-quiz {
+    background:
+      radial-gradient(90% 70% at 0% 0%, var(--world-glow), transparent 58%),
+      radial-gradient(70% 58% at 100% 8%, color-mix(in srgb, var(--world-to) 28%, transparent), transparent 52%),
+      linear-gradient(180deg, color-mix(in srgb, var(--world-from) 38%, #061428) 0%, #061428 52%, #050f22 100%);
+  }
+
+  .play-panel {
+    border: 1px solid rgba(255,255,255,.16);
+    background:
+      radial-gradient(120% 80% at 100% 0%, var(--world-glow), transparent 55%),
+      linear-gradient(165deg, color-mix(in srgb, var(--world-from) 72%, #061428) 0%, rgba(8, 20, 40, .72) 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.18),
+      0 22px 48px color-mix(in srgb, var(--world-glow) 50%, transparent);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+  }
+
+  .choice-pad {
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(0,0,0,.18);
+    color: #fff;
+    font-weight: 900;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .choice-pad:active { transform: scale(.98); }
+
   .geo-shard {
     position: absolute;
     pointer-events: none;
