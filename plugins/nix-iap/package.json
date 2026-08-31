@@ -1,0 +1,12 @@
+{
+  "name": "@nix/iap",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pay-once nest unlock for Nix (Google Play Billing + StoreKit 2)",
+  "main": "index.js",
+  "files": ["android", "ios", "Package.swift", "index.js"],
+  "capacitor": {
+    "android": { "src": "android" },
+    "ios": { "src": "ios" }
+  }
+}
