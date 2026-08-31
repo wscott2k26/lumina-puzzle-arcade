@@ -1,0 +1,5 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "bash .srg-release/build.sh",
+  "outputDirectory": ".srg-release/out"
+}
