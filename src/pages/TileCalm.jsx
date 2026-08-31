@@ -4,6 +4,7 @@ import GameNav from "@/components/game/GameNav";
 import DailyGoalBanner from "@/components/lumina/DailyGoalBanner";
 import GameChrome from "@/components/lumina/GameChrome";
 import { usePlayer } from "@/context/PlayerContext";
+import { haptic, hapticOn, playTone, soundOn } from "@/lib/gameFeedback";
 
 const SCENES = [
   {
@@ -128,6 +129,7 @@ export default function TileCalm() {
     const tile = tiles.find((item) => item.id === id);
     if (!tile || tile.removed) return;
     if (!selectedId) {
+      playTone("select", soundOn());
       setSelectedId(id);
       return;
     }
@@ -138,6 +140,8 @@ export default function TileCalm() {
     const first = tiles.find((item) => item.id === selectedId);
     setMoves((value) => value + 1);
     if (first?.matchKey === tile.matchKey) {
+      playTone("clear", soundOn());
+      haptic(12, hapticOn());
       const gain = 120 + Math.min(80, level * 5);
       const finalScore = score + gain;
       const nextMatches = matches + 1;
@@ -153,6 +157,8 @@ export default function TileCalm() {
       }
       return;
     }
+    playTone("fail", soundOn());
+    haptic([12, 24, 12], hapticOn());
     setLocked(true);
     timerRef.current = setTimeout(() => {
       setSelectedId(null);

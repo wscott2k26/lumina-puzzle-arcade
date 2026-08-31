@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import AmbientBackground from "@/components/lumina/AmbientBackground";
 import BottomNav from "@/components/lumina/BottomNav";
 import { usePlayer } from "@/context/PlayerContext";
+import { SKILL_THEMES } from "@/lib/gameThemes";
 import { buildLocalInsights, SKILL_META, todayKey, weakestSkills } from "@/lib/playerProgress";
 
 function cacheKey(player) {
@@ -96,7 +97,8 @@ export default function Insights() {
           <div className="premium-glass mt-3 space-y-4 rounded-[28px] p-5">
             {SKILL_META.map((skill) => {
               const value = skillScores[skill.key] || 0;
-              return <div key={skill.key}><div className="flex items-center justify-between"><span className="text-xs font-black text-white/70">{skill.label}</span><span className="text-xs font-black text-[#86d3ed]">{value}</span></div><div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/[.07]"><div className="h-full rounded-full bg-gradient-to-r from-[#024fc0] to-[#03bffc] transition-all duration-700" style={{ width: `${value}%` }} /></div></div>;
+              const theme = SKILL_THEMES[skill.key] || SKILL_THEMES.focus;
+              return <div key={skill.key}><div className="flex items-center justify-between"><span className="text-xs font-black text-white/70">{skill.label}</span><span className="text-xs font-black text-white">{value}</span></div><div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/[.07]"><div className="h-full rounded-full transition-all duration-700" style={{ width: `${value}%`, background: `linear-gradient(90deg, ${theme.from}, ${theme.to})` }} /></div></div>;
             })}
           </div>
         </section>

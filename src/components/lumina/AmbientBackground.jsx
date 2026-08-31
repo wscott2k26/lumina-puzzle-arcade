@@ -6,6 +6,9 @@ export default function AmbientBackground() {
       <div className="lumina-orb lumina-orb-one" />
       <div className="lumina-orb lumina-orb-two" />
       <div className="lumina-orb lumina-orb-three" />
+      <div className="geo-shard geo-shard-a" />
+      <div className="geo-shard geo-shard-b" />
+      <div className="geo-shard geo-shard-c" />
       <div className="lumina-starfield" />
     </div>
   );
