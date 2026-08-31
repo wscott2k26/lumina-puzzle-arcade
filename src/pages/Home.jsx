@@ -10,7 +10,7 @@ const GAMES = [
   { key: "focus", path: "/focus", title: "Color Focus", desc: "Ignore the word. Read the color.", Icon: Target },
   { key: "speed", path: "/speed", title: "Quick Tap", desc: "React when the signal turns green.", Icon: Zap },
   { key: "memory", path: "/memory", title: "Memory Match", desc: "Find every pair with fewer moves.", Icon: Brain },
-  { key: "tiles", path: "/tiles", title: "Tile Calm", desc: "Large tiles. No timer. Pure flow.", Icon: LayoutGrid },
+  { key: "tiles", path: "/tiles", title: "Tile Calm", desc: "Stained-glass gardens. New puzzles each level.", Icon: LayoutGrid },
   { key: "math", path: "/math", title: "Math Sprint", desc: "Fast mental math without the clutter.", Icon: Calculator },
   { key: "word", path: "/word", title: "Word Spark", desc: "Unscramble words from smart clues.", Icon: BookOpen },
   { key: "block", path: "/block", title: "Block Flow", desc: "Clear lines. Build logic and flow.", Icon: Shapes },
