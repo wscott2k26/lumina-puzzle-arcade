@@ -6,12 +6,17 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test": "node tests/brainGames.test.mjs && node tests/studioCatalog.test.mjs && node tests/webCloseout.test.mjs && node tests/mascots.test.mjs && node tests/mascotReactions.test.mjs",
+    "test": "node tests/brainGames.test.mjs && node tests/studioCatalog.test.mjs && node tests/webCloseout.test.mjs && node tests/mascots.test.mjs && node tests/mascotReactions.test.mjs && node tests/nativeAuth.test.mjs",
     "lint": "eslint . --quiet",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc -p ./jsconfig.json",
     "preview": "vite preview",
-    "qa": "npm run test && npm run typecheck && npm run lint && npm run build"
+    "qa": "npm run test && npm run typecheck && npm run lint && npm run build",
+    "native:sync": "npm run build && npx cap sync",
+    "native:android": "npm run build && npx cap sync android",
+    "native:ios": "npm run build && npx cap sync ios",
+    "native:assets": "npx --yes @capacitor/assets@3.0.5 generate --iconBackgroundColor \"#0B102A\" --iconBackgroundColorDark \"#070B1D\" --splashBackgroundColor \"#070B1D\" --splashBackgroundColorDark \"#070B1D\"",
+    "native:configure": "node scripts/configure-native-release.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",
@@ -25,7 +30,16 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router-dom": "^7.18.2",
-    "tailwind-merge": "^3.0.2"
+    "tailwind-merge": "^3.0.2",
+    "@capacitor/core": "^8.5.0",
+    "@capacitor/android": "^8.5.0",
+    "@capacitor/ios": "^8.5.0",
+    "@capacitor/app": "^8.1.1",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/keyboard": "^8.0.5",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.3",
+    "@capgo/capacitor-social-login": "^8.5.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.19.0",
@@ -43,9 +57,8 @@
     "postcss": "^8.5.3",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.8.2",
-    "vite": "^6.1.0"
+    "vite": "^6.1.0",
+    "@capacitor/cli": "^8.5.0"
   },
-  "engines": {
-    "node": "22.x"
-  }
+  "engines": { "node": "22.x" }
 }
