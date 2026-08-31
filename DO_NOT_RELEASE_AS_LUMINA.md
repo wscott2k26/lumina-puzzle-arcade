@@ -1,0 +1,1 @@
+STOP: this branch contains the Nix web/app payload even though its native IDs were temporarily rewritten to com.stormandme.lumina. Do not sign or upload any AAB from this branch as Lumina. Use release/lumina-native-2026-08-31 for Lumina and release/nix-native-2026-08-31 for Nix recovery.
