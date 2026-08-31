@@ -9,7 +9,103 @@
       "destination": "/api/auth-proxy?path=:path*"
     },
     {
-      "source": "/((?!api/)(?!.*\\.).*)",
+      "source": "/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/daily",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/profile",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/leaderboard",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/insights",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/support",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/delete-account",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/account",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/block",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/2048",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/memory",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/quiz",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/focus",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/speed",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/math",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/word",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tiles",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/lab",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/lab/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/register",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/forgot-password",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/reset-password",
       "destination": "/index.html"
     }
   ],

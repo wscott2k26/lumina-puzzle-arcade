@@ -1,4 +1,5 @@
 import { requireSession } from "./_lib/auth.js";
+import { LIMITS, enforceRateLimit, ipBucket, userBucket } from "./_lib/rateLimit.js";
 
 const KEYS = ["memory", "focus", "speed", "math", "logic", "words"];
 const BANNED = /\b(iq|dementia|adhd|diagnos|alzheimer|medical|cognitive health|intelligence test)\b/i;
@@ -36,8 +37,10 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed" });
   }
+  if (!(await enforceRateLimit(req, res, ipBucket(req, "ai-insights"), LIMITS.ip))) return;
   const auth = await requireSession(req, res);
   if (!auth) return;
+  if (!(await enforceRateLimit(req, res, userBucket(auth.user.id, "ai-insights"), LIMITS.insightsUser))) return;
   if (!process.env.OPENAI_API_KEY) return res.status(503).json({ error: "AI insights unavailable" });
   const p = clean(req.body);
   const prompt = `Summarize this Lumina brain-game performance profile: ${JSON.stringify(p)}. Return a short headline, a 1-2 sentence summary, a focusSkill from memory/focus/speed/math/logic/words, and exactly 3 practical training notes. Discuss gameplay performance only. Never claim IQ, diagnosis, dementia, ADHD, intelligence, medical status, or cognitive health.`;

@@ -5,6 +5,7 @@ function cookieHeader(req) {
 }
 
 export async function getSession(req) {
+  if (!NEON_AUTH_URL) return null;
   const cookie = cookieHeader(req);
   if (!cookie) return null;
   try {

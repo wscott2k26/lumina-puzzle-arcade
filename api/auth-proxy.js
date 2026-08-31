@@ -14,6 +14,7 @@ function sanitizeSetCookie(cookie) {
 }
 
 export default async function handler(req, res) {
+  if (!NEON_AUTH_URL) return res.status(503).json({ error: "Authentication service unavailable" });
   const path = pathFromQuery(req.query?.path);
   if (!path) return res.status(404).json({ error: "Auth route not found" });
 

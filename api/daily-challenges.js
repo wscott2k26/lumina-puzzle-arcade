@@ -1,5 +1,6 @@
 import { db } from "./_lib/db.js";
 import { requireSession } from "./_lib/auth.js";
+import { LIMITS, enforceRateLimit, ipBucket, userBucket } from "./_lib/rateLimit.js";
 
 const GAMES = ["block", "2048", "memory", "quiz", "focus", "speed", "math", "word", "tiles"];
 const SKILLS = ["memory", "focus", "speed", "math", "logic", "words"];
@@ -46,8 +47,10 @@ function clamp(value, min, max) {
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
+  if (!(await enforceRateLimit(req, res, ipBucket(req, "ai-daily"), LIMITS.ip))) return;
   const auth = await requireSession(req, res);
   if (!auth) return;
+  if (!(await enforceRateLimit(req, res, userBucket(auth.user.id, "ai-daily"), LIMITS.dailyUser))) return;
   if (!process.env.OPENAI_API_KEY) return res.status(503).json({ error: "AI challenge service is not configured" });
 
   const { date, profile = {} } = req.body || {};

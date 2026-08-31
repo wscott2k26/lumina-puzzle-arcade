@@ -1,1 +1,13 @@
-export const NEON_AUTH_URL = process.env.NEON_AUTH_URL || "https://ep-rough-morning-auagibr4.neonauth.c-10.us-east-1.aws.neon.tech/neondb/auth";
+export function readHttpsUrl(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return null;
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:") return null;
+    return url.toString().replace(/\/$/, "");
+  } catch {
+    return null;
+  }
+}
+
+export const NEON_AUTH_URL = readHttpsUrl(process.env.NEON_AUTH_URL);
