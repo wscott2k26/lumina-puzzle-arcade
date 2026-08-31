@@ -1,0 +1,31 @@
+LUMINA 3.0.0 / VERSION CODE 2 — GOOGLE PLAY UPLOAD-READY
+================================================================
+
+Package: com.stormandme.lumina
+Native source head: 2b960d92fdb05f81dd7832a5f66c556c4446249b
+Version name: 3.0.0
+Version code: 2
+
+Unsigned AAB SHA-256:
+b0025e4b75472bb707f8ce29e9b675ec2d24637e1cfc292589fb45508b490e3b
+
+Final signed AAB:
+Lumina-3.0.0-vc2-PLAY-UPLOAD-READY.aab
+Size: 5045870 bytes
+SHA-256:
+7cb24d9ef92d229f5ac3b7cebdc489ca83e339838974e4f940736d085f114909
+
+Payload normalized SHA-256:
+40b9656c3857d5c1bff3ae8983651459ee1543089f4abedfbdb7881d056a336d
+
+Signer certificate SHA-1:
+91:2E:69:41:C1:2A:41:94:9C:1D:7D:CB:39:1E:2E:78:73:B9:B6:AD
+
+Verification:
+- Android API 36 release bundle build: PASS
+- jarsigner verification: PASS
+- AAB ZIP integrity: PASS
+- payload parity before/after signing: PASS
+- saved Lumina signer fingerprint match: PASS
+- signing key committed to GitHub: NO
+- release bytes preserved as 20 base64 chunks: YES
