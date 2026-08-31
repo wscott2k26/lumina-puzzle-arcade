@@ -212,7 +212,7 @@ export default function TileCalm() {
   };
 
   return (
-    <GameChrome className={scene.sceneClass}>
+    <GameChrome className={scene.sceneClass} avatar="tiles">
       <div className="mx-auto w-full max-w-md">
         <GameNav title={`Level ${level}`} subtitle={scene.name}>
           <button onClick={() => resetBoard(level)} aria-label="Restart level" className="glass-button"><RotateCcw className="h-5 w-5" /></button>

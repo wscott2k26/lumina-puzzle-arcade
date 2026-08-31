@@ -1,22 +1,23 @@
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { Accessibility, Activity, BookOpen, Brain, Calculator, ChevronRight, Flame, Grid2X2, LayoutGrid, Lightbulb, Shapes, Sparkles, Star, Target, Trophy, Zap } from "lucide-react";
+import { Accessibility, Activity, Brain, ChevronRight, Flame, Sparkles, Star, Trophy, Zap } from "lucide-react";
 import AmbientBackground from "@/components/lumina/AmbientBackground";
 import BottomNav from "@/components/lumina/BottomNav";
 import ChallengeProgressRing from "@/components/lumina/ChallengeProgressRing";
+import GameAvatar from "@/components/lumina/GameAvatar";
 import { usePlayer } from "@/context/PlayerContext";
 import { gameTheme } from "@/lib/gameThemes";
 
 const GAMES = [
-  { key: "focus", path: "/focus", title: "Color Focus", desc: "Ignore the word. Read the color.", Icon: Target },
-  { key: "speed", path: "/speed", title: "Quick Tap", desc: "React when the signal turns green.", Icon: Zap },
-  { key: "memory", path: "/memory", title: "Memory Match", desc: "Find every pair with fewer moves.", Icon: Brain },
-  { key: "tiles", path: "/tiles", title: "Tile Calm", desc: "Stained-glass gardens. New puzzles each level.", Icon: LayoutGrid },
-  { key: "math", path: "/math", title: "Math Sprint", desc: "Fast mental math without the clutter.", Icon: Calculator },
-  { key: "word", path: "/word", title: "Word Spark", desc: "Unscramble words from smart clues.", Icon: BookOpen },
-  { key: "block", path: "/block", title: "Block Flow", desc: "Clear lines. Build logic and flow.", Icon: Shapes },
-  { key: "2048", path: "/2048", title: "2048", desc: "Merge with intention and planning.", Icon: Grid2X2 },
-  { key: "quiz", path: "/quiz", title: "Quiz Planet", desc: "Knowledge rounds across eight topics.", Icon: Lightbulb },
+  { key: "focus", path: "/focus", title: "Color Focus", desc: "Ignore the word. Read the color." },
+  { key: "speed", path: "/speed", title: "Quick Tap", desc: "React when the signal turns green." },
+  { key: "memory", path: "/memory", title: "Memory Match", desc: "Find every pair with fewer moves." },
+  { key: "tiles", path: "/tiles", title: "Tile Calm", desc: "Stained-glass gardens. New puzzles each level." },
+  { key: "math", path: "/math", title: "Math Sprint", desc: "Fast mental math without the clutter." },
+  { key: "word", path: "/word", title: "Word Spark", desc: "Unscramble words from smart clues." },
+  { key: "block", path: "/block", title: "Block Flow", desc: "Clear lines. Build logic and flow." },
+  { key: "2048", path: "/2048", title: "2048", desc: "Merge with intention and planning." },
+  { key: "quiz", path: "/quiz", title: "Quiz Planet", desc: "Knowledge rounds across eight topics." },
 ];
 
 function bestLabel(game, player) {
@@ -83,7 +84,7 @@ export default function Home() {
         {player.settings?.comfortMode && <div className="mt-4 flex items-center gap-2 rounded-2xl border border-[#86d3ed]/20 bg-[#024fc0]/20 px-4 py-3 text-xs font-bold text-[#86d3ed]"><Accessibility className="h-4 w-4" />Comfort Mode is on — larger controls and calmer pacing.</div>}
 
         <button onClick={() => navigate("/lab")} className="skill-world world-memory mt-4 flex w-full items-center gap-4 rounded-[24px] p-4 text-left">
-          <div className="relative z-10 grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/18 text-white"><LayoutGrid className="h-6 w-6" /></div>
+          <div className="relative z-10"><GameAvatar kind="memory" size={48} /></div>
           <div className="relative z-10 min-w-0 flex-1"><p className="text-[10px] font-black uppercase tracking-[.18em] text-white/70">Skill lab</p><p className="mt-1 text-sm font-black text-white">100+ micro games · Peak-style variety</p></div>
           <ChevronRight className="relative z-10 h-5 w-5 text-white/70" />
         </button>
@@ -97,7 +98,7 @@ export default function Home() {
                 <motion.button key={game.key} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .12 + index * .035 }} whileTap={{ scale: .975 }} onClick={() => navigate(game.path)} className={`skill-world ${theme.world} relative min-h-[176px] rounded-[24px] p-4 text-left`}>
                   <div className="relative z-10">
                     <div className="flex items-start justify-between gap-2">
-                      <div className="grid h-12 w-12 place-items-center rounded-[16px] bg-white/18 text-white shadow-[inset_0_1px_0_rgba(255,255,255,.35)]"><game.Icon className="h-6 w-6" /></div>
+                      <GameAvatar kind={game.key} size={56} />
                       <span className="skill-chip">{theme.skill}</span>
                     </div>
                     <h3 className="mt-5 text-lg font-black text-white">{game.title}</h3>

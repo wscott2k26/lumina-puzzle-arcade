@@ -52,6 +52,30 @@
       linear-gradient(180deg, #071833 0%, #061428 46%, #050f22 100%);
   }
 
+  .lumina-depth {
+    position: absolute;
+    inset: -18%;
+    background:
+      radial-gradient(42% 32% at 18% 16%, rgba(3, 191, 252, .2), transparent 62%),
+      radial-gradient(36% 40% at 82% 8%, rgba(2, 79, 192, .26), transparent 58%),
+      radial-gradient(48% 38% at 50% 108%, rgba(124, 58, 237, .16), transparent 62%);
+    transform: perspective(900px) rotateX(16deg) scale(1.18);
+    animation: depth-shift 18s ease-in-out infinite alternate;
+  }
+
+  .lumina-sphere {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.55), rgba(255,255,255,.1) 36%, rgba(3,191,252,.2) 58%, transparent 72%);
+    box-shadow:
+      inset -14px -20px 28px rgba(2, 16, 40, .28),
+      0 22px 40px rgba(2, 16, 40, .22);
+    animation: sphere-float 15s ease-in-out infinite alternate;
+  }
+  .lumina-sphere-a { width: 190px; height: 190px; left: -40px; top: 12%; }
+  .lumina-sphere-b { width: 130px; height: 130px; right: 6%; top: 28%; animation-delay: -5s; }
+  .lumina-sphere-c { width: 92px; height: 92px; left: 42%; bottom: 14%; animation-delay: -9s; }
+
   .premium-glass {
     position: relative;
     border: 1px solid rgba(134, 211, 237, .14);
@@ -92,7 +116,16 @@
       linear-gradient(160deg, var(--world-from) 0%, color-mix(in srgb, var(--world-from) 55%, #061428) 58%, #061428 100%);
     box-shadow:
       inset 0 1px 0 rgba(255,255,255,.22),
+      inset 0 -28px 40px rgba(0,0,0,.18),
       0 18px 40px color-mix(in srgb, var(--world-glow) 55%, transparent);
+    transform: translateZ(0);
+    transition: transform .28s ease, box-shadow .28s ease;
+  }
+  button.skill-world:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.28),
+      0 24px 48px color-mix(in srgb, var(--world-glow) 70%, transparent);
   }
   .skill-world::before {
     content: "";
@@ -398,6 +431,35 @@
     background: linear-gradient(90deg, transparent, rgba(255,255,255,.72), transparent);
     transform-origin: center;
   }
+
+  .game-avatar {
+    position: relative;
+    flex-shrink: 0;
+    filter: drop-shadow(0 10px 14px rgba(2, 16, 40, .32));
+    pointer-events: none;
+  }
+  .play-mascot {
+    position: absolute;
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(18px, env(safe-area-inset-bottom));
+    z-index: 8;
+    opacity: .9;
+    filter: drop-shadow(0 16px 24px rgba(2, 16, 40, .35));
+    pointer-events: none;
+  }
+  .avatar-bob { animation: avatar-bob 2.8s ease-in-out infinite; transform-origin: 32px 56px; }
+  .avatar-shadow { animation: avatar-shadow 2.8s ease-in-out infinite; }
+  .avatar-blink { animation: avatar-blink 4.4s ease-in-out infinite; }
+  .avatar-pulse { animation: avatar-pulse 1.8s ease-in-out infinite; transform-origin: 32px 34px; }
+  .avatar-dash { animation: avatar-dash 1.7s ease-in-out infinite; }
+  .avatar-orbit { animation: avatar-orbit 3.4s ease-in-out infinite; }
+  .avatar-orbit-rev { animation: avatar-orbit 3.4s ease-in-out infinite reverse; }
+  .avatar-tilt { animation: avatar-tilt 3s ease-in-out infinite; transform-origin: 32px 32px; }
+  .avatar-spark { animation: avatar-spark 1.6s ease-in-out infinite; transform-origin: center; }
+  .avatar-stack { animation: avatar-stack 2.4s ease-in-out infinite; transform-origin: 32px 50px; }
+  .avatar-merge { animation: avatar-merge 1.8s ease-in-out infinite; transform-origin: 32px 33px; }
+  .avatar-spin { animation: avatar-spin 9s linear infinite; transform-origin: 32px 34px; }
+  .avatar-count { animation: avatar-spark 2s ease-in-out infinite; }
 }
 
 @keyframes lumina-float {
@@ -423,6 +485,58 @@
 @keyframes geo-drift {
   from { transform: translate3d(0,0,0) rotate(0deg); }
   to { transform: translate3d(18px,-22px,0) rotate(12deg); }
+}
+@keyframes depth-shift {
+  from { transform: perspective(900px) rotateX(14deg) translate3d(0,0,0) scale(1.16); }
+  to { transform: perspective(900px) rotateX(20deg) translate3d(0,-24px,12px) scale(1.22); }
+}
+@keyframes sphere-float {
+  from { transform: translate3d(0,0,0) scale(1); }
+  to { transform: translate3d(16px,-22px,0) scale(1.08); }
+}
+@keyframes avatar-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes avatar-shadow {
+  0%, 100% { transform: scaleX(1); opacity: .7; }
+  50% { transform: scaleX(.78); opacity: .35; }
+}
+@keyframes avatar-blink {
+  0%, 42%, 48%, 100% { transform: scaleY(1); }
+  45% { transform: scaleY(.12); }
+}
+@keyframes avatar-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+@keyframes avatar-dash {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+@keyframes avatar-orbit {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(4px, -3px); }
+}
+@keyframes avatar-tilt {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(7deg); }
+}
+@keyframes avatar-spark {
+  0%, 100% { opacity: .55; transform: translateY(0) scale(.9); }
+  50% { opacity: 1; transform: translateY(-4px) scale(1.08); }
+}
+@keyframes avatar-stack {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-4px) rotate(3deg); }
+}
+@keyframes avatar-merge {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+@keyframes avatar-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {

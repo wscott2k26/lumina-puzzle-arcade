@@ -1,17 +1,15 @@
-import { BookOpen, Brain, Calculator, Check, ChevronRight, Grid2X2, LayoutGrid, Lightbulb, Shapes, Sparkles, Target, Zap } from "lucide-react";
+import { Check, ChevronRight } from "lucide-react";
+import GameAvatar from "@/components/lumina/GameAvatar";
 import { GAME_META, formatGoal } from "@/lib/playerProgress";
 import { gameTheme } from "@/lib/gameThemes";
 
-const ICONS = { block: Shapes, "2048": Grid2X2, memory: Brain, quiz: Lightbulb, focus: Target, speed: Zap, math: Calculator, word: BookOpen, tiles: LayoutGrid };
-
 export default function ChallengeCard({ challenge, completed, onPlay, index = 0 }) {
-  const Icon = ICONS[challenge.game] || Sparkles;
   const theme = gameTheme(challenge.game);
   return (
     <button onClick={onPlay} className={`skill-world ${theme.world} group relative w-full overflow-hidden rounded-[24px] p-4 text-left transition active:scale-[.985] ${completed ? "opacity-80" : ""}`}>
       <div className="relative z-10 flex items-center gap-4">
-        <div className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl border ${completed ? "border-emerald-300/40 bg-emerald-400/20 text-emerald-50" : "border-white/25 bg-white/16 text-white"}`}>
-          {completed ? <Check className="h-6 w-6" /> : <Icon className="h-6 w-6" />}
+        <div className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl ${completed ? "bg-emerald-400/18" : ""}`}>
+          {completed ? <Check className="h-7 w-7 text-emerald-50" /> : <GameAvatar kind={challenge.game} size={56} />}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">

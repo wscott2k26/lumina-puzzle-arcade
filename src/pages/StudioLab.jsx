@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import AmbientBackground from "@/components/lumina/AmbientBackground";
 import BottomNav from "@/components/lumina/BottomNav";
+import GameAvatar, { avatarKindForSkill } from "@/components/lumina/GameAvatar";
 import { STUDIO_DRILLS, studioBySkill } from "@/lib/studioCatalog";
 
 const LABELS = {
@@ -44,8 +45,11 @@ export default function StudioLab() {
                   className={`skill-world ${drill.world} min-h-[148px] rounded-[22px] p-4 text-left`}
                 >
                   <div className="relative z-10">
-                    <span className="skill-chip">{LABELS[skill]}</span>
-                    <h3 className="mt-4 text-base font-black leading-5 text-white">{drill.title}</h3>
+                    <div className="flex items-start justify-between gap-2">
+                      <GameAvatar kind={avatarKindForSkill(skill)} size={46} />
+                      <span className="skill-chip">{LABELS[skill]}</span>
+                    </div>
+                    <h3 className="mt-3 text-base font-black leading-5 text-white">{drill.title}</h3>
                     <p className="mt-1 text-[11px] leading-4 text-white/70">{drill.desc}</p>
                     <p className="mt-3 flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-white/80">Play <ChevronRight className="h-3 w-3" /></p>
                   </div>
