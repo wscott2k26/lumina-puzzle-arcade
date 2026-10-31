@@ -1,5 +1,6 @@
 import { db } from "./_lib/db.js";
 import { requireSession } from "./_lib/auth.js";
+import { applyCors } from "./_lib/cors.js";
 import { LIMITS, enforceRateLimit, ipBucket, userBucket } from "./_lib/rateLimit.js";
 
 const GAMES = ["block", "2048", "memory", "quiz", "focus", "speed", "math", "word", "tiles"];
@@ -46,6 +47,7 @@ function clamp(value, min, max) {
 }
 
 export default async function handler(req, res) {
+  if (applyCors(req, res)) return;
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   if (!(await enforceRateLimit(req, res, ipBucket(req, "ai-daily"), LIMITS.ip))) return;
   const auth = await requireSession(req, res);

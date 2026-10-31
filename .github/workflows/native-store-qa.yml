@@ -1,0 +1,101 @@
+name: Lumina Native Store QA
+
+on:
+  push:
+    branches: [release/lumina-native-2026-08-31]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android AAB build
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      - name: Install dependencies
+        run: npm ci
+      - name: Full web release gate
+        run: npm run qa
+      - name: Generate Android project
+        env:
+          LUMINA_VERSION_NAME: "1.0.0"
+          LUMINA_VERSION_CODE: "1"
+        run: |
+          npx cap add android
+          npx cap sync android
+          npm run native:assets -- --android
+          npm run native:configure
+          chmod +x android/gradlew
+      - name: Verify release identity
+        run: |
+          grep -R "com.stormandme.lumina" android/app/build.gradle* android/app/src/main/AndroidManifest.xml
+          ! grep -R "usesCleartextTraffic=\"true\"" android/app/src/main/AndroidManifest.xml
+      - name: Build Android debug APK and release AAB
+        working-directory: android
+        run: ./gradlew --no-daemon clean assembleDebug bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lumina-android-store-candidate
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+
+  ios:
+    name: iOS simulator build
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Full web release gate
+        run: npm run qa
+      - name: Generate iOS project
+        env:
+          LUMINA_VERSION_NAME: "1.0.0"
+          LUMINA_VERSION_CODE: "1"
+        run: |
+          npx cap add ios
+          npx cap sync ios
+          npm run native:assets -- --ios
+          npm run native:configure
+      - name: Verify bundle identity
+        run: grep -R "com.stormandme.lumina" ios/App/App.xcodeproj/project.pbxproj
+      - name: Build iOS simulator app
+        run: |
+          if [ -d ios/App/App.xcworkspace ]; then
+            xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO build
+          else
+            xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO build
+          fi
+      - name: Package simulator app
+        run: |
+          APP_PATH=$(find ios/build -type d -name "App.app" | head -1)
+          test -n "$APP_PATH"
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" lumina-ios-simulator.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lumina-ios-simulator
+          if-no-files-found: error
+          retention-days: 14
+          path: lumina-ios-simulator.zip

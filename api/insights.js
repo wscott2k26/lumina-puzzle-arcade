@@ -1,4 +1,5 @@
 import { requireSession } from "./_lib/auth.js";
+import { applyCors } from "./_lib/cors.js";
 import { LIMITS, enforceRateLimit, ipBucket, userBucket } from "./_lib/rateLimit.js";
 
 const KEYS = ["memory", "focus", "speed", "math", "logic", "words"];
@@ -33,6 +34,7 @@ function safeInsight(insight) {
 }
 
 export default async function handler(req, res) {
+  if (applyCors(req, res)) return;
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed" });

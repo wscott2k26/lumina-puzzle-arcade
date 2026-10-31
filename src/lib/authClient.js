@@ -1,14 +1,15 @@
 // @ts-nocheck
-const BASE = "/api/auth";
+import { apiUrl, isNativeApp, WEB_APP_ORIGIN } from "@/lib/api";
+import { nativeGoogleIdToken } from "@/lib/nativeRuntime";
 
 function absolute(path = "/") {
   const safe = String(path || "/");
   const sameOriginPath = safe.startsWith("/") && !safe.startsWith("//") ? safe : "/";
-  return `${window.location.origin}${sameOriginPath}`;
+  return `${isNativeApp() ? WEB_APP_ORIGIN : window.location.origin}${sameOriginPath}`;
 }
 
 async function request(path, options = {}) {
-  const response = await fetch(`${BASE}${path}`, {
+  const response = await fetch(apiUrl(`/api/auth${path}`), {
     credentials: "include",
     ...options,
     headers: {
@@ -53,6 +54,18 @@ export const authClient = {
   },
 
   async signInGoogle(returnTo = "/") {
+    if (isNativeApp()) {
+      const token = await nativeGoogleIdToken();
+      await request("/sign-in/social", {
+        method: "POST",
+        body: JSON.stringify({
+          provider: "google",
+          idToken: { token },
+        }),
+      });
+      return { native: true };
+    }
+
     const callbackURL = absolute(returnTo);
     const data = await request("/sign-in/social", {
       method: "POST",
@@ -67,6 +80,7 @@ export const authClient = {
     const target = data?.url || data?.redirectURL || data?.redirectUrl;
     if (!target) throw new Error("Google sign-in did not return a redirect URL");
     window.location.assign(target);
+    return { native: false };
   },
 
   async signOut() {
