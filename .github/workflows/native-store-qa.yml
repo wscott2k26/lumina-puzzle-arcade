@@ -2,7 +2,7 @@ name: Lumina Native Store QA
 
 on:
   push:
-    branches: [release/lumina-native-2026-08-31]
+    branches: [release/lumina-native-2026-08-31, update/lumina-3.1-beauty-retention]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -30,23 +30,36 @@ jobs:
         run: npm ci
       - name: Full web release gate
         run: npm run qa
-      - name: Generate Android project
+      - name: Sync existing Android project and preserve shipped icon
         env:
-          LUMINA_VERSION_NAME: "1.0.0"
-          LUMINA_VERSION_CODE: "1"
+          LUMINA_VERSION_NAME: "3.1.0"
+          LUMINA_VERSION_CODE: "5"
         run: |
-          npx cap add android
           npx cap sync android
-          npm run native:assets -- --android
           npm run native:configure
           chmod +x android/gradlew
+          git diff --exit-code -- android/app/src/main/res/mipmap-* android/app/src/main/res/values/ic_launcher_background.xml
       - name: Verify release identity
         run: |
           grep -R "com.stormandme.lumina" android/app/build.gradle* android/app/src/main/AndroidManifest.xml
           ! grep -R "usesCleartextTraffic=\"true\"" android/app/src/main/AndroidManifest.xml
+          grep -Eq 'versionCode[[:space:]]+5([[:space:]]|$)' android/app/build.gradle
+          grep -F 'versionName "3.1.0"' android/app/build.gradle
+          npm run identity
       - name: Build Android debug APK and release AAB
         working-directory: android
         run: ./gradlew --no-daemon clean assembleDebug bundleRelease
+      - name: Verify unsigned AAB integrity
+        run: |
+          python - <<'PY_CHECK'
+          import re, zipfile
+          path = 'android/app/build/outputs/bundle/release/app-release.aab'
+          with zipfile.ZipFile(path) as bundle:
+              assert bundle.testzip() is None, 'AAB integrity check failed'
+              assert 'base/manifest/AndroidManifest.xml' in bundle.namelist(), 'Missing base manifest'
+              assert not any(re.fullmatch(r'META-INF/[^/]+\.(SF|RSA|DSA|EC)', entry, re.I) for entry in bundle.namelist()), 'Expected unsigned AAB'
+          print('Unsigned AAB integrity verified')
+          PY_CHECK
       - uses: actions/upload-artifact@v4
         with:
           name: lumina-android-store-candidate
@@ -70,17 +83,18 @@ jobs:
         run: npm ci
       - name: Full web release gate
         run: npm run qa
-      - name: Generate iOS project
+      - name: Sync existing iOS project
         env:
-          LUMINA_VERSION_NAME: "1.0.0"
-          LUMINA_VERSION_CODE: "1"
+          LUMINA_VERSION_NAME: "3.1.0"
+          LUMINA_VERSION_CODE: "5"
         run: |
-          npx cap add ios
           npx cap sync ios
-          npm run native:assets -- --ios
           npm run native:configure
       - name: Verify bundle identity
-        run: grep -R "com.stormandme.lumina" ios/App/App.xcodeproj/project.pbxproj
+        run: |
+          grep -R "com.stormandme.lumina" ios/App/App.xcodeproj/project.pbxproj
+          grep -F 'MARKETING_VERSION = 3.1.0;' ios/App/App.xcodeproj/project.pbxproj
+          grep -F 'CURRENT_PROJECT_VERSION = 5;' ios/App/App.xcodeproj/project.pbxproj
       - name: Build iOS simulator app
         run: |
           if [ -d ios/App/App.xcworkspace ]; then
