@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Accessibility, BookOpen, Brain, Calculator, CheckCircle2, Cloud, CloudOff, Flame, Grid2X2, LayoutGrid, Lightbulb, Loader2, LogOut, Lock, Shapes, Shield, Sparkles, Star, Target, Trash2, Trophy, UserCircle2, Volume2, Vibrate, Zap } from "lucide-react";
+import { Accessibility, AudioLines, BookOpen, Brain, Calculator, CheckCircle2, Cloud, CloudOff, Flame, Grid2X2, Images, LayoutGrid, Lightbulb, Loader2, LogOut, Lock, Shapes, Shield, Sparkles, Star, Target, Trash2, Trophy, UserCircle2, Volume2, Vibrate, Zap } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import AmbientBackground from "@/components/lumina/AmbientBackground";
 import BottomNav from "@/components/lumina/BottomNav";
@@ -9,6 +9,9 @@ import { SKILL_THEMES } from "@/lib/gameThemes";
 import { hapticOn, soundOn } from "@/lib/gameFeedback";
 import { MAX_STREAK_SHIELDS, STREAK_SHIELD_COST, clearLocalProgress, SKILL_META, todayKey } from "@/lib/playerProgress";
 import { storageSet } from "@/lib/storage";
+import ScenePicker from "@/components/lumina/ScenePicker";
+import { ambienceOn, getScenePreference, setAmbiencePreference, setScenePreference } from "@/lib/livingScenes";
+import { refreshAmbience, unlockAmbience } from "@/lib/ambiencePlayer";
 
 const STAT_ROWS = [
   { key: "focus", title: "Color Focus", Icon: Target, value: (p) => (p.stats.focus.best || 0).toLocaleString(), label: "best score" },
@@ -38,6 +41,17 @@ export default function Profile() {
   const [deleteArmed, setDeleteArmed] = useState(false);
   const [sound, setSound] = useState(() => soundOn());
   const [haptics, setHaptics] = useState(() => hapticOn());
+  const [scenePref, setScenePref] = useState(() => getScenePreference());
+  const [ambience, setAmbience] = useState(() => ambienceOn());
+
+  const chooseScene = (value) => { setScenePreference(value); setScenePref(value); };
+  const toggleAmbience = () => {
+    const next = !ambience;
+    setAmbiencePreference(next);
+    setAmbience(next);
+    if (next) unlockAmbience();
+    else refreshAmbience();
+  };
   const days = recentDays();
 
   async function signOut() { await logout(); navigate("/"); }
@@ -72,6 +86,12 @@ export default function Profile() {
         <section className="premium-glass mt-3 rounded-[28px] p-4 space-y-4">
           <div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#03bffc]/12 text-[#86d3ed]"><Volume2 className="h-5 w-5" /></div><div className="min-w-0 flex-1"><p className="text-sm font-black text-white">Game sounds</p><p className="mt-1 text-xs leading-5 text-white/40">Soft chimes on taps, clears, wins and misses.</p></div><button onClick={() => { const next = !sound; storageSet("lumina-sound", next ? "on" : "off"); setSound(next); }} role="switch" aria-label="Toggle game sounds" aria-checked={sound} className={`relative h-11 w-16 rounded-full border transition ${sound ? "border-[#03bffc]/30 bg-[#03bffc]/20" : "border-white/10 bg-white/[.06]"}`}><span className={`absolute top-1.5 h-8 w-8 rounded-full bg-white transition ${sound ? "left-7" : "left-1.5"}`} /></button></div>
           <div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#03bffc]/12 text-[#86d3ed]"><Vibrate className="h-5 w-5" /></div><div className="min-w-0 flex-1"><p className="text-sm font-black text-white">Haptics</p><p className="mt-1 text-xs leading-5 text-white/40">Light vibration on supported devices.</p></div><button onClick={() => { const next = !haptics; storageSet("lumina-haptic", next ? "on" : "off"); setHaptics(next); }} role="switch" aria-label="Toggle haptics" aria-checked={haptics} className={`relative h-11 w-16 rounded-full border transition ${haptics ? "border-[#03bffc]/30 bg-[#03bffc]/20" : "border-white/10 bg-white/[.06]"}`}><span className={`absolute top-1.5 h-8 w-8 rounded-full bg-white transition ${haptics ? "left-7" : "left-1.5"}`} /></button></div>
+        </section>
+
+        <section className="premium-glass mt-3 rounded-[28px] p-4">
+          <div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#03bffc]/12 text-[#86d3ed]"><Images className="h-5 w-5" /></div><div className="min-w-0 flex-1"><p className="text-sm font-black text-white">Living backgrounds</p><p className="mt-1 text-xs leading-5 text-white/40">Animated places behind your puzzles — a night garden, the ocean, rain on glass, dawn light.</p></div></div>
+          <div className="mt-4"><ScenePicker value={scenePref} onChange={chooseScene} /></div>
+          <div className="mt-4 flex items-center gap-3 border-t border-white/[.06] pt-4"><div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#03bffc]/12 text-[#86d3ed]"><AudioLines className="h-5 w-5" /></div><div className="min-w-0 flex-1"><p className="text-sm font-black text-white">Nature sounds</p><p className="mt-1 text-xs leading-5 text-white/40">Real field recordings matched to the scene — rain, waves, crickets, dawn birds. Off unless you turn them on.</p></div><button onClick={toggleAmbience} role="switch" aria-label="Toggle nature sounds" aria-checked={ambience} className={`relative h-11 w-16 shrink-0 rounded-full border transition ${ambience ? "border-[#03bffc]/30 bg-[#03bffc]/20" : "border-white/10 bg-white/[.06]"}`}><span className={`absolute top-1.5 h-8 w-8 rounded-full bg-white transition ${ambience ? "left-7" : "left-1.5"}`} /></button></div>
         </section>
 
         <section className="mt-5"><div className="flex items-end justify-between"><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-white/30">Training spectrum</p><h2 className="mt-1 text-xl font-black text-white">Skill balance</h2></div><button onClick={() => navigate("/insights")} className="min-h-11 rounded-xl px-2 text-[10px] font-black text-[#86d3ed]">View insights</button></div><div className="premium-glass mt-3 space-y-3 rounded-[26px] p-4">{SKILL_META.map((skill) => { const theme = SKILL_THEMES[skill.key] || SKILL_THEMES.focus; return <div key={skill.key}><div className="flex justify-between text-[10px] font-black"><span className="text-white/45">{skill.label}</span><span className="text-white/70">{skillScores[skill.key] || 0}</span></div><div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/[.06]"><div className="h-full rounded-full" style={{ width: `${skillScores[skill.key] || 0}%`, background: `linear-gradient(90deg, ${theme.from}, ${theme.to})` }} /></div></div>; })}</div></section>

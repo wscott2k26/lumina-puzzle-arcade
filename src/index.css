@@ -385,6 +385,84 @@
     background-size: 320px 320px, 420px 420px, 370px 370px, 460px 460px, 520px 520px;
   }
 
+  /* Living Backgrounds — painted places behind the puzzles (see
+     components/lumina/LivingBackground.jsx). The big shapes are pure
+     CSS gradients on very slow keyframes; particles live on a single
+     canvas. A dim veil sits on top so game cards stay legible. */
+  .living-bg { background: #050f22; }
+  .living-sky { position: absolute; inset: 0; }
+  .living-garden .living-sky { background: linear-gradient(180deg, #030f0b 0%, #06231a 44%, #0a2e1e 74%, #04120c 100%); }
+  .living-ocean .living-sky { background: linear-gradient(180deg, #02081a 0%, #062544 46%, #0a3a5c 68%, #04101f 100%); }
+  .living-rain .living-sky { background: linear-gradient(180deg, #0a1420 0%, #0d1f26 55%, #08130f 100%); }
+  .living-aurora .living-sky { background: linear-gradient(180deg, #04061a 0%, #0a1030 42%, #16203f 68%, #2a2140 100%); }
+  .living-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .living-dim {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(3,8,20,.30), rgba(3,8,20,.44) 55%, rgba(2,6,16,.54));
+  }
+
+  .living-moon { position: absolute; border-radius: 9999px; animation: scene-moon-glow 26s ease-in-out infinite alternate; }
+  .living-moon-garden {
+    width: 74px; height: 74px; right: 12%; top: 9%;
+    background: radial-gradient(circle at 38% 34%, #ffffff, #e8f3d8 55%, #cfe3b8);
+    box-shadow: 0 0 44px 10px rgba(226,246,200,.28), 0 0 120px 40px rgba(190,230,170,.12);
+  }
+  .living-moon-ocean {
+    width: 58px; height: 58px; left: 16%; top: 11%;
+    background: radial-gradient(circle at 38% 34%, #ffffff, #eef6ff 55%, #cfdff2);
+    box-shadow: 0 0 40px 10px rgba(210,232,255,.30), 0 0 110px 38px rgba(160,200,255,.12);
+  }
+
+  .living-hill { position: absolute; left: -18%; width: 136%; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+  .living-hill-back { bottom: -6%; height: 36%; background: linear-gradient(180deg, #0a3520, #051a10); opacity: .85; animation: scene-breathe 34s ease-in-out infinite alternate; }
+  .living-hill-front { bottom: -10%; height: 27%; background: linear-gradient(180deg, #062615, #020d07); }
+  .living-pond-glow {
+    position: absolute; left: 18%; right: 18%; bottom: 4%; height: 12%;
+    background: radial-gradient(50% 100% at 50% 100%, rgba(150,240,180,.13), transparent 70%);
+    animation: scene-breathe 22s ease-in-out infinite alternate;
+  }
+
+  .living-sea {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 35%;
+    background: linear-gradient(180deg, rgba(64,150,205,.34), #0a4a6e 22%, #041a30 88%);
+    border-top: 1px solid rgba(190,225,255,.20);
+  }
+  .living-wave { position: absolute; left: -30%; width: 160%; height: 84px; border-radius: 50%; background: rgba(160,210,250,.05); }
+  .living-wave-one { bottom: 27%; animation: scene-wave-drift 30s ease-in-out infinite alternate; }
+  .living-wave-two { bottom: 18%; background: rgba(160,210,250,.04); animation: scene-wave-drift 44s ease-in-out infinite alternate-reverse; }
+  .living-wave-three { bottom: 8%; background: rgba(190,225,255,.05); animation: scene-wave-drift 58s ease-in-out infinite alternate; }
+
+  .living-rain-glow { position: absolute; border-radius: 9999px; filter: blur(38px); }
+  .living-rain-glow-one { width: 300px; height: 300px; left: -90px; bottom: -60px; background: rgba(74,180,110,.20); animation: scene-breathe 28s ease-in-out infinite alternate; }
+  .living-rain-glow-two { width: 240px; height: 240px; right: -70px; top: 16%; background: rgba(250,190,90,.15); animation: scene-breathe 36s ease-in-out infinite alternate-reverse; }
+  .living-rain-glow-three { width: 260px; height: 260px; left: 30%; top: -110px; background: rgba(60,180,200,.13); animation: scene-breathe 32s ease-in-out infinite alternate; }
+  .living-glass-sheen {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(115deg, transparent 32%, rgba(255,255,255,.05) 46%, transparent 62%),
+      linear-gradient(245deg, transparent 55%, rgba(255,255,255,.035) 72%, transparent 88%);
+  }
+
+  .living-aurora { position: absolute; left: -22%; width: 144%; height: 170px; border-radius: 50%; filter: blur(16px); transform: rotate(-7deg); }
+  .living-aurora-one {
+    top: 5%;
+    background: linear-gradient(100deg, transparent 6%, rgba(52,255,170,.17) 34%, rgba(64,200,255,.12) 58%, rgba(170,110,255,.10) 78%, transparent 96%);
+    animation: scene-aurora-sway 46s ease-in-out infinite alternate;
+  }
+  .living-aurora-two {
+    top: 17%; height: 130px;
+    background: linear-gradient(100deg, transparent 12%, rgba(64,255,190,.10) 42%, rgba(140,120,255,.10) 70%, transparent 94%);
+    animation: scene-aurora-sway 64s ease-in-out infinite alternate-reverse;
+  }
+  .living-dawn-glow {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 42%;
+    background: radial-gradient(90% 100% at 50% 108%, rgba(255,170,80,.22), rgba(255,140,90,.07) 46%, transparent 72%);
+    animation: scene-breathe 30s ease-in-out infinite alternate;
+  }
+  .living-ridge { position: absolute; left: -16%; width: 132%; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+  .living-ridge-back { bottom: -7%; height: 30%; background: linear-gradient(180deg, #131a33, #070b1a); opacity: .9; }
+  .living-ridge-front { bottom: -11%; height: 21%; background: linear-gradient(180deg, #0a0f22, #03050d); }
+
   .ai-dot {
     width: 7px; height: 7px; border-radius: 9999px; display: inline-block;
     background: #03bffc;
@@ -515,6 +593,22 @@
   .avatar-count { animation: avatar-spark 2s ease-in-out infinite; }
 }
 
+@keyframes scene-moon-glow {
+  from { opacity: .82; transform: scale(1); }
+  to { opacity: 1; transform: scale(1.035); }
+}
+@keyframes scene-breathe {
+  from { opacity: .72; }
+  to { opacity: 1; }
+}
+@keyframes scene-wave-drift {
+  from { transform: translateX(-2.2%); }
+  to { transform: translateX(2.2%); }
+}
+@keyframes scene-aurora-sway {
+  from { transform: rotate(-7deg) translateX(-2.5%); opacity: .75; }
+  to { transform: rotate(-4.5deg) translateX(2.5%); opacity: 1; }
+}
 @keyframes lumina-float {
   from { transform: translate3d(0,0,0) scale(1); }
   to { transform: translate3d(22px,34px,0) scale(1.09); }

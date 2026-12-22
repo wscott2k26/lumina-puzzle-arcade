@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { CalendarHeart, CheckCircle2, Gift, Share2, Shield, Sparkles, Star, Stars } from "lucide-react";
-import AmbientBackground from "@/components/lumina/AmbientBackground";
+import LivingBackground from "@/components/lumina/LivingBackground";
 import BottomNav from "@/components/lumina/BottomNav";
 import ChallengeCard from "@/components/lumina/ChallengeCard";
 import ChallengeProgressRing from "@/components/lumina/ChallengeProgressRing";
@@ -37,7 +37,7 @@ export default function Daily() {
 
   return (
     <main className="lumina-bg relative min-h-[100dvh] overflow-hidden px-5 pb-32 pt-[max(22px,env(safe-area-inset-top))]">
-      <AmbientBackground />
+      <LivingBackground seed="daily" />
       <div className="relative z-10 mx-auto w-full max-w-md">
         <motion.header initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between">
           <div>
