@@ -22,11 +22,13 @@ import {
   streakForActivity,
   todayKey,
   validateChallenges,
+  workoutTierFor,
   xpIntoLevel,
 } from "@/lib/playerProgress";
 import { REVIEW_SNOOZE_DAYS, reviewEligibility } from "@/lib/review";
 import { useAuth } from "@/lib/AuthContext";
 import { celebrateMilestone, celebrateTriumph, grantUnlocksFor } from "@/lib/celebrations";
+import { TROPHIES, diffNewTrophies, earnedTrophyIds, loadTrophyCase, recordTrophyAwards } from "@/lib/trophies";
 
 const PlayerContext = createContext(null);
 
@@ -99,6 +101,7 @@ export function PlayerProvider({ children }) {
   // silently (the elements join the pools immediately) instead of
   // stacking a second show on top of the first.
   const celebrationPrev = useRef(null);
+  const trophyBaselineRef = useRef(false);
   useEffect(() => {
     const bests = {};
     for (const [game, stat] of Object.entries(player.stats || {})) {
@@ -119,6 +122,21 @@ export function PlayerProvider({ children }) {
     };
     const prev = celebrationPrev.current;
     celebrationPrev.current = snap;
+    // Trophy case watcher — the case and the celebrations read the
+    // same real state, so they always agree. The first snapshot is a
+    // silent backfill: a returning player finds their history already
+    // in the case, marked seen. After that, a newly earned trophy is
+    // stamped unseen (so the case gleams when opened) and — when
+    // nothing bigger fires this tick — gets its own Tier 4 moment.
+    let pendingTrophy = null;
+    const freshTrophies = diffNewTrophies(earnedTrophyIds(player), loadTrophyCase());
+    if (!trophyBaselineRef.current) {
+      trophyBaselineRef.current = true;
+      if (freshTrophies.length) recordTrophyAwards(freshTrophies, date, { seen: true });
+    } else if (freshTrophies.length) {
+      recordTrophyAwards(freshTrophies, date, { seen: false });
+      pendingTrophy = TROPHIES.find((trophy) => trophy.id === freshTrophies[0]) || null;
+    }
     if (!prev || cloudState === "syncing") return;
     const crossed = [];
     if (snap.level > prev.level) crossed.push("level-up");
@@ -144,6 +162,7 @@ export function PlayerProvider({ children }) {
       celebrateMilestone({ kind: "achievement", label: meta ? meta.title : "Achievement unlocked" });
       return;
     }
+    let recordFired = false;
     if (snap.totalGames > 1) {
       const record = Object.entries(snap.bests).some(([game, now]) => {
         const before = prev.bests[game];
@@ -154,7 +173,10 @@ export function PlayerProvider({ children }) {
         if (before.bestMs !== null && now.bestMs !== null && now.bestMs < before.bestMs) return true;
         return false;
       });
-      if (record) celebrateTriumph({ reason: "record" });
+      if (record) { celebrateTriumph({ reason: "record" }); recordFired = true; }
+    }
+    if (!recordFired && pendingTrophy) {
+      celebrateMilestone({ kind: "trophy", label: `${pendingTrophy.name} trophy` });
     }
   }, [player, challenges.length, date, cloudState]);
 
@@ -263,6 +285,7 @@ export function PlayerProvider({ children }) {
         date,
         profile: {
           level: levelFromXp(profilePlayer.xp),
+          tier: workoutTierFor(profilePlayer),
           streak: profilePlayer.streak,
           skills: deriveSkillScores(profilePlayer),
           blockBest: profilePlayer.stats.block.best,

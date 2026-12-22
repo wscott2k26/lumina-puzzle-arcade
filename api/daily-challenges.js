@@ -61,6 +61,7 @@ export default async function handler(req, res) {
   for (const key of SKILLS) skills[key] = clamp(profile.skills?.[key], 0, 100);
   const safeProfile = {
     level: clamp(profile.level, 1, 500),
+    tier: clamp(profile.tier, 1, 5),
     streak: clamp(profile.streak, 0, 10000),
     skills,
     blockBest: clamp(profile.blockBest, 0, 100000000),
@@ -94,7 +95,7 @@ export default async function handler(req, res) {
 
   const prompt = `Create exactly 5 short daily brain-game challenges for Lumina on ${challengeDate}.
 Player gameplay profile: ${JSON.stringify(safeProfile)}.
-Choose 5 DIFFERENT games from the allowed list. Prefer a balanced workout, but gently favor skills with lower gameplay scores. Respect every legal metric and target:
+Choose 5 DIFFERENT games from the allowed list. Prefer a balanced workout, but gently favor skills with lower gameplay scores. The profile's tier (1-5) is the player's workout difficulty tier: at tier 1 keep targets near the gentle end of each legal band; as the tier rises, aim targets progressively toward the upper part of each band (for memory, toward the lower end — fewer moves is harder). Respect every legal metric and target:
 - block: metric score, target 250-1600
 - 2048: metric maxTile, target exactly one of 128,256,512,1024
 - memory: metric maxMoves, target 12-24 (lower is harder)

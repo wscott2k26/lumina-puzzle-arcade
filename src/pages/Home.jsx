@@ -5,9 +5,11 @@ import AmbientBackground from "@/components/lumina/AmbientBackground";
 import BottomNav from "@/components/lumina/BottomNav";
 import ChallengeProgressRing from "@/components/lumina/ChallengeProgressRing";
 import GameAvatar from "@/components/lumina/GameAvatar";
+import LeaderboardTeaser from "@/components/lumina/LeaderboardTeaser";
+import SignInCard from "@/components/lumina/SignInCard";
 import { usePlayer } from "@/context/PlayerContext";
 import { gameTheme } from "@/lib/gameThemes";
-import { gameLevelFor } from "@/lib/playerProgress";
+import { gameLevelFor, workoutDayCount, workoutTierFor } from "@/lib/playerProgress";
 
 const GAMES = [
   { key: "focus", path: "/focus", title: "Color Focus", desc: "Ignore the word. Read the color." },
@@ -35,6 +37,8 @@ export default function Home() {
   const { player, challenges, challengeSource, challengeLoading, level, levelXp, user, cloudState, skillScores, shields, streakAtRiskNow, day2BonusActive } = usePlayer();
   const completed = player.daily.completed.length;
   const total = challenges.length || 5;
+  const workoutTier = workoutTierFor(player);
+  const workoutDay = Math.max(1, workoutDayCount(player));
   const nextChallenge = challenges.find((challenge) => !player.daily.completed.includes(challenge.id)) || challenges[0];
   const balance = Math.round(Object.values(skillScores).reduce((sum, value) => sum + value, 0) / Math.max(1, Object.values(skillScores).length));
 
@@ -85,7 +89,10 @@ export default function Home() {
             <Sparkles className="h-5 w-5" />{completed >= total ? "See today’s victory" : completed ? "Continue workout" : "Start today’s workout"}<ChevronRight className="h-5 w-5" />
           </button>
           {nextChallenge && completed < total && <p className="mt-3 text-center text-[10px] font-semibold text-white/70">Up next: {nextChallenge.title}</p>}
+          <p className="mt-3 text-center text-[10px] font-black uppercase tracking-[.18em] text-white/40">Day {workoutDay} · Tier {workoutTier} challenges</p>
         </motion.section>
+
+        <SignInCard variant="home" />
 
         {streakAtRiskNow && (
           <button onClick={() => navigate("/daily")} className="mt-4 flex w-full items-center gap-3 rounded-[24px] border border-amber-300/25 bg-amber-400/10 p-4 text-left">
@@ -107,6 +114,8 @@ export default function Home() {
           <div className="min-w-0 flex-1"><div className="flex items-center gap-2"><span className="ai-dot" /><p className="text-[10px] font-black uppercase tracking-[.18em] text-[#86d3ed]/80">Insights</p></div><p className="mt-1 text-sm font-black text-white">Strongest skill and next focus</p></div>
           <ChevronRight className="h-5 w-5 text-white/30" />
         </button>
+
+        <LeaderboardTeaser />
 
         {player.settings?.comfortMode && <div className="mt-4 flex items-center gap-2 rounded-2xl border border-[#86d3ed]/20 bg-[#024fc0]/20 px-4 py-3 text-xs font-bold text-[#86d3ed]"><Accessibility className="h-4 w-4" />Comfort Mode is on — larger controls and calmer pacing.</div>}
 

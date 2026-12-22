@@ -1,14 +1,18 @@
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { CalendarHeart, CheckCircle2, Gift, Share2, Shield, Sparkles, Star, Stars } from "lucide-react";
+import { Award, CalendarHeart, CheckCircle2, Gift, Share2, Shield, Sparkles, Star, Stars } from "lucide-react";
 import LivingBackground from "@/components/lumina/LivingBackground";
 import BottomNav from "@/components/lumina/BottomNav";
 import ChallengeCard from "@/components/lumina/ChallengeCard";
 import ChallengeProgressRing from "@/components/lumina/ChallengeProgressRing";
 import GameAvatar from "@/components/lumina/GameAvatar";
+import SignInCard from "@/components/lumina/SignInCard";
+import WorkoutCertificate from "@/components/lumina/WorkoutCertificate";
 import { usePlayer } from "@/context/PlayerContext";
-import { GAME_META, dailyTheme, todayKey } from "@/lib/playerProgress";
+import { GAME_META, dailyTheme, todayKey, workoutDayCount, workoutTierFor } from "@/lib/playerProgress";
 import { requestStoreReview } from "@/lib/review";
+import { buildStatsShareText, shareText } from "@/lib/shareStats";
 
 function greeting() {
   const h = new Date().getHours();
@@ -26,7 +30,9 @@ async function shareDaily(completed, total, streak) {
 
 export default function Daily() {
   const navigate = useNavigate();
-  const { player, challenges, challengeSource, challengeLoading, claimDaily, user, shieldUsedToday, day2BonusActive, day2BonusArmed, reviewEligible, markReviewAsked, snoozeReview } = usePlayer();
+  const { player, challenges, challengeSource, challengeLoading, claimDaily, user, level, shieldUsedToday, day2BonusActive, day2BonusArmed, reviewEligible, markReviewAsked, snoozeReview } = usePlayer();
+  const [certOpen, setCertOpen] = useState(false);
+  const [statsShared, setStatsShared] = useState("");
   const completed = player.daily.completed.length;
   const total = challenges.length || 5;
   const allDone = completed >= total;
@@ -34,6 +40,13 @@ export default function Daily() {
   const theme = dailyTheme(todayKey());
   const play = (c) => navigate(GAME_META[c.game].path, { state: { from: "/daily", challengeId: c.id } });
   const rateNow = async () => { await requestStoreReview(); markReviewAsked(); };
+  const shareStats = async () => {
+    const result = await shareText({ title: "My Lumina stats", text: buildStatsShareText(player, level) });
+    if (result === "clipboard") {
+      setStatsShared("Stats copied — paste them anywhere.");
+      setTimeout(() => setStatsShared(""), 2600);
+    }
+  };
 
   return (
     <main className="lumina-bg relative min-h-[100dvh] overflow-hidden px-5 pb-32 pt-[max(22px,env(safe-area-inset-top))]">
@@ -54,6 +67,7 @@ export default function Daily() {
               {challengeLoading ? "Building today’s mix" : challengeSource === "ai" ? "Personalized workout" : "Smart workout · offline ready"}
             </div>
             <h2 className="mt-3 text-[26px] font-black leading-tight text-white">{allDone ? "Five minutes. Full spectrum. Done." : "Five games. One focused session."}</h2>
+            <p className="mt-2 text-[10px] font-black uppercase tracking-[.18em] text-white/45">Day {Math.max(1, workoutDayCount(player))} · Tier {workoutTierFor(player)} challenges — the deck rises as you do</p>
             <p className="mt-2 text-sm leading-6 text-white/75">Memory, focus, speed, math, logic and words rotate through a daily five-game mix. Your deck stays fixed once you start.</p>
             {theme && (
               <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/20 px-3 py-1.5 text-[10px] font-black uppercase tracking-[.16em] text-white">
@@ -97,9 +111,20 @@ export default function Daily() {
                   Tomorrow's five are already picked. Come back tomorrow and your workout reward pays <span className="text-white">double Lumens</span>.
                 </p>
               )}
+              <div className="mt-4 grid grid-cols-2 gap-2 text-left">
+                <button onClick={shareStats} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[.07] font-display text-sm font-black text-white transition active:scale-[.985]">
+                  <Share2 className="h-4 w-4" />Share my stats
+                </button>
+                <button onClick={() => setCertOpen(true)} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-300 to-amber-500 font-display text-sm font-black text-amber-950 shadow-[0_14px_30px_rgba(217,154,31,.35)] transition active:scale-[.985]">
+                  <Award className="h-4 w-4" />View certificate
+                </button>
+              </div>
+              {statsShared && <p className="mt-2.5 flex items-center justify-center gap-1.5 text-xs font-bold text-emerald-200"><CheckCircle2 className="h-4 w-4" />{statsShared}</p>}
             </div>
           </section>
         )}
+
+        {allDone && <SignInCard variant="workout" />}
 
         {allDone && reviewEligible && (
           <section className="premium-glass relative mt-4 overflow-hidden rounded-[28px] p-5 text-center">
@@ -124,6 +149,11 @@ export default function Daily() {
           <Sparkles className="mr-1 inline h-3 w-3" />Personalization is based on Lumina gameplay only—not IQ, diagnosis or medical assessment.
         </p>
       </div>
+      <AnimatePresence>
+        {certOpen && (
+          <WorkoutCertificate player={player} user={user} challenges={challenges} onClose={() => setCertOpen(false)} />
+        )}
+      </AnimatePresence>
       <BottomNav />
     </main>
   );

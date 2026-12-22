@@ -254,6 +254,32 @@ export function levelFromXp(xp = 0) {
   return level;
 }
 
+// Workout difficulty tier — deterministic, derived from the player's
+// overall level, and VISIBLE to the player ("Day 12 · Tier 3 challenges").
+// Tier 1 is the gentle on-ramp; each tier raises daily-workout targets a
+// step inside the same legal bands the deck validator enforces, so the
+// workout honestly gets harder as the player grows. Per-game levels and
+// personal bests already scale individual targets (see fallbackFor);
+// the tier is the workout-wide progression layered on top.
+export function workoutTierFor(player) {
+  const level = levelFromXp(player?.xp || 0);
+  if (level >= 12) return 5;
+  if (level >= 8) return 4;
+  if (level >= 5) return 3;
+  if (level >= 3) return 2;
+  return 1;
+}
+
+export function workoutTierFactor(player) {
+  return 1 + (workoutTierFor(player) - 1) * 0.07;
+}
+
+// Distinct days the player has actually trained — the "Day N" in the
+// tier label. Derived from the recorded activity dates, never invented.
+export function workoutDayCount(player) {
+  return new Set((player?.activeDates || []).filter(Boolean)).size;
+}
+
 export function xpIntoLevel(xp = 0) {
   const value = Math.max(0, Number(xp) || 0);
   let level = 1;
@@ -479,8 +505,12 @@ function fallbackFor(game, player, date) {
   const level = gameLevelFor(player, game);
   // Per-game level visibly raises the bar: up to +45% on score targets.
   const levelFactor = 1 + Math.min(0.45, Math.max(0, level - 1) * 0.06);
+  // Workout tier raises the whole deck a step at a time (up to +28%),
+  // still clamped inside each game's legal band below.
+  const tier = workoutTierFor(player);
+  const tierFactor = workoutTierFactor(player);
   const band = (raw, min, max) => {
-    const scaled = raw * levelFactor * (gentle ? 0.6 : 1);
+    const scaled = raw * levelFactor * tierFactor * (gentle ? 0.6 : 1);
     return Math.max(min, Math.min(max, Math.round(scaled / 50) * 50));
   };
   if (game === "block") {
@@ -491,14 +521,15 @@ function fallbackFor(game, player, date) {
   if (game === "2048") {
     const max = Number(player.stats?.["2048"]?.maxTile || 0);
     let target = max >= 512 ? 1024 : max >= 256 ? 512 : max >= 128 ? 256 : 128;
-    if (!gentle && level >= 6 && target < 512) target = 512;
+    if (!gentle && (level >= 6 || tier >= 4) && target < 512) target = 512;
     return { game, title: copy.title, subtitle: copy.subtitle, metric: "maxTile", target };
   }
   if (game === "memory") {
     const best = Number(player.stats?.memory?.bestMoves || 0);
     let target = best ? Math.max(12, Math.min(24, best + 2)) : 20;
     // Higher level = fewer allowed moves; first session gets the friendliest cap.
-    target = gentle ? 24 : Math.max(12, target - Math.floor(Math.max(0, level - 1) / 3));
+    // Higher workout tiers shave one more move per tier past the first.
+    target = gentle ? 24 : Math.max(12, target - Math.floor(Math.max(0, level - 1) / 3) - (tier - 1));
     return { game, title: copy.title, subtitle: copy.subtitle, metric: "maxMoves", target };
   }
   if (game === "quiz") {
