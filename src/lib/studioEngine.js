@@ -29,6 +29,16 @@ const WORDS = [
   ["night", "after sunset"],
   ["ocean", "vast water"],
   ["dream", "sleep story"],
+  ["harbor", "safe port"],
+  ["meadow", "grass field"],
+  ["candle", "wax light"],
+  ["voyage", "long journey"],
+  ["timber", "cut wood"],
+  ["velvet", "soft cloth"],
+  ["cinder", "burnt piece"],
+  ["marble", "polished stone"],
+  ["saffron", "golden spice"],
+  ["willow", "drooping tree"],
 ];
 const RHYMES = [
   ["light", ["night", "stone", "brain"]],
@@ -36,6 +46,26 @@ const RHYMES = [
   ["glow", ["flow", "quest", "cloud"]],
   ["calm", ["palm", "speed", "orbit"]],
   ["star", ["far", "river", "logic"]],
+  ["cat", ["hat", "dog", "sun"]],
+  ["tree", ["bee", "rock", "fish"]],
+  ["moon", ["spoon", "cake", "bird"]],
+  ["rain", ["train", "leaf", "snow"]],
+  ["book", ["look", "pen", "cup"]],
+  ["sun", ["fun", "car", "tree"]],
+  ["bell", ["shell", "goat", "pig"]],
+  ["cake", ["lake", "bird", "shoe"]],
+  ["boat", ["coat", "pen", "sun"]],
+  ["king", ["ring", "cup", "leaf"]],
+  ["frog", ["dog", "cat", "fish"]],
+  ["mouse", ["house", "tree", "cake"]],
+  ["bear", ["chair", "sun", "book"]],
+  ["fox", ["box", "hen", "pig"]],
+  ["snow", ["glow", "cat", "pen"]],
+  ["train", ["rain", "boat", "leaf"]],
+  ["blue", ["glue", "red", "cat"]],
+  ["day", ["play", "moon", "fish"]],
+  ["key", ["bee", "rock", "sun"]],
+  ["pie", ["sky", "cake", "dog"]],
 ];
 const HOMOPHONES = [
   ["sea", ["see", "set", "say"]],
@@ -43,29 +73,133 @@ const HOMOPHONES = [
   ["right", ["write", "rite", "ride"]],
   ["know", ["no", "now", "new"]],
   ["sun", ["son", "sin", "soon"]],
+  ["to", ["two", "top", "ton"]],
+  ["there", ["their", "three", "then"]],
+  ["hear", ["here", "heat", "heart"]],
+  ["flower", ["flour", "floor", "flow"]],
+  ["bare", ["bear", "barn", "bark"]],
+  ["cell", ["sell", "bell", "call"]],
+  ["dear", ["deer", "door", "deal"]],
+  ["fair", ["fare", "fail", "far"]],
+  ["hair", ["hare", "hard", "half"]],
+  ["hole", ["whole", "hold", "home"]],
+  ["hour", ["our", "house", "honest"]],
+  ["knight", ["night", "kite", "kind"]],
+  ["mail", ["male", "mall", "meal"]],
+  ["meat", ["meet", "meal", "mean"]],
+  ["one", ["won", "own", "once"]],
+  ["peace", ["piece", "place", "please"]],
+  ["plain", ["plane", "plan", "plate"]],
+  ["road", ["rode", "read", "roof"]],
+  ["sail", ["sale", "seal", "soil"]],
+  ["tail", ["tale", "tall", "tell"]],
 ];
 const CATEGORIES = [
   { label: "Animals", yes: ["tiger", "otter", "eagle"], no: ["table", "river", "cloud"] },
   { label: "Colors", yes: ["crimson", "azure", "amber"], no: ["circle", "piano", "storm"] },
   { label: "Tools", yes: ["hammer", "wrench", "pliers"], no: ["violin", "orchid", "comet"] },
+  { label: "Fruits", yes: ["apple", "banana", "grape"], no: ["carrot", "potato", "onion"] },
+  { label: "Vegetables", yes: ["carrot", "broccoli", "pea"], no: ["apple", "grape", "peach"] },
+  { label: "Birds", yes: ["eagle", "penguin", "owl"], no: ["bat", "bee", "frog"] },
+  { label: "Insects", yes: ["ant", "beetle", "moth"], no: ["spider", "worm", "snail"] },
+  { label: "Metals", yes: ["iron", "copper", "gold"], no: ["wood", "glass", "plastic"] },
+  { label: "Planets", yes: ["Mars", "Venus", "Jupiter"], no: ["Moon", "Sun", "Comet"] },
+  { label: "Sports", yes: ["tennis", "golf", "boxing"], no: ["piano", "painting", "cooking"] },
+  { label: "Vehicles", yes: ["bus", "train", "ferry"], no: ["horse", "skis", "kite"] },
+  { label: "Furniture", yes: ["table", "chair", "sofa"], no: ["spoon", "plate", "towel"] },
+  { label: "Clothing", yes: ["hat", "coat", "gloves"], no: ["umbrella", "backpack", "sandwich"] },
+  { label: "Drinks", yes: ["tea", "coffee", "juice"], no: ["soup", "yogurt", "bread"] },
+  { label: "Weather", yes: ["rain", "snow", "fog"], no: ["earthquake", "tide", "eclipse"] },
+  { label: "Body parts", yes: ["elbow", "ankle", "wrist"], no: ["glove", "hat", "shoe"] },
+  { label: "Musical instruments", yes: ["piano", "flute", "drum"], no: ["radio", "speaker", "microphone"] },
+  { label: "Sea animals", yes: ["shark", "octopus", "seal"], no: ["penguin", "seagull", "frog"] },
+  { label: "Farm animals", yes: ["cow", "pig", "sheep"], no: ["wolf", "deer", "fox"] },
+  { label: "Trees", yes: ["oak", "pine", "maple"], no: ["rose", "tulip", "grass"] },
+  { label: "Flowers", yes: ["rose", "tulip", "daisy"], no: ["oak", "fern", "moss"] },
+  { label: "More colors", yes: ["violet", "turquoise", "magenta"], no: ["triangle", "loud", "soft"] },
+  { label: "Shapes", yes: ["circle", "square", "triangle"], no: ["apple", "river", "song"] },
+  { label: "Jobs", yes: ["doctor", "teacher", "farmer"], no: ["holiday", "weekend", "ladder"] },
+  { label: "Countries", yes: ["Canada", "Japan", "Brazil"], no: ["Paris", "Pacific", "Everest"] },
 ];
-const COMPOUNDS = ["sunlight", "notebook", "rainbow", "moonlight"];
+const COMPOUNDS = ["sunlight", "notebook", "rainbow", "moonlight", "sunflower", "butterfly", "starfish", "pineapple", "blackberry", "daydream", "footprint", "snowflake"];
 const SIMPLE = ["light", "book", "rain", "moon", "table", "cloud"];
 const OPPOSITES = [
   ["hot", "cold", "warm", "fire"],
   ["up", "down", "over", "high"],
   ["dark", "light", "night", "black"],
   ["fast", "slow", "quick", "rush"],
+  ["big", "small", "wide", "huge"],
+  ["happy", "sad", "glad", "proud"],
+  ["early", "late", "soon", "first"],
+  ["rich", "poor", "wealthy", "grand"],
+  ["brave", "cowardly", "bold", "daring"],
+  ["loud", "quiet", "noisy", "bright"],
+  ["wet", "dry", "damp", "soaked"],
+  ["full", "empty", "packed", "whole"],
+  ["near", "far", "close", "next"],
+  ["young", "old", "new", "fresh"],
+  ["strong", "weak", "tough", "firm"],
+  ["true", "false", "real", "sure"],
+  ["open", "closed", "ajar", "wide"],
+  ["deep", "shallow", "steep", "high"],
+  ["wide", "narrow", "broad", "vast"],
+  ["rough", "smooth", "coarse", "bumpy"],
+  ["heavy", "light", "dense", "solid"],
+  ["clean", "dirty", "tidy", "neat"],
+  ["easy", "hard", "simple", "plain"],
+  ["bright", "dim", "vivid", "clear"],
+  ["ancient", "modern", "antique", "old"],
 ];
 const SYNONYMS = [
   ["calm", "quiet", "storm", "rapid"],
   ["smart", "clever", "dull", "heavy"],
   ["happy", "glad", "sad", "loud"],
   ["big", "large", "tiny", "slow"],
+  ["fast", "quick", "slow", "steady"],
+  ["begin", "start", "end", "stop"],
+  ["end", "finish", "start", "pause"],
+  ["brave", "bold", "shy", "calm"],
+  ["angry", "mad", "glad", "calm"],
+  ["funny", "amusing", "boring", "strange"],
+  ["quiet", "silent", "loud", "busy"],
+  ["rich", "wealthy", "poor", "plain"],
+  ["strong", "mighty", "weak", "frail"],
+  ["tiny", "small", "huge", "wide"],
+  ["glad", "happy", "sorry", "proud"],
+  ["cold", "chilly", "warm", "mild"],
+  ["difficult", "hard", "easy", "simple"],
+  ["rapid", "swift", "slow", "late"],
+  ["bright", "shining", "dull", "dark"],
+  ["kind", "gentle", "cruel", "rude"],
+  ["famous", "well-known", "unknown", "hidden"],
+  ["center", "middle", "edge", "corner"],
+  ["error", "mistake", "success", "answer"],
+  ["gift", "present", "box", "card"],
+  ["idea", "thought", "action", "result"],
 ];
+
+// Exported for tests and for the no-repeat ledger's bank sizes.
+export const STUDIO_BANKS = { WORDS, RHYMES, HOMOPHONES, OPPOSITES, SYNONYMS, CATEGORIES, COMPOUNDS };
 
 function pick(list) {
   return list[Math.floor(Math.random() * list.length)];
+}
+
+// No-repeat ledger for bank content: when a ledger context is passed,
+// picks avoid everything in the bank's seen set (until the bank is
+// exhausted, when the full bank becomes available again) and report
+// each served item back so the caller can persist it.
+function bankPick(list, bankId, keyOf, ctx) {
+  if (!ctx) return pick(list);
+  const seen = ctx.seen?.[bankId];
+  let pool = list;
+  if (seen && seen.size) {
+    const fresh = list.filter((item) => !seen.has(keyOf(item)));
+    if (fresh.length) pool = fresh;
+  }
+  const item = pick(pool);
+  ctx.serve?.(bankId, keyOf(item));
+  return item;
 }
 
 function shuffle(list) {
@@ -155,8 +289,8 @@ function countPrompt() {
   };
 }
 
-function vowelCount() {
-  const [word] = pick(WORDS);
+function vowelCount(ctx) {
+  const [word] = bankPick(WORDS, "studio:words", ([w]) => w, ctx);
   const count = [...word.toLowerCase()].filter((ch) => "aeiou".includes(ch)).length;
   const options = new Set([count]);
   while (options.size < 4) options.add(Math.max(0, count + (options.size === 1 ? 1 : options.size === 2 ? -1 : 2)));
@@ -254,9 +388,9 @@ function trueFalse() {
   };
 }
 
-function category(slug) {
+function category(slug, ctx) {
   if (slug === "compound") {
-    const yes = pick(COMPOUNDS);
+    const yes = bankPick(COMPOUNDS, "studio:compounds", (w) => w, ctx);
     const nos = shuffle(SIMPLE.filter((item) => item !== yes)).slice(0, 3);
     return {
       prompt: "Compound word",
@@ -266,7 +400,7 @@ function category(slug) {
     };
   }
   if (slug === "opposites") {
-    const [word, answer, ...foils] = pick(OPPOSITES);
+    const [word, answer, ...foils] = bankPick(OPPOSITES, "studio:opposites", ([w]) => w, ctx);
     return {
       prompt: word.toUpperCase(),
       hint: "Tap the opposite",
@@ -275,7 +409,7 @@ function category(slug) {
     };
   }
   if (slug === "synonym-hit") {
-    const [word, answer, ...foils] = pick(SYNONYMS);
+    const [word, answer, ...foils] = bankPick(SYNONYMS, "studio:synonyms", ([w]) => w, ctx);
     return {
       prompt: word.toUpperCase(),
       hint: "Tap the closest synonym",
@@ -283,7 +417,7 @@ function category(slug) {
       answer,
     };
   }
-  const pack = pick(CATEGORIES);
+  const pack = bankPick(CATEGORIES, "studio:categories", (p) => p.label, ctx);
   const yes = pick(pack.yes);
   const nos = shuffle(pack.no).slice(0, 3);
   return {
@@ -294,8 +428,8 @@ function category(slug) {
   };
 }
 
-function scrambleWord() {
-  const [word, clue] = pick(WORDS);
+function scrambleWord(ctx) {
+  const [word, clue] = bankPick(WORDS, "studio:words", ([w]) => w, ctx);
   const options = shuffle([word, ...shuffle(WORDS.filter(([item]) => item !== word)).slice(0, 3).map(([item]) => item)]);
   return {
     prompt: scramble(word),
@@ -305,9 +439,9 @@ function scrambleWord() {
   };
 }
 
-function rhyme(slug) {
+function rhyme(slug, ctx) {
   if (slug === "homophone") {
-    const [word, options] = pick(HOMOPHONES);
+    const [word, options] = bankPick(HOMOPHONES, "studio:homophones", ([w]) => w, ctx);
     return {
       prompt: word.toUpperCase(),
       hint: "Same sound, different spelling",
@@ -315,7 +449,7 @@ function rhyme(slug) {
       answer: options[0],
     };
   }
-  const [word, options] = pick(RHYMES);
+  const [word, options] = bankPick(RHYMES, "studio:rhymes", ([w]) => w, ctx);
   return {
     prompt: word.toUpperCase(),
     hint: "Which rhymes?",
@@ -324,8 +458,8 @@ function rhyme(slug) {
   };
 }
 
-function missingLetter(slug) {
-  const [word] = pick(WORDS);
+function missingLetter(slug, ctx) {
+  const [word] = bankPick(WORDS, "studio:words", ([w]) => w, ctx);
   let index = Math.floor(Math.random() * word.length);
   if (slug === "first-letter" || slug === "prefix-lab") index = 0;
   if (slug === "suffix-lab" || slug === "plural-form") index = word.length - 1;
@@ -390,7 +524,8 @@ function sequence(level) {
   };
 }
 
-export function makeRound(type, { history = [], level = 1, slug = "" } = {}) {
+export function makeRound(type, { history = [], level = 1, slug = "", bankSeen = null, onBankServe = null } = {}) {
+  const ctx = onBankServe ? { seen: bankSeen || {}, serve: onBankServe } : null;
   switch (type) {
     case "stroop":
       return stroop();
@@ -401,7 +536,7 @@ export function makeRound(type, { history = [], level = 1, slug = "" } = {}) {
     case "direction":
       return direction();
     case "count":
-      return slug === "vowel-count" ? vowelCount() : countPrompt();
+      return slug === "vowel-count" ? vowelCount(ctx) : countPrompt();
     case "math":
       return mathPrompt();
     case "compare":
@@ -413,13 +548,13 @@ export function makeRound(type, { history = [], level = 1, slug = "" } = {}) {
     case "true-false":
       return trueFalse();
     case "category":
-      return category(slug);
+      return category(slug, ctx);
     case "scramble":
-      return scrambleWord();
+      return scrambleWord(ctx);
     case "rhyme":
-      return rhyme(slug);
+      return rhyme(slug, ctx);
     case "missing-letter":
-      return missingLetter(slug);
+      return missingLetter(slug, ctx);
     case "pair-flash":
       return pairFlash();
     case "nback":

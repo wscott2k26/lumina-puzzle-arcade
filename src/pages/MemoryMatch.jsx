@@ -7,11 +7,19 @@ import DailyGoalBanner from "@/components/lumina/DailyGoalBanner";
 import GameChrome from "@/components/lumina/GameChrome";
 import { usePlayer } from "@/context/PlayerContext";
 import useMemory from "@/hooks/useMemory";
+import { todayKey } from "@/lib/playerProgress";
+import { daySeed, instanceSeed } from "@/lib/adaptive";
+import { MEMORY_SETS } from "@/lib/memorySets";
 import { triggerMascotReaction } from "@/lib/mascotReactions";import { celebrateClear } from "@/lib/celebrations";
 
 export default function MemoryMatch() {
-  const { cards, flip, moves, matches, won, restart: restartGame } = useMemory(8);
-  const { player, completeChallenge, recordGameResult } = usePlayer();
+  const { player, completeChallenge, recordGameResult, markServed } = usePlayer();
+  const today = todayKey();
+  const { cards, flip, moves, matches, won, restart: restartGame, deckFingerprint, deckSet } = useMemory(8, {
+    seed: instanceSeed(player.freshness?.seedKey, today, "memory"),
+    setIndex: daySeed(today) % MEMORY_SETS.length,
+    seen: player.freshness?.seen?.memory || [],
+  });
   const reported = useRef(false);
   const previousMatches = useRef(0);
 
@@ -26,7 +34,8 @@ export default function MemoryMatch() {
     celebrateClear({ intensity: moves <= 14 ? 3 : moves <= 20 ? 2 : 1 });
     completeChallenge("memory", { moves });
     recordGameResult("memory", { moves, won: true, xp: Math.max(55, 130 - moves * 3) });
-  }, [won, moves, completeChallenge, recordGameResult]);
+    if (deckFingerprint) markServed({ game: "memory", fingerprints: [deckFingerprint] });
+  }, [won, moves, completeChallenge, recordGameResult, markServed, deckFingerprint]);
 
   const restart = () => {
     reported.current = false;
@@ -43,7 +52,7 @@ export default function MemoryMatch() {
           <button onClick={restart} aria-label="Restart" className="glass-button"><RotateCcw className="h-5 w-5" /></button>
         </GameNav>
         <DailyGoalBanner game="memory" />
-        <div className="flex items-center justify-between px-1 text-xs font-semibold text-white/45"><span>{matches} of 8 pairs found</span><span>{best ? `Best ${best} moves` : "First run"}</span></div>
+        <div className="flex items-center justify-between px-1 text-xs font-semibold text-white/45"><span>{matches} of 8 pairs found{deckSet ? ` · ${deckSet.name}` : ""}</span><span>{best ? `Best ${best} moves` : "First run"}</span></div>
         <div className="grid grid-cols-4 gap-3">
           {cards.map((card) => <MemoryCard key={card.id} card={card} onClick={() => flip(card.id)} />)}
         </div>

@@ -3,15 +3,9 @@ import { QUESTIONS } from "@/lib/quizQuestions";
 import { haptic, playTone, soundOn, hapticOn } from "@/lib/gameFeedback";
 import { celebrateSpark } from "@/lib/celebrations";
 import { storageGet, storageSet } from "@/lib/storage";
+import { buildQuizRun } from "@/lib/quizRun";
 
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
+export { buildQuizRun, quizQuestionId } from "@/lib/quizRun";
 
 function initialBest() {
   return Math.max(Number(storageGet("lumina-quiz-best", 0) || 0), Number(storageGet("prism-quiz-best", 0) || 0));
@@ -20,21 +14,26 @@ function initialBest() {
 export default function useQuiz() {
   const [category, setCategory] = useState(null);
   const [questions, setQuestions] = useState([]);
+  const [servedIds, setServedIds] = useState([]);
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
   const [answered, setAnswered] = useState(null);
   const [finished, setFinished] = useState(false);
   const [best, setBest] = useState(initialBest);
 
-  const start = (key) => {
+  const start = (key, options = {}) => {
     const cat = QUESTIONS.find((c) => c.key === key);
     if (!cat) return;
+    const run = buildQuizRun(cat, options);
     setCategory(cat);
-    setQuestions(shuffle(cat.questions).slice(0, 8));
+    setQuestions(run.questions);
+    setServedIds(run.servedIds);
     setIndex(0);
     setScore(0);
     setStreak(0);
+    setCorrectCount(0);
     setAnswered(null);
     setFinished(false);
   };
@@ -48,6 +47,7 @@ export default function useQuiz() {
       const nextStreak = streak + 1;
       setScore((s) => s + 100 + streak * 25);
       setStreak(nextStreak);
+      setCorrectCount((c) => c + 1);
       playTone("clear", soundOn());
       haptic([15, 35, 25], hapticOn());
       if (nextStreak >= 3 && nextStreak % 3 === 0) celebrateSpark(Math.min(4, nextStreak / 3));
@@ -82,12 +82,14 @@ export default function useQuiz() {
   const restart = () => {
     setCategory(null);
     setQuestions([]);
+    setServedIds([]);
     setIndex(0);
     setScore(0);
     setStreak(0);
+    setCorrectCount(0);
     setAnswered(null);
     setFinished(false);
   };
 
-  return { category, current, index, total: questions.length, score, streak, answered, finished, best, start, answer, timeout, next, restart };
+  return { category, current, index, total: questions.length, score, streak, correctCount, servedIds, answered, finished, best, start, answer, timeout, next, restart };
 }

@@ -1,4 +1,5 @@
 import { pickCopy } from "./dailyCopy.js";
+import { steerTarget } from "./adaptive.js";
 
 export const STORAGE_KEY = "lumina-player-v3";
 export const DECK_KEY = "lumina-daily-deck-v3";
@@ -65,6 +66,27 @@ const EMPTY_PLAYER = {
     tiles: { plays: 0, best: 0, level: 0 },
   },
   daily: { date: null, completed: [], claimed: false },
+  // Fresh Forever ledger: which puzzle instances and bank items this
+  // player has already been served, so nothing repeats until a bank
+  // honestly cycles. seedKey is the player's half of the instance
+  // seed (date + player + game) — generated once, synced with the
+  // profile so a signed-in player's devices generate the same day.
+  freshness: {
+    seedKey: null,
+    seen: {},
+    bankSeen: {},
+    bankCycle: {},
+  },
+  // Adaptive difficulty: per-skill Glicko-lite ratings (θ + RD),
+  // the date each game last counted toward a rating (first attempt
+  // of the day only — replays can't farm it), and Tile Calm's
+  // now-two-way level step.
+  adapt: {
+    skills: {},
+    ratedOn: {},
+    tilesLevel: null,
+    tilesMisses: 0,
+  },
   retention: {
     shields: 1,
     shieldWeek: null,
@@ -315,6 +337,64 @@ export function mergeRetention(a = {}, b = {}) {
   };
 }
 
+const SEEN_CAP = 1500;
+
+function mergeSeenMap(a = {}, b = {}) {
+  const out = {};
+  const keys = new Set([...Object.keys(a || {}), ...Object.keys(b || {})]);
+  for (const key of keys) {
+    const union = [...new Set([...(a?.[key] || []), ...(b?.[key] || [])])];
+    out[key] = union.slice(-SEEN_CAP);
+  }
+  return out;
+}
+
+// Freshness merge: served-history is a union (a puzzle seen on either
+// device counts as seen), bank cycles take the max, and the seed key
+// survives from whichever side has one (local wins ties so the
+// device in hand keeps generating its established stream).
+export function mergeFreshness(a = {}, b = {}) {
+  const left = { ...EMPTY_PLAYER.freshness, ...(a || {}) };
+  const right = { ...EMPTY_PLAYER.freshness, ...(b || {}) };
+  const bankCycle = {};
+  for (const key of new Set([...Object.keys(left.bankCycle || {}), ...Object.keys(right.bankCycle || {})])) {
+    bankCycle[key] = Math.max(Number(left.bankCycle?.[key] || 0), Number(right.bankCycle?.[key] || 0));
+  }
+  return {
+    seedKey: left.seedKey || right.seedKey || null,
+    seen: mergeSeenMap(left.seen, right.seen),
+    bankSeen: mergeSeenMap(left.bankSeen, right.bankSeen),
+    bankCycle,
+  };
+}
+
+// Adapt merge: per skill keep the more certain rating (lower RD —
+// it carries more played evidence); per game keep the later
+// first-attempt date; Tile Calm follows the side that rated tiles
+// most recently, falling back to the higher step.
+export function mergeAdapt(a = {}, b = {}) {
+  const left = { ...EMPTY_PLAYER.adapt, ...(a || {}) };
+  const right = { ...EMPTY_PLAYER.adapt, ...(b || {}) };
+  const skills = {};
+  for (const key of new Set([...Object.keys(left.skills || {}), ...Object.keys(right.skills || {})])) {
+    const l = left.skills?.[key];
+    const r = right.skills?.[key];
+    if (l && r) skills[key] = Number(r.rd ?? 350) < Number(l.rd ?? 350) ? r : l;
+    else skills[key] = l || r;
+  }
+  const ratedOn = {};
+  for (const key of new Set([...Object.keys(left.ratedOn || {}), ...Object.keys(right.ratedOn || {})])) {
+    ratedOn[key] = laterDate(left.ratedOn?.[key], right.ratedOn?.[key]);
+  }
+  const tilesSide = String(ratedOn.tiles || "") > String(left.ratedOn?.tiles || "") ? right : left;
+  return {
+    skills,
+    ratedOn,
+    tilesLevel: tilesSide.tilesLevel ?? left.tilesLevel ?? right.tilesLevel ?? null,
+    tilesMisses: Math.max(Number(left.tilesMisses || 0), Number(right.tilesMisses || 0)),
+  };
+}
+
 function mergeStats(raw = {}) {
   return {
     block: { ...EMPTY_PLAYER.stats.block, ...(raw.block || {}) },
@@ -340,6 +420,8 @@ export function loadPlayer() {
       ...raw,
       settings: { ...EMPTY_PLAYER.settings, ...(raw.settings || {}) },
       retention: { ...EMPTY_PLAYER.retention, ...(raw.retention || {}) },
+      freshness: mergeFreshness(raw.freshness, {}),
+      adapt: mergeAdapt(raw.adapt, {}),
       unlocked: Array.isArray(raw.unlocked) ? raw.unlocked : [],
       activeDates: Array.isArray(raw.activeDates) ? raw.activeDates : [],
       stats: mergeStats(raw.stats),
@@ -393,6 +475,8 @@ export function mergePlayerProgress(local, cloud) {
     unlocked: [...new Set([...(a.unlocked || []), ...(b.unlocked || [])])],
     settings: { comfortMode: Boolean(a.settings?.comfortMode || b.settings?.comfortMode) },
     retention: mergeRetention(a.retention, b.retention),
+    freshness: mergeFreshness(a.freshness, b.freshness),
+    adapt: mergeAdapt(a.adapt, b.adapt),
     stats: {
       block: { plays: statHigh(a.stats.block, b.stats.block, "plays"), best: statHigh(a.stats.block, b.stats.block, "best") },
       "2048": { plays: statHigh(a.stats["2048"], b.stats["2048"], "plays"), best: statHigh(a.stats["2048"], b.stats["2048"], "best"), maxTile: statHigh(a.stats["2048"], b.stats["2048"], "maxTile") },
@@ -519,7 +603,7 @@ function fallbackFor(game, player, date) {
   };
   if (game === "block") {
     const best = Number(player.stats?.block?.best || 0);
-    const target = band(best ? best * 0.72 : 450, 250, 1600);
+    const target = steerTarget(game, band(best ? best * 0.72 : 450, 250, 1600), player);
     return { game, title: copy.title, subtitle: copy.subtitle, metric: "score", target };
   }
   if (game === "2048") {
@@ -534,11 +618,12 @@ function fallbackFor(game, player, date) {
     // Higher level = fewer allowed moves; first session gets the friendliest cap.
     // Higher workout tiers shave one more move per tier past the first.
     target = gentle ? 24 : Math.max(12, target - Math.floor(Math.max(0, level - 1) / 3) - (tier - 1));
+    target = steerTarget(game, target, player);
     return { game, title: copy.title, subtitle: copy.subtitle, metric: "maxMoves", target };
   }
   if (game === "quiz") {
     const best = Number(player.stats?.quiz?.best || 0);
-    const target = band(best ? best * 0.72 : 500, 350, 850);
+    const target = steerTarget(game, band(best ? best * 0.72 : 500, 350, 850), player);
     return { game, title: copy.title, subtitle: copy.subtitle, metric: "score", target };
   }
   const config = {
@@ -549,7 +634,7 @@ function fallbackFor(game, player, date) {
     tiles: { base: 600, max: 1800 },
   }[game];
   const best = Number(player.stats?.[game]?.best || 0);
-  const target = band(best ? best * 0.75 : config.base, 300, config.max);
+  const target = steerTarget(game, band(best ? best * 0.75 : config.base, 300, config.max), player);
   return { game, title: copy.title, subtitle: copy.subtitle, metric: "score", target };
 }
 

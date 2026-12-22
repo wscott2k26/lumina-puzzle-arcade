@@ -26,6 +26,13 @@ import {
   xpIntoLevel,
 } from "@/lib/playerProgress";
 import { REVIEW_SNOOZE_DAYS, reviewEligibility } from "@/lib/review";
+import {
+  SKILL_OF_GAME,
+  bandDifficulty,
+  nextBankSeen,
+  successFraction,
+  updateRating,
+} from "@/lib/adaptive";
 import { useAuth } from "@/lib/AuthContext";
 import { celebrateMilestone, celebrateTriumph, grantUnlocksFor } from "@/lib/celebrations";
 import { TROPHIES, diffNewTrophies, earnedTrophyIds, loadTrophyCase, recordTrophyAwards } from "@/lib/trophies";
@@ -73,16 +80,32 @@ function bestLower(current, value) {
   return current ? Math.min(Number(current), next) : next;
 }
 
+function generateSeedKey() {
+  return `${Date.now().toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
+}
+
 export function PlayerProvider({ children }) {
   const date = todayKey();
   const { user, isAuthenticated, isLoadingAuth, authError } = useAuth();
-  const [player, setPlayer] = useState(() => withTodayDaily(loadPlayer(), date));
+  const [player, setPlayer] = useState(() => {
+    const loaded = withTodayDaily(loadPlayer(), date);
+    // The instance-seed key is born once and then travels with the
+    // profile (merge keeps it), so every device a signed-in player
+    // uses generates the same puzzles for the same day.
+    if (!loaded.freshness?.seedKey) {
+      return { ...loaded, freshness: { ...(loaded.freshness || {}), seedKey: generateSeedKey() } };
+    }
+    return loaded;
+  });
   const savedDeck = useMemo(() => loadDeck(date), [date]);
   const [challenges, setChallenges] = useState(() => savedDeck?.challenges || buildFallbackChallenges(date, loadPlayer()));
   const [challengeSource, setChallengeSource] = useState(savedDeck?.source || "local");
   const [challengeLoading, setChallengeLoading] = useState(savedDeck?.source !== "ai");
   const playerRef = useRef(player);
+  const challengesRef = useRef(challenges);
   const cloudReadyRef = useRef(null);
+
+  useEffect(() => { challengesRef.current = challenges; }, [challenges]);
   const [cloudState, setCloudState] = useState("guest");
 
   useEffect(() => {
@@ -354,6 +377,23 @@ export function PlayerProvider({ children }) {
       }).catch(() => {});
     }
     setPlayer((prev) => {
+      // An abandoned session (Tile Calm board left uncleared) is not
+      // a game result — no XP, no stats. It only feeds the two-way
+      // level step: two misses in a row and Tile Calm steps DOWN a
+      // level (floored at 1) instead of ratcheting up forever.
+      if (data.incomplete) {
+        if (game !== "tiles") return prev;
+        const adapt = { ...(prev.adapt || {}) };
+        const misses = Number(adapt.tilesMisses || 0) + 1;
+        if (misses >= 2) {
+          const currentStart = Number(adapt.tilesLevel ?? (Number(prev.stats?.tiles?.level || 0) + 1));
+          adapt.tilesLevel = Math.max(1, currentStart - 1);
+          adapt.tilesMisses = 0;
+        } else {
+          adapt.tilesMisses = misses;
+        }
+        return { ...prev, adapt };
+      }
       let next = withActivity(withTodayDaily(prev, date), date);
       const current = next.stats?.[game] || { plays: 0 };
       const stat = lab ? { ...current } : { ...current, plays: (current.plays || 0) + 1 };
@@ -378,9 +418,69 @@ export function PlayerProvider({ children }) {
         wins: next.wins + (!lab && data.won ? 1 : 0),
         stats: { ...next.stats, [game]: stat },
       };
+      // Adaptive difficulty (lib/adaptive.js): only the FIRST scored
+      // attempt per game per day moves the per-skill rating — replays
+      // are practice and can't farm it — and lab drills never count.
+      // The difficulty faced is read from today's deck target when
+      // this game was part of the workout.
+      if (!lab) {
+        const adapt = {
+          ...(next.adapt || {}),
+          skills: { ...(next.adapt?.skills || {}) },
+          ratedOn: { ...(next.adapt?.ratedOn || {}) },
+        };
+        if (game === "tiles" && data.won) {
+          adapt.tilesLevel = Number(data.level || adapt.tilesLevel || 1) + 1;
+          adapt.tilesMisses = 0;
+        }
+        const skill = SKILL_OF_GAME[game];
+        if (skill && adapt.ratedOn[game] !== date) {
+          const challenge = challengesRef.current.find((item) => item.game === game);
+          const prevRating = adapt.skills[skill];
+          const updated = updateRating(prevRating, {
+            success: successFraction(game, data),
+            difficulty: challenge ? bandDifficulty(game, challenge.target) : null,
+            date,
+            lastDate: prevRating?.lastDate || null,
+          });
+          adapt.skills[skill] = { ...updated, lastDate: date };
+          adapt.ratedOn[game] = date;
+        }
+        next = { ...next, adapt };
+      }
       return lab ? next : unlockFor(next);
     });
   }, [date, isAuthenticated]);
+
+  // Fresh Forever ledger writes. Games call this when a run finishes:
+  // procedural fingerprints join the no-repeat ledger, and bank items
+  // (quiz questions, words) join their bank's seen list — which
+  // resets into a fresh cycle only when the whole bank was served.
+  const markServed = useCallback(({ game = null, fingerprints = [], bank = null, bankIds = [], bankSize = 0 } = {}) => {
+    if (!game && !bank) return;
+    setPlayer((prev) => {
+      const freshness = {
+        ...(prev.freshness || {}),
+        seen: { ...(prev.freshness?.seen || {}) },
+        bankSeen: { ...(prev.freshness?.bankSeen || {}) },
+        bankCycle: { ...(prev.freshness?.bankCycle || {}) },
+      };
+      if (game && fingerprints.length) {
+        const merged = [...new Set([...(freshness.seen[game] || []), ...fingerprints])];
+        freshness.seen[game] = merged.slice(-1500);
+      }
+      if (bank && bankIds.length) {
+        const { seen, cycled } = nextBankSeen({
+          seenIds: freshness.bankSeen[bank] || [],
+          servedIds: bankIds,
+          bankSize,
+        });
+        freshness.bankSeen[bank] = seen;
+        if (cycled) freshness.bankCycle[bank] = Number(freshness.bankCycle[bank] || 0) + 1;
+      }
+      return { ...prev, freshness };
+    });
+  }, []);
 
   const completeChallenge = useCallback((game, result = {}) => {
     const challenge = challenges.find((item) => item.game === game);
@@ -514,6 +614,7 @@ export function PlayerProvider({ children }) {
     day2BonusArmed: Boolean(player.retention?.day2BonusFor) && String(player.retention.day2BonusFor) > date,
     reviewEligible: reviewEligibility(player, date).eligible,
     recordGameResult,
+    markServed,
     completeChallenge,
     claimDaily,
     claimDailyGift,
@@ -522,7 +623,7 @@ export function PlayerProvider({ children }) {
     markReviewAsked,
     snoozeReview,
     updateSettings,
-  }), [player, challenges, challengeSource, challengeLoading, cloudState, user, recordGameResult, completeChallenge, claimDaily, claimDailyGift, claimWeeklyReward, buyStreakShield, markReviewAsked, snoozeReview, updateSettings, date]);
+  }), [player, challenges, challengeSource, challengeLoading, cloudState, user, recordGameResult, markServed, completeChallenge, claimDaily, claimDailyGift, claimWeeklyReward, buyStreakShield, markReviewAsked, snoozeReview, updateSettings, date]);
 
   return <PlayerContext.Provider value={value}>{children}</PlayerContext.Provider>;
 }

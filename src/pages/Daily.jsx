@@ -15,6 +15,7 @@ import StartSlab from "@/components/lumina/StartSlab";
 import WorkoutCertificate from "@/components/lumina/WorkoutCertificate";
 import { usePlayer } from "@/context/PlayerContext";
 import { GAME_META, dailyTheme, todayKey, workoutDayCount, workoutTierFor } from "@/lib/playerProgress";
+import { isTunedToPlayer } from "@/lib/adaptive";
 import { requestStoreReview } from "@/lib/review";
 import { buildStatsShareText, shareText } from "@/lib/shareStats";
 import { speakFinish, speakStart } from "@/lib/mascotVoice";
@@ -99,7 +100,7 @@ export default function Daily() {
               <span className="ai-dot" />
               {challengeLoading ? "Building today’s mix" : challengeSource === "ai" ? "Personalized workout" : "Smart workout · offline ready"}
             </span>
-            <span className="text-[10px] font-black uppercase tracking-[.16em] text-white/40">Day {Math.max(1, workoutDayCount(player))} · Tier {workoutTierFor(player)} challenges</span>
+            <span className="text-[10px] font-black uppercase tracking-[.16em] text-white/40">Day {Math.max(1, workoutDayCount(player))} · Tier {workoutTierFor(player)} challenges{isTunedToPlayer(player) ? " · Tuned to you" : ""}</span>
             {theme && (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/20 px-2.5 py-1 text-[9.5px] font-black uppercase tracking-[.14em] text-white/85">
                 <CalendarHeart className="h-3.5 w-3.5" />{theme.name} — leans into {theme.skill}

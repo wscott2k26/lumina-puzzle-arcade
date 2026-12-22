@@ -5,16 +5,53 @@ import GameChrome from "@/components/lumina/GameChrome";
 import { usePlayer } from "@/context/PlayerContext";
 import { haptic, hapticOn, playTone, soundOn } from "@/lib/gameFeedback";import { celebrateClear } from "@/lib/celebrations";
 import { studioBySlug } from "@/lib/studioCatalog";
-import { makeRound } from "@/lib/studioEngine";
+import { makeRound, STUDIO_BANKS } from "@/lib/studioEngine";
 
-function nextRound(drill, history, level) {
-  return makeRound(drill.type, { history, level, slug: drill.slug });
+const STUDIO_BANK_SIZES = {
+  "studio:words": STUDIO_BANKS.WORDS.length,
+  "studio:rhymes": STUDIO_BANKS.RHYMES.length,
+  "studio:homophones": STUDIO_BANKS.HOMOPHONES.length,
+  "studio:opposites": STUDIO_BANKS.OPPOSITES.length,
+  "studio:synonyms": STUDIO_BANKS.SYNONYMS.length,
+  "studio:categories": STUDIO_BANKS.CATEGORIES.length,
+  "studio:compounds": STUDIO_BANKS.COMPOUNDS.length,
+};
+
+function nextRound(drill, history, level, bank = null) {
+  return makeRound(drill.type, {
+    history,
+    level,
+    slug: drill.slug,
+    bankSeen: bank?.seen || null,
+    onBankServe: bank?.serve || null,
+  });
 }
 
 export default function StudioPlay() {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { recordGameResult } = usePlayer();
+  const { player, recordGameResult, markServed } = usePlayer();
+  // No-repeat ledger for the word banks: seeded from the player's
+  // persisted served-history, extended as rounds are served, and
+  // flushed back when the session finishes.
+  const bankRef = useRef(null);
+  if (!bankRef.current) {
+    const seen = {};
+    for (const [bankId, keys] of Object.entries(player.freshness?.bankSeen || {})) {
+      if (bankId.startsWith("studio:")) seen[bankId] = new Set(keys);
+    }
+    const served = {};
+    bankRef.current = {
+      seen,
+      served,
+      serve: (bankId, key) => {
+        if (!seen[bankId]) seen[bankId] = new Set();
+        seen[bankId].add(key);
+        if (!served[bankId]) served[bankId] = [];
+        if (!served[bankId].includes(key)) served[bankId].push(key);
+      },
+    };
+  }
   const drill = studioBySlug(slug);
   const total = drill?.rounds || 10;
   const isSpeed = drill?.type === "wait-tap" || drill?.type === "go-nogo";
@@ -22,7 +59,7 @@ export default function StudioPlay() {
   const [round, setRound] = useState(1);
   const [correct, setCorrect] = useState(0);
   const [history, setHistory] = useState([]);
-  const [current, setCurrent] = useState(() => (drill ? nextRound(drill, [], 1) : null));
+  const [current, setCurrent] = useState(() => (drill ? nextRound(drill, [], 1, bankRef.current) : null));
   const [phase, setPhase] = useState(isSpeed ? "idle" : isWatch ? "watch" : "play");
   const [seqIndex, setSeqIndex] = useState(0);
   const [lit, setLit] = useState(-1);
@@ -100,6 +137,9 @@ export default function StudioPlay() {
     haptic(acc >= 70 ? [12, 40, 18] : [40], hapticOn());
     if (!reported.current) {
       reported.current = true;
+      for (const [bankId, keys] of Object.entries(bankRef.current.served)) {
+        if (keys.length) markServed({ bank: bankId, bankIds: keys, bankSize: STUDIO_BANK_SIZES[bankId] || 0 });
+      }
       recordGameResult(drill.statGame, {
         score: nextCorrect * 120,
         accuracy: acc,
@@ -126,7 +166,7 @@ export default function StudioPlay() {
     roundRef.current += 1;
     setCorrect(nextCorrect);
     setRound(roundRef.current);
-    const upcoming = nextRound(drill, nextHistory, roundRef.current);
+    const upcoming = nextRound(drill, nextHistory, roundRef.current, bankRef.current);
     setCurrent(upcoming);
     if (isWatch) setPhase("watch");
     else if (!isSpeed) setPhase("play");
@@ -144,7 +184,7 @@ export default function StudioPlay() {
     if (current?.warmup) {
       const nextHistory = current.nextHistory ? [...history, current.nextHistory] : history;
       setHistory(nextHistory);
-      setCurrent(nextRound(drill, nextHistory, roundRef.current));
+      setCurrent(nextRound(drill, nextHistory, roundRef.current, bankRef.current));
       setPhase(isWatch ? "watch" : "play");
       return;
     }
@@ -212,7 +252,7 @@ export default function StudioPlay() {
     setRound(1);
     setCorrect(0);
     setHistory([]);
-    setCurrent(nextRound(drill, [], 1));
+    setCurrent(nextRound(drill, [], 1, bankRef.current));
     setDone(false);
     setSeqIndex(0);
     setLit(-1);
