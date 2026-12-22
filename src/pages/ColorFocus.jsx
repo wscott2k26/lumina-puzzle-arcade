@@ -16,12 +16,12 @@ import { fingerprint, instanceSeed, mulberry32, staircaseStep } from "@/lib/adap
 // seeded stream for the day — reopening reproduces the run, and the
 // finished run's fingerprint joins the no-repeat ledger.
 const COLORS = [
-  { k: "red", c: "text-rose-300" },
-  { k: "blue", c: "text-sky-300" },
-  { k: "green", c: "text-emerald-300" },
-  { k: "amber", c: "text-amber-300" },
-  { k: "violet", c: "text-violet-300" },
-  { k: "orange", c: "text-orange-300" },
+  { k: "red", c: "text-rose-300", hex: "#fb7185" },
+  { k: "blue", c: "text-sky-300", hex: "#38bdf8" },
+  { k: "green", c: "text-emerald-300", hex: "#34d399" },
+  { k: "amber", c: "text-amber-300", hex: "#fbbf24" },
+  { k: "violet", c: "text-violet-300", hex: "#a78bfa" },
+  { k: "orange", c: "text-orange-300", hex: "#fb923c" },
 ];
 const ROUNDS = 12;
 const BLOCK = 4;
@@ -109,5 +109,5 @@ export default function ColorFocus() {
     setDone(false);
     setCurrent(drawRound());
   }
-  return <GameChrome className="world-focus"><div className="mx-auto w-full max-w-md"><GameNav title={`${score.toLocaleString()} pts`} subtitle="Color Focus" /><div className="mt-4"><DailyGoalBanner game="focus" /></div><section className="play-panel world-focus mt-4 rounded-[32px] p-6 text-center"><Target className="mx-auto h-6 w-6 text-rose-200" /><p className="mt-3 text-[10px] font-black uppercase tracking-[.22em] text-white/70">Tap the ink color · ignore the word</p>{!done ? <><div className={`mt-10 text-5xl font-black tracking-tight ${current.ink.c}`}>{current.word}</div><p className="mt-3 text-xs font-bold text-white/55">Round {round}/{ROUNDS}</p><div className="mt-8 grid grid-cols-2 gap-3">{COLORS.map(x => <button key={x.k} onClick={() => choose(x.k)} className={`choice-pad min-h-16 rounded-2xl text-sm uppercase tracking-wide ${x.c}`}>{x.k}</button>)}</div></> : <><h2 className="mt-5 text-3xl font-black text-white">Focus run complete</h2><p className="mt-2 text-white/70">{correct}/{ROUNDS} correct · {accuracy}% accuracy</p><button onClick={restart} className="mt-6 min-h-12 w-full rounded-2xl bg-white font-black text-[#9f1239]">Play again</button></>}</section></div></GameChrome>;
+  return <GameChrome className="world-focus"><div className="mx-auto w-full max-w-md"><GameNav title={`${score.toLocaleString()} pts`} subtitle="Color Focus" /><div className="mt-4"><DailyGoalBanner game="focus" /></div><section className="play-panel world-focus mt-4 rounded-[32px] p-6 text-center"><Target className="mx-auto h-6 w-6 text-rose-200" /><p className="mt-3 text-[10px] font-black uppercase tracking-[.22em] text-white/70">Tap the ink color · ignore the word</p>{!done ? <><div className="relative mt-8"><div className="pointer-events-none absolute left-1/2 top-1/2 h-36 w-36 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/[.07] blur-xl" aria-hidden="true" /><div className="pointer-events-none absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10 bg-white/[.04]" aria-hidden="true" /><div className={`relative py-3 text-5xl font-black tracking-tight drop-shadow-[0_3px_10px_rgba(0,0,0,.5)] ${current.ink.c}`}>{current.word}</div></div><p className="mt-3 text-xs font-bold text-white/55">Round {round}/{ROUNDS}</p><div className="mt-8 grid grid-cols-2 gap-3">{COLORS.map(x => <button key={x.k} onClick={() => choose(x.k)} style={{ background: `linear-gradient(180deg, ${x.hex}40, ${x.hex}17 52%, rgba(0,0,0,.28))`, borderColor: `${x.hex}73`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.3), inset 0 -8px 14px rgba(0,0,0,.25), 0 8px 18px ${x.hex}30` }} className={`choice-pad min-h-16 rounded-2xl text-sm uppercase tracking-wide ${x.c}`}>{x.k}</button>)}</div></> : <><h2 className="mt-5 text-3xl font-black text-white">Focus run complete</h2><p className="mt-2 text-white/70">{correct}/{ROUNDS} correct · {accuracy}% accuracy</p><button onClick={restart} className="mt-6 min-h-12 w-full rounded-2xl bg-white font-black text-[#9f1239]">Play again</button></>}</section></div></GameChrome>;
 }

@@ -269,9 +269,9 @@ export default function StudioPlay() {
           <div className="relative z-10">
             <p className="text-[10px] font-black uppercase tracking-[.22em] text-white/70">{drill.skill} · round {Math.min(round, total)}/{total}</p>
             {!done && isSpeed && (
-              <button onClick={speedTap} className={`mt-6 grid min-h-[360px] w-full place-items-center rounded-[28px] border text-white transition ${phase === "go" ? "border-emerald-200/50 bg-emerald-400/20" : phase === "stop" ? "border-rose-300/40 bg-rose-400/15" : "border-white/15 bg-black/15"}`}>
+              <button onClick={speedTap} className={`mt-6 grid min-h-[360px] w-full place-items-center rounded-[28px] border text-white shadow-[inset_0_2px_6px_rgba(255,255,255,.14),inset_0_-18px_30px_rgba(0,0,0,.3),0_16px_32px_rgba(3,8,24,.35)] transition ${phase === "go" ? "border-emerald-200/60 bg-[radial-gradient(80%_60%_at_50%_38%,rgba(110,231,183,.4),rgba(5,46,32,.25)_70%)]" : phase === "stop" ? "border-rose-300/50 bg-[radial-gradient(80%_60%_at_50%_38%,rgba(253,164,175,.32),rgba(60,8,20,.25)_70%)]" : "border-white/15 bg-[radial-gradient(80%_60%_at_50%_38%,rgba(255,255,255,.1),rgba(0,0,0,.28)_72%)]"}`}>
                 <div>
-                  <p className="text-6xl font-black">{speedLabel}</p>
+                  <p className="text-6xl font-black drop-shadow-[0_4px_14px_rgba(0,0,0,.5)]">{speedLabel}</p>
                   <p className="mt-3 text-sm text-white/70">{current?.hint}</p>
                 </div>
               </button>
@@ -281,21 +281,21 @@ export default function StudioPlay() {
                 <p className="mt-6 text-lg font-black text-white">{phase === "watch" ? "Watch" : "Replay"}</p>
                 <div className="mt-6 grid grid-cols-2 gap-3">
                   {current.options.map((option) => (
-                    <button key={option.value} onClick={() => choose(option.value)} className={`min-h-24 rounded-[22px] border text-2xl font-black text-white ${lit === option.value ? "border-white bg-white/30" : "border-white/15 bg-black/20"}`}>{option.label}</button>
+                    <button key={option.value} onClick={() => choose(option.value)} className={`min-h-24 rounded-[22px] border text-2xl font-black text-white transition ${lit === option.value ? "border-white bg-white/30 shadow-[0_0_22px_rgba(255,255,255,.45),inset_0_2px_4px_rgba(255,255,255,.5)]" : "border-white/20 bg-gradient-to-b from-white/[.14] via-black/10 to-black/30 shadow-[inset_0_1px_0_rgba(255,255,255,.22),inset_0_-8px_14px_rgba(0,0,0,.25),0_10px_20px_rgba(3,8,24,.3)]"}`}>{option.label}</button>
                   ))}
                 </div>
               </>
             )}
             {!done && !isSpeed && drill.type !== "sequence" && (
               <>
-                {drill.type === "pair-flash" && phase === "watch" && <p className="mt-10 text-5xl font-black text-white">{current.flash}</p>}
+                {drill.type === "pair-flash" && phase === "watch" && <p className="mt-10 text-5xl font-black text-white drop-shadow-[0_4px_16px_rgba(255,255,255,.35)]">{current.flash}</p>}
                 {(drill.type !== "pair-flash" || phase === "play") && (
                   <>
                     <p className="mt-8 text-xs font-bold uppercase tracking-wider text-white/55">{current.hint}</p>
                     <h2 className="mt-4 text-4xl font-black tracking-tight text-white" style={current.promptColor ? { color: current.promptColor } : undefined}>{current.prompt}</h2>
                     <div className={`mt-8 grid gap-3 ${current.options.length > 2 ? "grid-cols-2" : "grid-cols-1"}`}>
                       {current.options.map((option) => (
-                        <button key={`${option.label}-${option.value}`} onClick={() => choose(option.value)} className="min-h-16 rounded-2xl border border-white/15 bg-black/20 text-sm font-black uppercase tracking-wide text-white" style={option.color ? { boxShadow: `inset 0 0 0 2px ${option.color}` } : undefined}>
+                        <button key={`${option.label}-${option.value}`} onClick={() => choose(option.value)} className="choice-pad min-h-16 rounded-2xl text-sm uppercase tracking-wide" style={option.color ? { boxShadow: `inset 0 0 0 2px ${option.color}, inset 0 1px 0 rgba(255,255,255,.28), inset 0 -8px 14px rgba(0,0,0,.22), 0 10px 20px rgba(3,8,24,.3)` } : undefined}>
                           {option.label}
                         </button>
                       ))}
