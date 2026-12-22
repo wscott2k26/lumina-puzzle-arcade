@@ -32,7 +32,7 @@ function bestLabel(game, player) {
 
 export default function Home() {
   const navigate = useNavigate();
-  const { player, challenges, challengeSource, challengeLoading, level, levelXp, user, cloudState, skillScores, shields, streakAtRiskNow, day2BonusActive } = usePlayer();
+  const { player, challenges, challengeSource, challengeLoading, level, levelXp, user, cloudState, skillScores, shields, streakAtRiskNow, day2BonusActive, coachKind } = usePlayer();
   const completed = player.daily.completed.length;
   const total = challenges.length || 5;
   const nextChallenge = challenges.find((challenge) => !player.daily.completed.includes(challenge.id)) || challenges[0];
@@ -65,11 +65,11 @@ export default function Home() {
 
           {nextChallenge && (
             <div className="relative mt-5 flex items-center gap-3">
-              <GameAvatar kind={nextChallenge.game} size={64} />
+              <GameAvatar kind={coachKind || nextChallenge.game} size={64} />
               <div className="min-w-0">
-                <p className="text-[9px] font-black uppercase tracking-[.2em] text-white/60">Today's coach</p>
+                <p className="text-[9px] font-black uppercase tracking-[.2em] text-white/60">{coachKind ? "Your coach" : "Today's coach"}</p>
                 <p className="truncate text-sm font-black text-white">{nextChallenge.title}</p>
-                <p className="text-[11px] font-semibold text-white/65">Your {gameTheme(nextChallenge.game).skill.toLowerCase()} mascot is warmed up and waiting.</p>
+                <p className="text-[11px] font-semibold text-white/65">{coachKind ? "Your personal coach is on duty — the workout below is ready when you are." : `Your ${gameTheme(nextChallenge.game).skill.toLowerCase()} mascot is warmed up and waiting.`}</p>
               </div>
             </div>
           )}

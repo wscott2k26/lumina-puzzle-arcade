@@ -14,8 +14,11 @@ function nextRound(drill, history, level) {
 export default function StudioPlay() {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { recordGameResult } = usePlayer();
+  const { recordGameResult, labAccess } = usePlayer();
   const drill = studioBySlug(slug);
+  // Free-tier lab gate: Premium is unlimited; drills already finished today
+  // always reopen; anything past the daily allowance routes to Premium.
+  const blocked = Boolean(drill && !labAccess(drill.slug).allowed);
   const total = drill?.rounds || 10;
   const isSpeed = drill?.type === "wait-tap" || drill?.type === "go-nogo";
   const isWatch = drill?.type === "pair-flash" || drill?.type === "sequence";
@@ -44,11 +47,11 @@ export default function StudioPlay() {
   useEffect(() => () => clearTimeout(timer.current), []);
 
   useEffect(() => {
-    if (drill) playTone("start", soundOn());
-  }, [drill]);
+    if (drill && !blocked) playTone("start", soundOn());
+  }, [drill, blocked]);
 
   useEffect(() => {
-    if (!drill || done) return undefined;
+    if (!drill || done || blocked) return undefined;
     if (drill.type === "pair-flash" && phase === "watch") {
       timer.current = setTimeout(() => setPhase("play"), 1100);
       return () => clearTimeout(timer.current);
@@ -74,7 +77,7 @@ export default function StudioPlay() {
       return () => clearTimeout(timer.current);
     }
     return undefined;
-  }, [drill, phase, current, done]);
+  }, [drill, phase, current, done, blocked]);
 
   if (!drill) {
     return (
@@ -107,6 +110,7 @@ export default function StudioPlay() {
         won: acc >= 70,
         xp: 55 + nextCorrect * 4,
         lab: true,
+        slug: drill.slug,
       });
     }
   }

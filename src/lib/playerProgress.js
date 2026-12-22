@@ -52,7 +52,10 @@ const EMPTY_PLAYER = {
   unlocked: [],
   settings: {
     comfortMode: false,
+    theme: "midnight",
+    coach: null,
   },
+  lab: { date: null, played: [] },
   stats: {
     block: { plays: 0, best: 0 },
     "2048": { plays: 0, best: 0, maxTile: 0 },
@@ -285,6 +288,17 @@ export function mergeRetention(a = {}, b = {}) {
   };
 }
 
+// Skill Lab daily state: keep whichever side has the later date; union the
+// played-drill lists when both sides are from the same day.
+function mergeLab(a, b) {
+  const left = { date: a?.date || null, played: Array.isArray(a?.played) ? a.played : [] };
+  const right = { date: b?.date || null, played: Array.isArray(b?.played) ? b.played : [] };
+  if (left.date && left.date === right.date) {
+    return { date: left.date, played: [...new Set([...left.played, ...right.played])] };
+  }
+  return String(left.date || "") >= String(right.date || "") ? left : right;
+}
+
 function mergeStats(raw = {}) {
   return {
     block: { ...EMPTY_PLAYER.stats.block, ...(raw.block || {}) },
@@ -312,6 +326,10 @@ export function loadPlayer() {
       retention: { ...EMPTY_PLAYER.retention, ...(raw.retention || {}) },
       unlocked: Array.isArray(raw.unlocked) ? raw.unlocked : [],
       activeDates: Array.isArray(raw.activeDates) ? raw.activeDates : [],
+      lab: {
+        date: typeof raw.lab?.date === "string" ? raw.lab.date : null,
+        played: Array.isArray(raw.lab?.played) ? [...new Set(raw.lab.played.filter((slug) => typeof slug === "string"))] : [],
+      },
       stats: mergeStats(raw.stats),
       daily: { ...EMPTY_PLAYER.daily, ...(raw.daily || {}), completed: Array.isArray(raw.daily?.completed) ? raw.daily.completed : [] },
     };
@@ -361,7 +379,12 @@ export function mergePlayerProgress(local, cloud) {
     totalGames: Math.max(Number(a.totalGames || 0), Number(b.totalGames || 0)),
     wins: Math.max(Number(a.wins || 0), Number(b.wins || 0)),
     unlocked: [...new Set([...(a.unlocked || []), ...(b.unlocked || [])])],
-    settings: { comfortMode: Boolean(a.settings?.comfortMode || b.settings?.comfortMode) },
+    settings: {
+      comfortMode: Boolean(a.settings?.comfortMode || b.settings?.comfortMode),
+      theme: a.settings?.theme || b.settings?.theme || "midnight",
+      coach: a.settings?.coach || b.settings?.coach || null,
+    },
+    lab: mergeLab(a.lab, b.lab),
     retention: mergeRetention(a.retention, b.retention),
     stats: {
       block: { plays: statHigh(a.stats.block, b.stats.block, "plays"), best: statHigh(a.stats.block, b.stats.block, "best") },
