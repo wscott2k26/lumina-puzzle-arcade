@@ -29,6 +29,7 @@ import { REVIEW_SNOOZE_DAYS, reviewEligibility } from "@/lib/review";
 import { useAuth } from "@/lib/AuthContext";
 import { celebrateMilestone, celebrateTriumph, grantUnlocksFor } from "@/lib/celebrations";
 import { TROPHIES, diffNewTrophies, earnedTrophyIds, loadTrophyCase, recordTrophyAwards } from "@/lib/trophies";
+import { loadReminderSettings, syncReminders } from "@/lib/reminders";
 
 const PlayerContext = createContext(null);
 
@@ -179,6 +180,18 @@ export function PlayerProvider({ children }) {
       celebrateMilestone({ kind: "trophy", label: `${pendingTrophy.name} trophy` });
     }
   }, [player, challenges.length, date, cloudState]);
+
+  // Her reminders stand down the moment today's workout is done —
+  // and re-arm whenever the settings or the day change. Silent
+  // no-op on web / without permission (see lib/reminders.js).
+  const dailyCompletedCount = player.daily.completed.length;
+  const dailyDate = player.daily.date;
+  useEffect(() => {
+    const settings = loadReminderSettings();
+    if (!settings.enabled) return;
+    const workoutDoneToday = dailyDate === date && dailyCompletedCount >= (challenges.length || 5);
+    syncReminders(settings, { workoutDoneToday }).catch(() => {});
+  }, [dailyCompletedCount, dailyDate, date, challenges.length]);
 
 
   useEffect(() => {

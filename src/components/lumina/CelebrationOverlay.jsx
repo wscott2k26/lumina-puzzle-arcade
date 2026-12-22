@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import GameAvatar from "@/components/lumina/GameAvatar";
+import SproutMascot from "@/components/lumina/SproutMascot";
 import { CELEBRATION_EVENT, TOUCH_EVENT } from "@/lib/celebrationEvents";
 import "@/celebrations.css";
 
@@ -262,7 +262,7 @@ export default function CelebrationOverlay() {
       <div className="celebration-layer" aria-hidden="true">
         <canvas ref={canvasRef} className="celebration-canvas" />
         <div className="celebration-badge" key={active.key}>
-          <GameAvatar kind="quiz" size={72} mode="svg" />
+          <SproutMascot size={72} />
           <div className="celebration-praise" style={{ fontSize: 22 }}>{active.praise}</div>
           {active.label ? <div className="celebration-sub">{active.label}</div> : null}
         </div>
@@ -275,13 +275,13 @@ export default function CelebrationOverlay() {
       <canvas ref={canvasRef} className="celebration-canvas" />
       {active.tier === 1 ? (
         <div className="celebration-peek" key={active.key}>
-          <GameAvatar kind="quiz" size={76} mode="svg" />
+          <SproutMascot size={76} />
         </div>
       ) : (
         <div className={`celebration-stage ${leaving ? "celebration-stage-out" : ""}`} key={active.key}>
           <div className={active.tier === 4 ? "celebration-bloom" : ""}>
             <div className={`celebration-mascot celebration-move-${active.dance || "bounce"}`}>
-              <GameAvatar kind="quiz" size={active.tier >= 3 ? 128 : 104} mode="svg" />
+              <SproutMascot size={active.tier >= 3 ? 128 : 104} />
             </div>
           </div>
           {active.praise ? <div className="celebration-praise">{active.praise}</div> : null}

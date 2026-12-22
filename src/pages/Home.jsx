@@ -1,15 +1,19 @@
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { Accessibility, Activity, Brain, ChevronRight, Flame, Shield, Sparkles, Star, Trophy, Zap } from "lucide-react";
+import { Accessibility, Activity, Brain, ChevronRight, Flame, Sparkles, Trophy, Zap } from "lucide-react";
 import AmbientBackground from "@/components/lumina/AmbientBackground";
 import BottomNav from "@/components/lumina/BottomNav";
 import ChallengeProgressRing from "@/components/lumina/ChallengeProgressRing";
 import GameAvatar from "@/components/lumina/GameAvatar";
 import LeaderboardTeaser from "@/components/lumina/LeaderboardTeaser";
+import ObjectCounters from "@/components/lumina/ObjectCounters";
+import SceneHeader from "@/components/lumina/SceneHeader";
 import SignInCard from "@/components/lumina/SignInCard";
+import StartSlab from "@/components/lumina/StartSlab";
 import { usePlayer } from "@/context/PlayerContext";
 import { gameTheme } from "@/lib/gameThemes";
 import { gameLevelFor, workoutDayCount, workoutTierFor } from "@/lib/playerProgress";
+import { speakStart } from "@/lib/mascotVoice";
 
 const GAMES = [
   { key: "focus", path: "/focus", title: "Color Focus", desc: "Ignore the word. Read the color." },
@@ -46,51 +50,69 @@ export default function Home() {
     <main className="lumina-bg relative min-h-[100dvh] overflow-hidden px-5 pb-32 pt-[max(20px,env(safe-area-inset-top))]">
       <AmbientBackground />
       <div className="relative z-10 mx-auto w-full max-w-md">
-        <motion.header initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="grid h-12 w-12 place-items-center rounded-[18px] bg-gradient-to-br from-[#03bffc] via-[#024fc0] to-[#7c3aed] text-lg font-black text-white shadow-[0_14px_32px_rgba(2,79,192,.35)]">L</div>
+        <motion.header initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <div className="grid h-11 w-11 place-items-center rounded-[16px] bg-gradient-to-br from-[#03bffc] via-[#024fc0] to-[#7c3aed] text-base font-black text-white shadow-[0_14px_32px_rgba(2,79,192,.35)]">L</div>
             <div>
               <p className="text-[10px] font-black uppercase tracking-[.28em] text-[#86d3ed]/80">Lumina</p>
-              <h1 className="text-lg font-black tracking-tight text-white">{user?.name ? `Hey, ${String(user.name).split(" ")[0]}` : "Today’s workout"}</h1>
+              <p className="text-[13px] font-black leading-tight text-white">{user?.name ? `Hey, ${String(user.name).split(" ")[0]}` : "The night garden"}</p>
             </div>
           </div>
-          <button onClick={() => navigate("/profile")} className="premium-glass flex h-11 items-center gap-2 rounded-2xl px-3 text-xs font-black text-white"><Zap className="h-4 w-4 text-[#03bffc]" />Lv {level}</button>
+          <ObjectCounters xp={player.xp} lumens={player.lumens} />
         </motion.header>
 
-        <motion.section initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .06 }} className="premium-glass lumina-hero relative mt-6 overflow-hidden rounded-[32px] p-5">
-          <div className="relative flex items-start justify-between gap-4">
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.2em] text-white/80"><span className="ai-dot" />{challengeSource === "ai" ? "Personalized · Today" : challengeLoading ? "Building today’s workout" : "Daily brain workout"}</div>
-              <h2 className="mt-3 text-[30px] font-black leading-[1.02] tracking-[-.04em] text-white">Train for<br />five minutes.</h2>
-              <p className="mt-3 max-w-[250px] text-sm leading-5 text-white/78">One focused session. Five games. {cloudState === "synced" ? "Progress is synced." : "Guest play works offline."}</p>
+        <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .06 }} className="mt-5">
+          <SceneHeader
+            kicker={challengeSource === "ai" ? "Personalized · Today" : challengeLoading ? "Building today’s workout" : "Daily Brain Workout"}
+            title="Train for five minutes."
+            right={<ChallengeProgressRing completed={completed} total={total} size={64} />}
+          >
+            <div className="flex items-center justify-around text-center">
+              <span className="flex items-center gap-2">
+                <Flame className="h-5 w-5 text-[#fb923c]" />
+                <span className="tnum font-display text-lg font-black leading-none text-white">{player.streak}</span>
+                <span className="text-left text-[8.5px] font-black uppercase leading-tight tracking-[.12em] text-white/65">Day streak<br /><span className="text-[#a8e063]">Shields ×{shields}</span></span>
+              </span>
+              <span className="h-8 w-px bg-white/12" aria-hidden="true" />
+              <span className="flex items-center gap-2">
+                <Activity className="h-5 w-5 text-[#03bffc]" />
+                <span className="tnum font-display text-lg font-black leading-none text-white">{balance}</span>
+                <span className="text-left text-[8.5px] font-black uppercase leading-tight tracking-[.12em] text-white/65">Skill<br />balance</span>
+              </span>
+              <span className="h-8 w-px bg-white/12" aria-hidden="true" />
+              <span className="flex items-center gap-2">
+                <Zap className="h-5 w-5 text-[#fbbf24]" />
+                <span className="tnum font-display text-lg font-black leading-none text-white">{level}</span>
+                <span className="text-left text-[8.5px] font-black uppercase leading-tight tracking-[.12em] text-white/65">Brain<br />level</span>
+              </span>
             </div>
-            <ChallengeProgressRing completed={completed} total={total} />
-          </div>
+          </SceneHeader>
+        </motion.div>
 
-          {nextChallenge && (
-            <div className="relative mt-5 flex items-center gap-3">
-              <GameAvatar kind={nextChallenge.game} size={64} />
-              <div className="min-w-0">
-                <p className="text-[9px] font-black uppercase tracking-[.2em] text-white/60">Today's coach</p>
-                <p className="truncate text-sm font-black text-white">{nextChallenge.title}</p>
-                <p className="text-[11px] font-semibold text-white/65">Your {gameTheme(nextChallenge.game).skill.toLowerCase()} mascot is warmed up and waiting.</p>
+        {nextChallenge && (
+          <div className="premium-glass mt-4 flex items-center gap-3 rounded-[24px] p-3.5">
+            <div className="medal-ring shrink-0" style={{ width: 58, height: 58 }}>
+              <div className="medal-core grid h-full w-full place-items-center" style={{ background: `radial-gradient(circle at 32% 26%, ${gameTheme(nextChallenge.game).to}, ${gameTheme(nextChallenge.game).from} 78%)` }}>
+                <GameAvatar kind={nextChallenge.game} size={50} />
               </div>
             </div>
-          )}
-
-          <div className="relative mt-5 grid grid-cols-3 gap-2">
-            <div className="rounded-2xl border border-white/12 bg-black/15 p-3"><Flame className="h-4 w-4 text-[#fb7185]" /><p className="tnum mt-2 font-display text-xl font-black text-white">{player.streak}</p><p className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-white/55">Day streak<Shield className="h-3 w-3 text-[#86d3ed]" /><span className="tnum text-[#86d3ed]">×{shields}</span></p></div>
-            <div className="rounded-2xl border border-white/12 bg-black/15 p-3"><Activity className="h-4 w-4 text-[#03bffc]" /><p className="tnum mt-2 font-display text-xl font-black text-white">{balance}</p><p className="text-[9px] font-bold uppercase tracking-wider text-white/55">Balance</p></div>
-            <div className="rounded-2xl border border-white/12 bg-black/15 p-3"><Star className="h-4 w-4 text-[#fbbf24]" /><p className="tnum mt-2 font-display text-xl font-black text-white">{player.lumens}</p><p className="text-[9px] font-bold uppercase tracking-wider text-white/55">Lumens</p></div>
+            <div className="min-w-0">
+              <p className="text-[9px] font-black uppercase tracking-[.2em] text-white/55">Today's coach</p>
+              <p className="truncate text-sm font-black text-white">{nextChallenge.title}</p>
+              <p className="text-[11px] font-semibold leading-snug text-white/60">Your {gameTheme(nextChallenge.game).skill.toLowerCase()} mascot is warmed up and waiting.</p>
+            </div>
           </div>
+        )}
 
-          <button onClick={() => navigate("/daily")} className="relative mt-4 flex min-h-14 w-full items-center justify-center gap-2 overflow-hidden rounded-[20px] bg-white px-4 font-black text-[#024fc0] shadow-[0_18px_42px_rgba(2,16,40,.28)] transition active:scale-[.985]">
-            <span className="shimmer-line absolute inset-y-0 w-1/3" />
-            <Sparkles className="h-5 w-5" />{completed >= total ? "See today’s victory" : completed ? "Continue workout" : "Start today’s workout"}<ChevronRight className="h-5 w-5" />
-          </button>
-          {nextChallenge && completed < total && <p className="mt-3 text-center text-[10px] font-semibold text-white/70">Up next: {nextChallenge.title}</p>}
-          <p className="mt-3 text-center text-[10px] font-black uppercase tracking-[.18em] text-white/40">Day {workoutDay} · Tier {workoutTier} challenges</p>
-        </motion.section>
+        <div className="mt-4">
+          <StartSlab
+            done={completed >= total}
+            label={completed >= total ? "See today’s victory" : completed ? "Continue workout" : "Start workout"}
+            sublabel={completed >= total ? "Five games down — the garden applauds" : `Day ${workoutDay} · Tier ${workoutTier} challenges${nextChallenge && completed < total ? ` · Up next: ${nextChallenge.title}` : ""}`}
+            onClick={() => { speakStart(); navigate("/daily"); }}
+          />
+          <p className="mt-2.5 text-center text-[10px] font-semibold text-white/45">{cloudState === "synced" ? "Progress is synced to your account." : "Guest play works offline — progress lives on this device."}</p>
+        </div>
 
         <SignInCard variant="home" />
 
@@ -134,7 +156,11 @@ export default function Home() {
                 <motion.button key={game.key} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .12 + index * .035 }} whileTap={{ scale: .975 }} onClick={() => navigate(game.path)} className={`skill-world ${theme.world} relative min-h-[176px] rounded-[24px] p-4 text-left`}>
                   <div className="relative z-10">
                     <div className="flex items-start justify-between gap-2">
-                      <GameAvatar kind={game.key} size={56} />
+                      <div className="medal-ring" style={{ width: 62, height: 62 }}>
+                        <div className="medal-core grid h-full w-full place-items-center" style={{ background: `radial-gradient(circle at 32% 26%, ${theme.to}, ${theme.from} 78%)` }}>
+                          <GameAvatar kind={game.key} size={44} />
+                        </div>
+                      </div>
                       <span className="flex flex-col items-end gap-1.5">
                         <span className="skill-chip">{theme.skill}</span>
                         <span className="tnum rounded-full border border-white/25 bg-black/25 px-2 py-0.5 font-display text-[10px] font-bold text-white">Lv {gameLevelFor(player, game.key)}</span>

@@ -1,22 +1,33 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { Award, CalendarHeart, CheckCircle2, Gift, Share2, Shield, Sparkles, Star, Stars } from "lucide-react";
+import { Award, CalendarHeart, CheckCircle2, Flame, Gift, Share2, Shield, Sparkles, Star, Stars } from "lucide-react";
 import LivingBackground from "@/components/lumina/LivingBackground";
 import BottomNav from "@/components/lumina/BottomNav";
 import ChallengeCard from "@/components/lumina/ChallengeCard";
 import ChallengeProgressRing from "@/components/lumina/ChallengeProgressRing";
 import GameAvatar from "@/components/lumina/GameAvatar";
+import ObjectCounters from "@/components/lumina/ObjectCounters";
+import SceneHeader from "@/components/lumina/SceneHeader";
 import SignInCard from "@/components/lumina/SignInCard";
+import StartSlab from "@/components/lumina/StartSlab";
 import WorkoutCertificate from "@/components/lumina/WorkoutCertificate";
 import { usePlayer } from "@/context/PlayerContext";
 import { GAME_META, dailyTheme, todayKey, workoutDayCount, workoutTierFor } from "@/lib/playerProgress";
 import { requestStoreReview } from "@/lib/review";
 import { buildStatsShareText, shareText } from "@/lib/shareStats";
+import { speakFinish, speakStart } from "@/lib/mascotVoice";
+import { daypartFor } from "@/lib/livingMascot";
 
 function greeting() {
-  const h = new Date().getHours();
-  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  // One clock, one voice: the title follows the living mascot's
+  // daypart, so at bedtime the page says "Good night" too.
+  switch (daypartFor(new Date())) {
+    case "morning": return "Good morning";
+    case "afternoon": return "Good afternoon";
+    case "evening": return "Good evening";
+    default: return "Good night";
+  }
 }
 
 async function shareDaily(completed, total, streak) {
@@ -38,6 +49,7 @@ export default function Daily() {
   const allDone = completed >= total;
   const claimed = player.daily.claimed;
   const theme = dailyTheme(todayKey());
+  const nextChallenge = challenges.find((c) => !player.daily.completed.includes(c.id)) || null;
   const play = (c) => navigate(GAME_META[c.game].path, { state: { from: "/daily", challengeId: c.id } });
   const rateNow = async () => { await requestStoreReview(); markReviewAsked(); };
   const shareStats = async () => {
@@ -52,27 +64,45 @@ export default function Daily() {
     <main className="lumina-bg relative min-h-[100dvh] overflow-hidden px-5 pb-32 pt-[max(22px,env(safe-area-inset-top))]">
       <LivingBackground seed="daily" />
       <div className="relative z-10 mx-auto w-full max-w-md">
-        <motion.header initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-[.24em] text-[#86d3ed]/70">Daily brain workout</p>
-            <h1 className="mt-1 text-3xl font-black tracking-tight text-white">{greeting()}{user?.name ? `, ${String(user.name).split(" ")[0]}` : ""}</h1>
-          </div>
-          <ChallengeProgressRing completed={completed} total={total} size={72} />
-        </motion.header>
+        <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
+          <SceneHeader
+            kicker="Daily Brain Workout"
+            title={`${greeting()}${user?.name ? `, ${String(user.name).split(" ")[0]}` : ""}`}
+            right={<ChallengeProgressRing completed={completed} total={total} size={64} />}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <ObjectCounters xp={player.xp} lumens={player.lumens} />
+              <span className="tnum flex items-center gap-1.5 font-display text-sm font-black text-white">
+                <Flame className="h-5 w-5 text-[#fb923c]" />{player.streak}
+                <span className="font-body text-[9px] font-black uppercase tracking-[.14em] text-white/60">day streak</span>
+              </span>
+            </div>
+          </SceneHeader>
+        </motion.div>
 
-        <section className="premium-glass lumina-hero relative mt-5 overflow-hidden rounded-[28px] p-5">
-          <div className="relative">
-            <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.2em] text-white/80">
+        <div className="mt-5">
+          {allDone ? (
+            <StartSlab done label="Workout complete" sublabel="Your certificate is ready — come and see it" onClick={() => setCertOpen(true)} />
+          ) : (
+            <StartSlab
+              label={completed ? "Continue" : "Start"}
+              sublabel={nextChallenge ? `Game ${completed + 1} of ${total} · ${nextChallenge.title}` : "Five games · one focused session"}
+              onClick={() => { if (nextChallenge) { speakStart(); play(nextChallenge); } }}
+            />
+          )}
+        </div>
+
+        <section className="premium-glass relative mt-4 overflow-hidden rounded-[24px] px-4 py-3.5">
+          <div className="relative flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.18em] text-white/75">
               <span className="ai-dot" />
               {challengeLoading ? "Building today’s mix" : challengeSource === "ai" ? "Personalized workout" : "Smart workout · offline ready"}
-            </div>
-            <h2 className="mt-3 text-[26px] font-black leading-tight text-white">{allDone ? "Five minutes. Full spectrum. Done." : "Five games. One focused session."}</h2>
-            <p className="mt-2 text-[10px] font-black uppercase tracking-[.18em] text-white/45">Day {Math.max(1, workoutDayCount(player))} · Tier {workoutTierFor(player)} challenges — the deck rises as you do</p>
-            <p className="mt-2 text-sm leading-6 text-white/75">Memory, focus, speed, math, logic and words rotate through a daily five-game mix. Your deck stays fixed once you start.</p>
+            </span>
+            <span className="text-[10px] font-black uppercase tracking-[.16em] text-white/40">Day {Math.max(1, workoutDayCount(player))} · Tier {workoutTierFor(player)} challenges</span>
             {theme && (
-              <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/20 px-3 py-1.5 text-[10px] font-black uppercase tracking-[.16em] text-white">
-                <CalendarHeart className="h-3.5 w-3.5" />{theme.name} — today's deck leans into {theme.skill}
-              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/20 px-2.5 py-1 text-[9.5px] font-black uppercase tracking-[.14em] text-white/85">
+                <CalendarHeart className="h-3.5 w-3.5" />{theme.name} — leans into {theme.skill}
+              </span>
             )}
           </div>
         </section>
@@ -98,7 +128,7 @@ export default function Daily() {
                 </p>
               )}
               {!claimed ? (
-                <button onClick={claimDaily} className="mt-4 min-h-14 w-full rounded-2xl bg-white font-display font-black text-[#024fc0]">
+                <button onClick={() => { claimDaily(); speakFinish(); }} className="mt-4 min-h-14 w-full rounded-2xl bg-white font-display font-black text-[#024fc0]">
                   <Gift className="mr-2 inline h-5 w-5" />Claim workout reward
                 </button>
               ) : (

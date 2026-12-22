@@ -4,7 +4,8 @@ import { Link, useNavigate } from "react-router-dom";
 import AmbientBackground from "@/components/lumina/AmbientBackground";
 import BottomNav from "@/components/lumina/BottomNav";
 import GoogleIcon from "@/components/GoogleIcon";
-import TrophyArt from "@/components/lumina/TrophyArt";
+import TrophyImage from "@/components/lumina/TrophyImage";
+import RemindersSection from "@/components/lumina/RemindersSection";
 import { usePlayer } from "@/context/PlayerContext";
 import { useAuth } from "@/lib/AuthContext";
 import { evaluateTrophies } from "@/lib/trophies";
@@ -183,13 +184,13 @@ export default function Profile() {
             <div className="mt-3 flex items-end gap-2">
               {latestTrophies.map((trophy) => (
                 <div key={trophy.id} className="grid flex-1 place-items-center rounded-2xl bg-black/15 py-2">
-                  <TrophyArt art={trophy.art} metal={trophy.metal} earned size={46} />
+                  <TrophyImage id={trophy.id} earned size={46} />
                   <p className="mt-1 max-w-full truncate px-1 text-[9px] font-bold text-white/55">{trophy.name}</p>
                 </div>
               ))}
               {Array.from({ length: Math.max(0, 4 - latestTrophies.length) }, (_, i) => (
                 <div key={`ghost-${i}`} className="grid flex-1 place-items-center rounded-2xl border border-dashed border-white/[.08] py-2">
-                  <TrophyArt art="prism" metal="silver" earned={false} size={46} />
+                  <TrophyImage id="all-rounder" earned={false} size={46} />
                   <p className="mt-1 text-[9px] font-bold text-white/25">Locked</p>
                 </div>
               ))}
@@ -219,6 +220,8 @@ export default function Profile() {
           <div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#03bffc]/12 text-[#86d3ed]"><Music className="h-5 w-5" /></div><div className="min-w-0 flex-1"><p className="text-sm font-black text-white">Relaxing music</p><p className="mt-1 text-xs leading-5 text-white/40">Slow piano, violin and cello — real performances by real musicians. Plays alongside nature sounds, or on its own. Off unless you turn it on.</p></div><button onClick={toggleMusic} role="switch" aria-label="Toggle relaxing music" aria-checked={music} className={`relative h-11 w-16 shrink-0 rounded-full border transition ${music ? "border-[#03bffc]/30 bg-[#03bffc]/20" : "border-white/10 bg-white/[.06]"}`}><span className={`absolute top-1.5 h-8 w-8 rounded-full bg-white transition ${music ? "left-7" : "left-1.5"}`} /></button></div>
           {music && <div className="mt-4"><MusicPicker value={musicTrack} onChange={chooseMusicTrack} /></div>}
         </section>
+
+        <RemindersSection />
 
         <section className="mt-5"><div className="flex items-end justify-between"><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-white/30">Training spectrum</p><h2 className="mt-1 text-xl font-black text-white">Skill balance</h2></div><button onClick={() => navigate("/insights")} className="min-h-11 rounded-xl px-2 text-[10px] font-black text-[#86d3ed]">View insights</button></div><div className="premium-glass mt-3 space-y-3 rounded-[26px] p-4">{SKILL_META.map((skill) => { const theme = SKILL_THEMES[skill.key] || SKILL_THEMES.focus; return <div key={skill.key}><div className="flex justify-between text-[10px] font-black"><span className="text-white/45">{skill.label}</span><span className="text-white/70">{skillScores[skill.key] || 0}</span></div><div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/[.06]"><div className="h-full rounded-full" style={{ width: `${skillScores[skill.key] || 0}%`, background: `linear-gradient(90deg, ${theme.from}, ${theme.to})` }} /></div></div>; })}</div></section>
 

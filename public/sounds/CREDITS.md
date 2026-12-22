@@ -300,3 +300,22 @@ order. Only libraries whose terms permit commercial app use were used.
 - **BBC Sound Effects** — distributed under the RemArc licence, which
   covers personal, educational and research use; commercial app use is
   NOT permitted. **Excluded on license terms.**
+
+## Her voice — the sprout (Dec 22, 2026)
+
+The mascot's spoken lines (`public/voice/*.mp3`, 14 clips) were
+generated ONCE with **ElevenLabs** on the owner's account and are
+bundled as static app assets — the app makes no runtime API calls.
+
+- **Voice:** "Sarah" (ElevenLabs premade voice_id
+  `EXAVITQu4vr4xnSDxMaL`) — mature, reassuring, confident; a warm
+  adult female voice for a grown-up garden guardian.
+- **Model:** eleven_multilingual_v2, mp3_44100_128, stability 0.55,
+  similarity boost 0.75 (the connector's house defaults).
+- **Set:** welcome, good morning ×3, good afternoon ×3, good
+  evening ×2, goodnight ×2, workout start, workout finish ×2.
+  Weekday-aware lines stay text-only (a static clip can't know
+  what day it is).
+- Playback is gesture-gated, sound-gated, once-per-session for
+  greetings, and skipped while music or a soundscape plays
+  (src/lib/mascotVoice.js).

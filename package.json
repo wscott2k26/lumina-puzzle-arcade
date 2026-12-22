@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test": "node tests/brainGames.test.mjs && node tests/studioCatalog.test.mjs && node tests/webCloseout.test.mjs && node tests/mascots.test.mjs && node tests/mascotReactions.test.mjs && node tests/nativeAuth.test.mjs && node tests/nativeApiCors.test.mjs && node tests/retention.test.mjs && node tests/livingScenes.test.mjs && node tests/celebrations.test.mjs && node tests/musicAndNature.test.mjs && node tests/accounts.test.mjs",
+    "test": "node tests/brainGames.test.mjs && node tests/studioCatalog.test.mjs && node tests/webCloseout.test.mjs && node tests/mascots.test.mjs && node tests/mascotReactions.test.mjs && node tests/nativeAuth.test.mjs && node tests/nativeApiCors.test.mjs && node tests/retention.test.mjs && node tests/livingScenes.test.mjs && node tests/celebrations.test.mjs && node tests/musicAndNature.test.mjs && node tests/accounts.test.mjs && node tests/livingMascot.test.mjs",
     "lint": "eslint . --quiet",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc -p ./jsconfig.json",
@@ -22,6 +22,16 @@
     "ios:archive": "bash scripts/ios-archive.sh"
   },
   "dependencies": {
+    "@capacitor/android": "^8.5.0",
+    "@capacitor/app": "^8.1.1",
+    "@capacitor/core": "^8.5.0",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/ios": "^8.5.0",
+    "@capacitor/keyboard": "^8.0.5",
+    "@capacitor/local-notifications": "^8.3.2",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.3",
+    "@capgo/capacitor-social-login": "^8.5.0",
     "@neondatabase/serverless": "^1.1.0",
     "@radix-ui/react-label": "^2.1.2",
     "@radix-ui/react-slot": "^1.1.2",
@@ -33,18 +43,10 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router-dom": "^7.18.2",
-    "tailwind-merge": "^3.0.2",
-    "@capacitor/core": "^8.5.0",
-    "@capacitor/android": "^8.5.0",
-    "@capacitor/ios": "^8.5.0",
-    "@capacitor/app": "^8.1.1",
-    "@capacitor/haptics": "^8.0.2",
-    "@capacitor/keyboard": "^8.0.5",
-    "@capacitor/splash-screen": "^8.0.2",
-    "@capacitor/status-bar": "^8.0.3",
-    "@capgo/capacitor-social-login": "^8.5.0"
+    "tailwind-merge": "^3.0.2"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.5.0",
     "@eslint/js": "^9.19.0",
     "@types/node": "^22.13.5",
     "@types/react": "^18.2.66",
@@ -60,8 +62,7 @@
     "postcss": "^8.5.3",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.8.2",
-    "vite": "^6.1.0",
-    "@capacitor/cli": "^8.5.0"
+    "vite": "^6.1.0"
   },
   "engines": {
     "node": "22.x"

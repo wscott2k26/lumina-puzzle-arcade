@@ -207,3 +207,18 @@
     animation: none !important;
   }
 }
+
+/* The sprout's coffee steam — a slow curl while she hosts. */
+.mascot-steam path {
+  animation: steam-rise 2.8s ease-in-out infinite;
+}
+.mascot-steam path:nth-child(2) {
+  animation-delay: 1.4s;
+}
+@keyframes steam-rise {
+  0%, 100% { opacity: .3; transform: translateY(1px); }
+  50% { opacity: .75; transform: translateY(-1.6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mascot-steam path { animation: none !important; }
+}
