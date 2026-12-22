@@ -1,13 +1,42 @@
 // SpotScene.jsx — the Sharp Eyes scene renderer. One placement list
 // in, one rich layered SVG scene out; the page renders it twice
-// (original + variant) from the engine's two lists. All art is
-// hand-built vector work in Lumina's warm storybook style: layered
-// shapes, soft shading, glowing accents — no clip-art, no emoji.
-// Objects are drawn in a 48×48 box centered on (0,0), ground contact
-// near y=+20, and colored by the placement's palette triple
-// [main, secondary, accent] so recolor differences read clearly.
+// (original + variant) from the engine's two lists. Worlds with a
+// painted set (spotPainted.js — Her Garden is the proof) render a
+// painted backdrop + painted sprites; the rest use the hand-built
+// vector art below in Lumina's warm storybook style. Either way
+// objects occupy a 48×48 box centered on (0,0), ground contact near
+// y=+20, and the placement's palette drives recolor differences
+// (vector: the [main, secondary, accent] triple; painted: the
+// object's per-object recolor filter from spotPainted.js).
 
 import { themeById } from "@/lib/spotScenes";
+import { paintedSetFor, paintedSpriteFor, paintedRecolorFor } from "@/lib/spotPainted";
+
+// One recolor filter per (object, palette) spec in a painted set:
+// a hue rotation, an optional saturation shift chained after it,
+// or a channel tint for metals and glass where hue alone is
+// nearly invisible. Specs live in spotPainted.js.
+function RecolorFilters({ set, uid }) {
+  return (
+    <defs>
+      {Object.entries(set.recolor).flatMap(([objectId, specs]) => specs.map((spec, i) => {
+        if (!spec) return null;
+        return (
+          <filter key={`${objectId}-${i}`} id={`${uid}-rc-${objectId}-${i}`} x="-5%" y="-5%" width="110%" height="110%">
+            {spec.tint ? (
+              <feColorMatrix type="matrix" values={`${spec.tint[0]} 0 0 0 0 0 ${spec.tint[1]} 0 0 0 0 0 ${spec.tint[2]} 0 0 0 0 0 1 0`} />
+            ) : (
+              <>
+                {spec.hue ? <feColorMatrix type="hueRotate" values={String(spec.hue)} /> : null}
+                {spec.sat ? <feColorMatrix type="saturate" values={String(spec.sat)} /> : null}
+              </>
+            )}
+          </filter>
+        );
+      }))}
+    </defs>
+  );
+}
 
 // ------------------------------------------------------------ the mascot
 // Her — the sprout — sleeker adult-friendly cut: calm knowing eyes,
@@ -2003,6 +2032,9 @@ export default function SpotScene({ themeId, placements, side = "original", diff
   const found = foundIds instanceof Set ? foundIds : new Set(foundIds || []);
   const ordered = [...placements].sort((a, b) => a.y - b.y);
   const Backdrop = BACKDROPS[theme.backdrop] || BACKDROPS.garden;
+  // Painted worlds (spotPainted.js) render from a painted backdrop +
+  // painted sprites; every other world keeps the vector renderer.
+  const painted = paintedSetFor(theme.id);
 
   const handleClick = (event) => {
     if (!onTap) return;
@@ -2013,13 +2045,42 @@ export default function SpotScene({ themeId, placements, side = "original", diff
 
   return (
     <svg viewBox="0 0 400 300" className="block h-auto w-full" role="img" aria-label={`${theme.name} scene`} onClick={handleClick}>
-      <Backdrop uid={`${uid}-${theme.id}`} />
+      {painted ? (
+        <image href={painted.backdrop} x="0" y="0" width="400" height="300" preserveAspectRatio="none" />
+      ) : (
+        <Backdrop uid={`${uid}-${theme.id}`} />
+      )}
+      {painted && <RecolorFilters set={painted} uid={uid} />}
       {ordered.map((placement) => {
         const obj = objectById.get(placement.objectId);
         if (!obj) return null;
+        const paletteIndex = placement.palette % obj.palettes.length;
+        const sprite = paintedSpriteFor(painted, placement.objectId);
+        if (painted && sprite) {
+          // A painted sprite fills the same 48×48 object box the
+          // vector art draws in, seated on its base (xMidYMax), so
+          // the placement transform — position, scale, flip — and
+          // every engine anchor behave exactly as before. The
+          // placement's palette picks the object's per-object
+          // recolor spec (spotPainted.js), applied as an SVG filter.
+          const recolor = paintedRecolorFor(painted, placement.objectId, paletteIndex);
+          return (
+            <g key={placement.key} transform={`translate(${placement.x} ${placement.y}) scale(${placement.flip ? -placement.scale : placement.scale} ${placement.scale})`}>
+              <image
+                href={sprite}
+                x="-24"
+                y="-28"
+                width="48"
+                height="48"
+                preserveAspectRatio="xMidYMax meet"
+                filter={recolor ? `url(#${uid}-rc-${placement.objectId}-${paletteIndex})` : undefined}
+              />
+            </g>
+          );
+        }
         const Art = OBJECT_ART[placement.objectId];
         if (!Art) return null;
-        const palette = obj.palettes[placement.palette % obj.palettes.length];
+        const palette = obj.palettes[paletteIndex];
         const [a, b, c] = palette;
         return (
           <g key={placement.key} transform={`translate(${placement.x} ${placement.y}) scale(${placement.flip ? -placement.scale : placement.scale} ${placement.scale})`}>
