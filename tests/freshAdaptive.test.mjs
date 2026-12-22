@@ -23,15 +23,17 @@ import { mergeAdapt, mergeFreshness } from "../src/lib/playerProgress.js";
 
 // ------------------------------------------------------------ bank sizes
 {
-  assert.equal(QUESTIONS.length, 8, "quiz has 8 categories");
+  assert.equal(QUESTIONS.length, 10, "quiz has 10 categories");
   for (const cat of QUESTIONS) {
-    assert.equal(cat.questions.length, 40, `quiz category ${cat.key} holds 40 questions`);
+    assert.ok(cat.questions.length >= 38, `quiz category ${cat.key} holds ${cat.questions.length} questions (>= 38)`);
     for (const q of cat.questions) {
       assert.ok(q.options[q.answer], `answer index valid: ${q.q}`);
       assert.equal(new Set(q.options).size, q.options.length, `options unique: ${q.q}`);
+      assert.ok([1, 2, 3].includes(q.d), `difficulty tag present: ${q.q}`);
     }
   }
-  assert.equal(QUESTIONS.reduce((n, c) => n + c.questions.length, 0), 320, "quiz bank totals 320");
+  const bankTotal = QUESTIONS.reduce((n, c) => n + c.questions.length, 0);
+  assert.ok(bankTotal >= 1000, `quiz bank totals ${bankTotal} questions (>= 1000)`);
 
   assert.ok(WORD_SPARK_WORDS.length >= 240, `word bank has ${WORD_SPARK_WORDS.length} words (>= 240)`);
   const words = WORD_SPARK_WORDS.map(([w]) => w.toLowerCase());
@@ -76,16 +78,26 @@ import { mergeAdapt, mergeFreshness } from "../src/lib/playerProgress.js";
 
 // ------------------------------- (b) multi-week no-repeat simulation
 {
-  // Quiz: 5 runs of 8 from a 40-question category = one honest cycle.
-  const science = QUESTIONS.find((c) => c.key === "science");
+  // Quiz cycle semantics, pinned on a synthetic 40-question
+  // category: 5 runs of 8 = one honest cycle, exactly.
+  const synth = {
+    key: "synth",
+    name: "Synthetic",
+    questions: Array.from({ length: 40 }, (_, i) => ({
+      q: `Synthetic question ${i}?`,
+      options: ["Alpha", "Beta", "Gamma", "Delta"],
+      answer: i % 4,
+      d: (i % 3) + 1,
+    })),
+  };
   let seen = [];
   const allServed = [];
   let cycleFlag = false;
   for (let run = 0; run < 5; run += 1) {
-    const { servedIds } = buildQuizRun(science, { seenIds: seen, seed: instanceSeed("sim", `2026-12-${String(run + 1).padStart(2, "0")}`, "quiz:science") });
+    const { servedIds } = buildQuizRun(synth, { seenIds: seen, seed: instanceSeed("sim", `2026-12-${String(run + 1).padStart(2, "0")}`, "quiz:synth") });
     for (const id of servedIds) assert.ok(!allServed.includes(id), `quiz repeat before exhaustion: ${id}`);
     allServed.push(...servedIds);
-    const next = nextBankSeen({ seenIds: seen, servedIds, bankSize: science.questions.length });
+    const next = nextBankSeen({ seenIds: seen, servedIds, bankSize: synth.questions.length });
     seen = next.seen;
     cycleFlag = next.cycled;
   }
@@ -93,6 +105,25 @@ import { mergeAdapt, mergeFreshness } from "../src/lib/playerProgress.js";
   assert.equal(new Set(allServed).size, 40);
   assert.equal(cycleFlag, true, "bank reports its cycle at honest exhaustion (40 served)");
   assert.equal(seen.length, 8, "a new cycle starts from just the latest batch");
+
+  // The enlarged real bank: 20 consecutive science runs (160
+  // questions) with zero repeats and no cycle — the bank is deep
+  // enough that a heavy player does not see a question twice for
+  // weeks.
+  const science = QUESTIONS.find((c) => c.key === "science");
+  let bigSeen = [];
+  const bigServed = [];
+  let bigCycled = false;
+  for (let run = 0; run < 20; run += 1) {
+    const { servedIds } = buildQuizRun(science, { seenIds: bigSeen, seed: instanceSeed("sim", `2027-03-${String(run + 1).padStart(2, "0")}`, "quiz:science") });
+    for (const id of servedIds) assert.ok(!bigServed.includes(id), `enlarged-bank repeat: ${id}`);
+    bigServed.push(...servedIds);
+    const next = nextBankSeen({ seenIds: bigSeen, servedIds, bankSize: science.questions.length });
+    bigSeen = next.seen;
+    bigCycled = next.cycled;
+  }
+  assert.equal(bigServed.length, 160, "20 runs serve 160 distinct science questions");
+  assert.equal(bigCycled, false, "no cycle before the enlarged bank is honestly exhausted");
 
   // Word Spark: 248 words at 8 per run = 31 runs before cycling.
   const indexed = WORD_SPARK_WORDS.map(([word, clue], index) => ({ word, clue, id: wordSparkId(index) }));
