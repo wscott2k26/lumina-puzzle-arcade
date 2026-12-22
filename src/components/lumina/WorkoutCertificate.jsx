@@ -109,17 +109,10 @@ export default function WorkoutCertificate({ player, user, challenges, onClose }
                   <p className="font-display text-[15px] font-black italic leading-none text-[#13203f]/80">The Lumina Coaching Team</p>
                   <p className="mt-1.5 border-t border-[#1d2a4a]/25 pt-1 text-[8.5px] font-bold uppercase tracking-[.18em] text-[#1d2a4a]/45">Coaching staff</p>
                 </div>
-                <svg viewBox="0 0 72 72" className="h-16 w-16 shrink-0" role="img" aria-label="Lumina gold seal">
-                  <circle cx="36" cy="36" r="24" fill="#c9a227" />
-                  <circle cx="36" cy="36" r="24" fill="none" stroke="#97791c" strokeWidth="2" />
-                  <circle cx="36" cy="36" r="18.5" fill="none" stroke="#faf5e9" strokeWidth="1.4" opacity="0.8" />
-                  {Array.from({ length: 12 }, (_, i) => {
-                    const angle = (i * 30 * Math.PI) / 180;
-                    return <circle key={i} cx={36 + 21 * Math.cos(angle)} cy={36 + 21 * Math.sin(angle)} r="1.6" fill="#97791c" />;
-                  })}
-                  <text x="36" y="44" textAnchor="middle" fontSize="24" fontWeight="900" fill="#faf5e9" fontFamily="'Baloo 2', sans-serif">L</text>
-                  <path d="M24 56l-4 12 9-5 4 6M48 56l4 12-9-5-4 6" fill="#b03a2e" opacity="0.9" transform="translate(0 -4)" />
-                </svg>
+                <div className="relative h-[74px] w-[74px] shrink-0" role="img" aria-label="Lumina gold seal">
+                  <img src="/trophies/seal.webp" alt="" width={74} height={74} className="h-full w-full object-contain drop-shadow-[0_8px_14px_rgba(90,60,0,.4)]" draggable={false} />
+                  <span className="absolute inset-0 grid place-items-center pb-3 font-display text-[26px] font-black text-[#fff7dd]" style={{ textShadow: "0 2px 3px rgba(90,55,0,.65)" }}>L</span>
+                </div>
               </div>
             </div>
           </div>

@@ -5,8 +5,9 @@ import { deriveSkillScores, levelFromXp } from "./playerProgress.js";
 // player finds the case already filled from their history, and nothing
 // in the case can be earned by anything but actually playing.
 // Metals grade the ambition: bronze → silver → gold → platinum.
-// `art` keys map to the distinct SVG pieces in TrophyArt.jsx — no two
-// trophies share a silhouette.
+// Every trophy is a distinct RENDERED asset (public/trophies/<id>.webp,
+// produced by scripts/render-trophies.py) — no two trophies share a
+// silhouette, a shape, or a material story.
 
 export const TROPHY_CASE_KEY = "lumina-trophy-case-v1";
 
