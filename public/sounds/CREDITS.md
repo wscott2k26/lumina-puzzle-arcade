@@ -153,6 +153,121 @@ taken from the site's own preview renders of the originals.
   "tok," never a buzzer (per the celebration research: failure stays
   gentle).
 
+# Relaxing music
+
+Six slow pieces, every one a real performance by a real musician —
+no synthesized, sampled, or rendered audio. Each was verified on its
+Wikimedia Commons file page (performer, license) on 22 Dec 2026
+before it was allowed in. Music is OFF by default; the player turns
+it on in Settings and picks a piece or the Gentle Mix. Every edit is
+the same gentle treatment: pure-silence trims at the edges only,
+loudness matched to a soft −23 LUFS, a 2.5 s fade-in and a 5 s
+fade-out, stereo MP3 at 80 kbps.
+
+## music-satie-gymnopedie.mp3 — Gymnopédie No. 1 (Erik Satie)
+
+- **Performer:** Daria Baiocchi, piano — recorded July 2021 on a
+  Steinway & Sons Model B. Wikimedia Commons:
+  https://commons.wikimedia.org/wiki/File:Satie_Gymnop%C3%A8die_n.1_DariaBaiocchi.wav
+- **License:** Creative Commons Attribution-ShareAlike (CC BY-SA 4.0)
+  — credit: Daria Baiocchi. This edit is likewise shared under
+  CC BY-SA 4.0, per the license.
+
+## music-chopin-nocturne.mp3 — Nocturne No. 20 in C-sharp minor (Frédéric Chopin)
+
+- **Performer:** Frank Lévy, piano — recorded for Musopen's
+  "Set Chopin Free" project. Wikimedia Commons:
+  https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_No._20_in_C-sharp_minor,_B._49_(Frank_Levy).flac
+- **License:** Public domain (recording released by Musopen).
+
+## music-debussy-clair-de-lune.mp3 — Clair de Lune (Claude Debussy)
+
+- **Performer:** Laurens Goedhart, piano (2011). Wikimedia Commons:
+  https://commons.wikimedia.org/wiki/File:Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg
+- **License:** Creative Commons Attribution (CC BY 3.0) for the
+  recording — credit: Laurens Goedhart.
+
+## music-beethoven-moonlight.mp3 — Moonlight Sonata, I. Adagio sostenuto (Ludwig van Beethoven)
+
+- **Performer:** Paul Pitman, piano — recorded for Musopen.
+  Wikimedia Commons:
+  https://commons.wikimedia.org/wiki/File:Ludwig_van_Beethoven_-_sonata_no._14_in_c_sharp_minor_%27moonlight%27,_op._27_no._2_-_i._adagio_sostenuto.ogg
+- **License:** Public domain (recording released by Musopen).
+
+## music-massenet-meditation.mp3 — Méditation from Thaïs (Jules Massenet)
+
+- **Performers:** Bomsori Kim, violin, and Pallavi Mahidhara, piano —
+  live at a Premiere Performances of Hong Kong concert, 15 May 2018.
+  (The same recording the owner approved as "perfect" in the Lumina
+  promo.) Wikimedia Commons:
+  https://commons.wikimedia.org/wiki/File:Meditation_from_Thais_-_Bomsori_Kim.opus
+- **License:** Creative Commons Attribution (CC BY 3.0) — credit:
+  Bomsori Kim & Pallavi Mahidhara / Premiere Performances of
+  Hong Kong.
+
+## music-saintsaens-swan.mp3 — The Swan (Camille Saint-Saëns)
+
+- **Performers:** Alisa Weilerstein, cello, and Jason Yoder —
+  performed at the White House Evening of Classical Music,
+  4 November 2009. Wikimedia Commons:
+  https://commons.wikimedia.org/wiki/File:20091104_Alisa_Weilerstein_and_Jason_Yoder_-_Saint_Sa%C3%ABns%27_The_Swan.ogg
+- **License:** Public domain (U.S. Government work / PD-USGov;
+  performance CC BY 3.0 per the file page).
+
+# Bird song library
+
+Five birds, each a real field recording of that species singing —
+verified per file page on Wikimedia Commons, 22 Dec 2026. The
+player picks a bird by name in Settings and it sings over any
+scene. Each edit: the densest stretch of song, tail blended into
+head for a seamless loop (6 s crossfade), level matched soft
+(−25 LUFS), MP3 (mono 48 kbps / stereo 64 kbps as recorded).
+
+## bird-robin.mp3 — American Robin (Turdus migratorius)
+
+- **Source:** Jonathon Jongsma — a robin singing before dawn from a
+  maple tree at Dordt College Prairie, Sioux Center, Iowa,
+  3 April 2013 (Xeno-canto XC128490). Wikimedia Commons:
+  https://commons.wikimedia.org/wiki/File:Turdus_migratorius_-_American_Robin_XC128490.ogg
+- **License:** Creative Commons Attribution-ShareAlike (CC BY-SA 3.0)
+  — credit: Jonathon Jongsma. Loop edit shared under CC BY-SA 3.0.
+- **Edit:** Source 10 s–100 s (84 s loop).
+
+## bird-cardinal.mp3 — Northern Cardinal (Cardinalis cardinalis)
+
+- **Source:** G. McGrane — northern cardinals recorded in
+  Gainesville, Florida, and Wilkes County, North Carolina
+  (c. 2000–2008). Wikimedia Commons:
+  https://commons.wikimedia.org/wiki/File:Northern_Cardinal.ogg
+- **License:** Public domain (released by the recordist).
+- **Edit:** Source 0 s–90 s (84 s loop).
+
+## bird-wren.mp3 — Carolina Wren (Thryothorus ludovicianus)
+
+- **Source:** G. McGrane — a Carolina wren singing, recorded by the
+  recordist. Wikimedia Commons:
+  https://commons.wikimedia.org/wiki/File:Carolina_Wren.ogg
+- **License:** Public domain (released by the recordist).
+- **Edit:** Source 0 s–90 s (84 s loop).
+
+## bird-blackbird.mp3 — Eurasian Blackbird (Turdus merula)
+
+- **Source:** Dan Stowell — a common blackbird in full song
+  (Xeno-canto XC125792). Wikimedia Commons:
+  https://commons.wikimedia.org/wiki/File:Turdus_merula_-_Common_Blackbird_XC125792.ogg
+- **License:** Creative Commons Attribution-ShareAlike (CC BY-SA 3.0)
+  — credit: Dan Stowell. Loop edit shared under CC BY-SA 3.0.
+- **Edit:** Source 0 s–90 s (84 s loop).
+
+## bird-nightingale.mp3 — Common Nightingale (Luscinia megarhynchos)
+
+- **Source:** Adrienne Eaton — a common nightingale singing
+  (Xeno-canto XC131579). Wikimedia Commons:
+  https://commons.wikimedia.org/wiki/File:Luscinia_megarhynchos_-_Common_Nightingale_XC131579.ogg
+- **License:** Creative Commons Attribution-ShareAlike (CC BY-SA 3.0)
+  — credit: Adrienne Eaton. Loop edit shared under CC BY-SA 3.0.
+- **Edit:** Source 0 s–72 s (66 s loop — the full recording is 78 s).
+
 # Free sound library survey (Dec 2026, for the soundscape/celebration sourcing)
 
 Checked before sourcing, per the owner's "research all the free sounds"

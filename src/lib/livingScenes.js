@@ -12,6 +12,30 @@ export const AMBIENCE_STORAGE_KEY = "lumina-ambience";
 export const SCENE_CHANGE_EVENT = "lumina-scene-change";
 export const AMBIENCE_CHANGE_EVENT = "lumina-ambience-change";
 
+// Background style: the living scenes, or Lumina's classic abstract
+// look (AmbientBackground / theme worlds). The player's choice —
+// "our backgrounds or themes."
+export const BG_STYLE_LIVING = "living";
+export const BG_STYLE_CLASSIC = "classic";
+export const BG_STYLE_STORAGE_KEY = "lumina-background-style";
+export const BG_STYLE_CHANGE_EVENT = "lumina-background-style-change";
+
+export function isBackgroundStyle(value) {
+  return value === BG_STYLE_LIVING || value === BG_STYLE_CLASSIC;
+}
+
+export function getBackgroundStyle() {
+  const stored = storageGet(BG_STYLE_STORAGE_KEY);
+  return isBackgroundStyle(stored) ? stored : BG_STYLE_LIVING;
+}
+
+export function setBackgroundStyle(value) {
+  const next = isBackgroundStyle(value) ? value : BG_STYLE_LIVING;
+  storageSet(BG_STYLE_STORAGE_KEY, next);
+  emit(BG_STYLE_CHANGE_EVENT);
+  return next;
+}
+
 export const LIVING_SCENES = [
   {
     id: "garden",

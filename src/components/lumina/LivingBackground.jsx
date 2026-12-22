@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import {
   AMBIENCE_CHANGE_EVENT,
+  BG_STYLE_CHANGE_EVENT,
+  BG_STYLE_CLASSIC,
   SCENE_CHANGE_EVENT,
   ambienceOn,
+  getBackgroundStyle,
   getScenePreference,
   resolveSceneId,
 } from "@/lib/livingScenes";
 import { refreshAmbience, setAmbienceScene } from "@/lib/ambiencePlayer";
+import AmbientBackground from "@/components/lumina/AmbientBackground";
 
 // Living Backgrounds: four painted places that sit behind the puzzles —
 // Night Garden, Ocean Calm, Rainy Window, Aurora Dawn. Motion is slow
@@ -341,19 +345,23 @@ function SceneLayers({ sceneId }) {
 export default function LivingBackground({ seed = "" }) {
   const [preference, setPreference] = useState(getScenePreference);
   const [ambience, setAmbience] = useState(ambienceOn);
+  const [bgStyle, setBgStyle] = useState(getBackgroundStyle);
   const reduced = usePrefersReducedMotion();
 
   useEffect(() => {
     const update = () => {
       setPreference(getScenePreference());
       setAmbience(ambienceOn());
+      setBgStyle(getBackgroundStyle());
     };
     window.addEventListener(SCENE_CHANGE_EVENT, update);
     window.addEventListener(AMBIENCE_CHANGE_EVENT, update);
+    window.addEventListener(BG_STYLE_CHANGE_EVENT, update);
     window.addEventListener("storage", update);
     return () => {
       window.removeEventListener(SCENE_CHANGE_EVENT, update);
       window.removeEventListener(AMBIENCE_CHANGE_EVENT, update);
+      window.removeEventListener(BG_STYLE_CHANGE_EVENT, update);
       window.removeEventListener("storage", update);
     };
   }, []);
@@ -368,6 +376,11 @@ export default function LivingBackground({ seed = "" }) {
   useEffect(() => {
     refreshAmbience();
   }, [ambience]);
+
+  // The player's background-style choice: Classic themes swap the
+  // living scene for Lumina's original abstract look. The scene (and
+  // its soundscape logic) keeps resolving underneath either way.
+  if (bgStyle === BG_STYLE_CLASSIC) return <AmbientBackground />;
 
   return (
     <div className={`living-bg living-${sceneId} pointer-events-none fixed inset-0 overflow-hidden`} aria-hidden="true">

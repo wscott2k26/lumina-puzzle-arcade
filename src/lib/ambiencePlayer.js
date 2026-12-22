@@ -1,15 +1,24 @@
 import { ambienceOn, sceneById } from "./livingScenes.js";
+import {
+  AMBIENCE_CHOICE_CHANGE_EVENT,
+  AMBIENCE_CHOICE_SCENE,
+  getAmbienceChoice,
+  natureSoundById,
+} from "./natureSounds.js";
 
-// Nature-sounds player for the Living Backgrounds. Plays the real
-// field recording matched to the scene on screen (see CREDITS.md in
-// public/sounds for provenance — nothing here is synthesized).
+// Nature-sounds player. Plays a real field recording — either the
+// one matched to the scene on screen, or the specific sound the
+// player picked in Settings (a bird plays over any scene; see
+// natureSounds.js). Provenance for every file is in CREDITS.md in
+// public/sounds — nothing here is synthesized.
 //
 // Rules it lives by:
 // - OFF unless the player turned "Nature sounds" on (lumina-ambience).
 // - Never starts before a user gesture (mobile webviews block audio
 //   before one anyway); every play() rejection is swallowed silently.
-// - Crossfades when the scene changes, pauses while the app is hidden,
-//   and stays completely independent of the feedback-tone prefs.
+// - Crossfades when the scene or the picked sound changes, pauses
+//   while the app is hidden, and stays completely independent of
+//   the feedback-tone prefs.
 
 const TARGET_VOLUME = 0.55;
 const FADE_MS = 1600;
@@ -19,7 +28,7 @@ const FADE_TICK_MS = 50;
 // game screens.
 const STOP_GRACE_MS = 450;
 
-let entries = null; // [{ audio, sceneId, timer }] — a two-deck pair
+let entries = null; // [{ audio, key, timer }] — a two-deck pair
 let activeIndex = 0;
 let wantedSceneId = null;
 let gestureSeen = false;
@@ -31,7 +40,21 @@ function makeEntry() {
   audio.loop = true;
   audio.preload = "auto";
   audio.volume = 0;
-  return { audio, sceneId: null, timer: null };
+  return { audio, key: null, timer: null };
+}
+
+// What should be audible right now. A pinned sound wins over the
+// scene and plays wherever a scene is active (game + Daily screens);
+// "Match the scene" follows the living background as before.
+function wantedTarget() {
+  if (!wantedSceneId) return null;
+  const choice = getAmbienceChoice();
+  if (choice !== AMBIENCE_CHOICE_SCENE) {
+    const sound = natureSoundById(choice);
+    if (sound) return { key: `sound:${sound.id}`, url: sound.file };
+  }
+  const scene = sceneById(wantedSceneId);
+  return { key: `scene:${scene.id}`, url: scene.sound };
 }
 
 function deck() {
@@ -73,17 +96,16 @@ function stopEntry(entry) {
     } catch {
       /* silent by design */
     }
-    entry.sceneId = null;
+    entry.key = null;
   });
 }
 
-function startEntry(entry, sceneId) {
-  const scene = sceneById(sceneId);
+function startEntry(entry, target) {
   clearFade(entry);
-  if (entry.sceneId !== sceneId) {
-    entry.sceneId = sceneId;
+  if (entry.key !== target.key) {
+    entry.key = target.key;
     try {
-      entry.audio.src = scene.sound;
+      entry.audio.src = target.url;
     } catch {
       /* silent by design */
     }
@@ -103,26 +125,27 @@ function syncPlayback() {
   const [first, second] = deck();
   const active = [first, second][activeIndex];
   const idle = [first, second][1 - activeIndex];
+  const target = ambienceOn() && !document.hidden ? wantedTarget() : null;
 
-  if (!ambienceOn() || !wantedSceneId || document.hidden) {
-    if (active.sceneId) stopEntry(active);
-    if (idle.sceneId) stopEntry(idle);
+  if (!target) {
+    if (active.key) stopEntry(active);
+    if (idle.key) stopEntry(idle);
     return;
   }
   if (!gestureSeen) return; // first tap anywhere retries via unlock
 
-  if (active.sceneId === wantedSceneId) {
-    if (active.audio.paused) startEntry(active, wantedSceneId);
+  if (active.key === target.key) {
+    if (active.audio.paused) startEntry(active, target);
     return;
   }
-  if (idle.sceneId === wantedSceneId && !idle.audio.paused) {
-    if (active.sceneId) stopEntry(active);
+  if (idle.key === target.key && !idle.audio.paused) {
+    if (active.key) stopEntry(active);
     activeIndex = 1 - activeIndex;
     fadeTo(idle, TARGET_VOLUME);
     return;
   }
-  if (active.sceneId) stopEntry(active);
-  startEntry(idle, wantedSceneId);
+  if (active.key) stopEntry(active);
+  startEntry(idle, target);
   activeIndex = 1 - activeIndex;
 }
 
@@ -132,9 +155,10 @@ function bindListeners() {
   const unlock = () => unlockAmbience();
   window.addEventListener("pointerdown", unlock, { capture: true });
   window.addEventListener("keydown", unlock, { capture: true });
+  window.addEventListener(AMBIENCE_CHOICE_CHANGE_EVENT, () => syncPlayback());
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      if (entries) entries.forEach((entry) => { if (entry.sceneId) stopEntry(entry); });
+      if (entries) entries.forEach((entry) => { if (entry.key) stopEntry(entry); });
     } else {
       syncPlayback();
     }

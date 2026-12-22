@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Accessibility, AudioLines, BookOpen, Brain, Calculator, CheckCircle2, Cloud, CloudOff, Flame, Grid2X2, Images, LayoutGrid, Lightbulb, Loader2, LogOut, Lock, Shapes, Shield, Sparkles, Star, Target, Trash2, Trophy, UserCircle2, Volume2, Vibrate, Zap } from "lucide-react";
+import { Accessibility, AudioLines, BookOpen, Brain, Calculator, CheckCircle2, Cloud, CloudOff, Flame, Grid2X2, Images, LayoutGrid, Lightbulb, Loader2, LogOut, Lock, Music, Shapes, Shield, Sparkles, Star, Target, Trash2, Trophy, UserCircle2, Volume2, Vibrate, Zap } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import AmbientBackground from "@/components/lumina/AmbientBackground";
 import BottomNav from "@/components/lumina/BottomNav";
@@ -10,8 +10,13 @@ import { hapticOn, soundOn } from "@/lib/gameFeedback";
 import { MAX_STREAK_SHIELDS, STREAK_SHIELD_COST, clearLocalProgress, SKILL_META, todayKey } from "@/lib/playerProgress";
 import { storageSet } from "@/lib/storage";
 import ScenePicker from "@/components/lumina/ScenePicker";
-import { ambienceOn, getScenePreference, setAmbiencePreference, setScenePreference } from "@/lib/livingScenes";
+import NatureSoundPicker from "@/components/lumina/NatureSoundPicker";
+import MusicPicker from "@/components/lumina/MusicPicker";
+import { ambienceOn, getBackgroundStyle, getScenePreference, setAmbiencePreference, setBackgroundStyle, setScenePreference } from "@/lib/livingScenes";
 import { refreshAmbience, unlockAmbience } from "@/lib/ambiencePlayer";
+import { getAmbienceChoice, setAmbienceChoice } from "@/lib/natureSounds";
+import { getMusicTrackPreference, musicOn, setMusicPreference, setMusicTrackPreference } from "@/lib/musicTracks";
+import { refreshMusic, unlockMusic } from "@/lib/musicPlayer";
 
 const STAT_ROWS = [
   { key: "focus", title: "Color Focus", Icon: Target, value: (p) => (p.stats.focus.best || 0).toLocaleString(), label: "best score" },
@@ -43,6 +48,10 @@ export default function Profile() {
   const [haptics, setHaptics] = useState(() => hapticOn());
   const [scenePref, setScenePref] = useState(() => getScenePreference());
   const [ambience, setAmbience] = useState(() => ambienceOn());
+  const [bgStyle, setBgStyle] = useState(() => getBackgroundStyle());
+  const [ambChoice, setAmbChoice] = useState(() => getAmbienceChoice());
+  const [music, setMusic] = useState(() => musicOn());
+  const [musicTrack, setMusicTrack] = useState(() => getMusicTrackPreference());
 
   const chooseScene = (value) => { setScenePreference(value); setScenePref(value); };
   const toggleAmbience = () => {
@@ -52,6 +61,16 @@ export default function Profile() {
     if (next) unlockAmbience();
     else refreshAmbience();
   };
+  const chooseBgStyle = (value) => { setBackgroundStyle(value); setBgStyle(value); };
+  const chooseAmbChoice = (value) => { setAmbienceChoice(value); setAmbChoice(value); refreshAmbience(); };
+  const toggleMusic = () => {
+    const next = !music;
+    setMusicPreference(next);
+    setMusic(next);
+    if (next) unlockMusic();
+    else refreshMusic();
+  };
+  const chooseMusicTrack = (value) => { setMusicTrackPreference(value); setMusicTrack(value); refreshMusic(); };
   const days = recentDays();
 
   async function signOut() { await logout(); navigate("/"); }
@@ -90,8 +109,15 @@ export default function Profile() {
 
         <section className="premium-glass mt-3 rounded-[28px] p-4">
           <div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#03bffc]/12 text-[#86d3ed]"><Images className="h-5 w-5" /></div><div className="min-w-0 flex-1"><p className="text-sm font-black text-white">Living backgrounds</p><p className="mt-1 text-xs leading-5 text-white/40">Animated places behind your puzzles — a night garden, the ocean, rain on glass, dawn light.</p></div></div>
-          <div className="mt-4"><ScenePicker value={scenePref} onChange={chooseScene} /></div>
-          <div className="mt-4 flex items-center gap-3 border-t border-white/[.06] pt-4"><div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#03bffc]/12 text-[#86d3ed]"><AudioLines className="h-5 w-5" /></div><div className="min-w-0 flex-1"><p className="text-sm font-black text-white">Nature sounds</p><p className="mt-1 text-xs leading-5 text-white/40">Real field recordings matched to the scene — rain, waves, crickets, dawn birds. Off unless you turn them on.</p></div><button onClick={toggleAmbience} role="switch" aria-label="Toggle nature sounds" aria-checked={ambience} className={`relative h-11 w-16 shrink-0 rounded-full border transition ${ambience ? "border-[#03bffc]/30 bg-[#03bffc]/20" : "border-white/10 bg-white/[.06]"}`}><span className={`absolute top-1.5 h-8 w-8 rounded-full bg-white transition ${ambience ? "left-7" : "left-1.5"}`} /></button></div>
+          <div className="mt-4"><p className="text-[10px] font-black uppercase tracking-[.18em] text-white/45">Background style</p><div className="mt-2.5 grid grid-cols-2 gap-2" role="group" aria-label="Background style"><button onClick={() => chooseBgStyle("living")} aria-pressed={bgStyle === "living"} className={`min-h-11 rounded-2xl border px-3 py-2 text-left text-[11px] font-black transition ${bgStyle === "living" ? "border-cyan-200/50 bg-white/[.1] text-white" : "border-white/[.08] bg-white/[.04] text-white/55"}`}>Living scenes</button><button onClick={() => chooseBgStyle("classic")} aria-pressed={bgStyle === "classic"} className={`min-h-11 rounded-2xl border px-3 py-2 text-left text-[11px] font-black transition ${bgStyle === "classic" ? "border-cyan-200/50 bg-white/[.1] text-white" : "border-white/[.08] bg-white/[.04] text-white/55"}`}>Classic themes</button></div><p className="mt-2 text-[10px] font-semibold text-white/30">{bgStyle === "living" ? "Animated places behind your puzzles." : "Lumina's original abstract look."}</p></div>
+          {bgStyle === "living" && <div className="mt-4"><ScenePicker value={scenePref} onChange={chooseScene} /></div>}
+          <div className="mt-4 flex items-center gap-3 border-t border-white/[.06] pt-4"><div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#03bffc]/12 text-[#86d3ed]"><AudioLines className="h-5 w-5" /></div><div className="min-w-0 flex-1"><p className="text-sm font-black text-white">Nature sounds</p><p className="mt-1 text-xs leading-5 text-white/40">Real field recordings — rain, waves, crickets, and birds you can name. Off unless you turn them on.</p></div><button onClick={toggleAmbience} role="switch" aria-label="Toggle nature sounds" aria-checked={ambience} className={`relative h-11 w-16 shrink-0 rounded-full border transition ${ambience ? "border-[#03bffc]/30 bg-[#03bffc]/20" : "border-white/10 bg-white/[.06]"}`}><span className={`absolute top-1.5 h-8 w-8 rounded-full bg-white transition ${ambience ? "left-7" : "left-1.5"}`} /></button></div>
+          <div className="mt-4"><p className="text-[10px] font-black uppercase tracking-[.18em] text-white/45">Nature sound</p><div className="mt-2.5"><NatureSoundPicker value={ambChoice} onChange={chooseAmbChoice} /></div></div>
+        </section>
+
+        <section className="premium-glass mt-3 rounded-[28px] p-4">
+          <div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#03bffc]/12 text-[#86d3ed]"><Music className="h-5 w-5" /></div><div className="min-w-0 flex-1"><p className="text-sm font-black text-white">Relaxing music</p><p className="mt-1 text-xs leading-5 text-white/40">Slow piano, violin and cello — real performances by real musicians. Plays alongside nature sounds, or on its own. Off unless you turn it on.</p></div><button onClick={toggleMusic} role="switch" aria-label="Toggle relaxing music" aria-checked={music} className={`relative h-11 w-16 shrink-0 rounded-full border transition ${music ? "border-[#03bffc]/30 bg-[#03bffc]/20" : "border-white/10 bg-white/[.06]"}`}><span className={`absolute top-1.5 h-8 w-8 rounded-full bg-white transition ${music ? "left-7" : "left-1.5"}`} /></button></div>
+          {music && <div className="mt-4"><MusicPicker value={musicTrack} onChange={chooseMusicTrack} /></div>}
         </section>
 
         <section className="mt-5"><div className="flex items-end justify-between"><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-white/30">Training spectrum</p><h2 className="mt-1 text-xl font-black text-white">Skill balance</h2></div><button onClick={() => navigate("/insights")} className="min-h-11 rounded-xl px-2 text-[10px] font-black text-[#86d3ed]">View insights</button></div><div className="premium-glass mt-3 space-y-3 rounded-[26px] p-4">{SKILL_META.map((skill) => { const theme = SKILL_THEMES[skill.key] || SKILL_THEMES.focus; return <div key={skill.key}><div className="flex justify-between text-[10px] font-black"><span className="text-white/45">{skill.label}</span><span className="text-white/70">{skillScores[skill.key] || 0}</span></div><div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/[.06]"><div className="h-full rounded-full" style={{ width: `${skillScores[skill.key] || 0}%`, background: `linear-gradient(90deg, ${theme.from}, ${theme.to})` }} /></div></div>; })}</div></section>
