@@ -1,12 +1,13 @@
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { Accessibility, Activity, Brain, ChevronRight, Flame, Sparkles, Star, Trophy, Zap } from "lucide-react";
+import { Accessibility, Activity, Brain, ChevronRight, Flame, Shield, Sparkles, Star, Trophy, Zap } from "lucide-react";
 import AmbientBackground from "@/components/lumina/AmbientBackground";
 import BottomNav from "@/components/lumina/BottomNav";
 import ChallengeProgressRing from "@/components/lumina/ChallengeProgressRing";
 import GameAvatar from "@/components/lumina/GameAvatar";
 import { usePlayer } from "@/context/PlayerContext";
 import { gameTheme } from "@/lib/gameThemes";
+import { gameLevelFor } from "@/lib/playerProgress";
 
 const GAMES = [
   { key: "focus", path: "/focus", title: "Color Focus", desc: "Ignore the word. Read the color." },
@@ -31,7 +32,7 @@ function bestLabel(game, player) {
 
 export default function Home() {
   const navigate = useNavigate();
-  const { player, challenges, challengeSource, challengeLoading, level, levelXp, user, cloudState, skillScores } = usePlayer();
+  const { player, challenges, challengeSource, challengeLoading, level, levelXp, user, cloudState, skillScores, shields, streakAtRiskNow, day2BonusActive } = usePlayer();
   const completed = player.daily.completed.length;
   const total = challenges.length || 5;
   const nextChallenge = challenges.find((challenge) => !player.daily.completed.includes(challenge.id)) || challenges[0];
@@ -62,10 +63,21 @@ export default function Home() {
             <ChallengeProgressRing completed={completed} total={total} />
           </div>
 
+          {nextChallenge && (
+            <div className="relative mt-5 flex items-center gap-3">
+              <GameAvatar kind={nextChallenge.game} size={64} />
+              <div className="min-w-0">
+                <p className="text-[9px] font-black uppercase tracking-[.2em] text-white/60">Today's coach</p>
+                <p className="truncate text-sm font-black text-white">{nextChallenge.title}</p>
+                <p className="text-[11px] font-semibold text-white/65">Your {gameTheme(nextChallenge.game).skill.toLowerCase()} mascot is warmed up and waiting.</p>
+              </div>
+            </div>
+          )}
+
           <div className="relative mt-5 grid grid-cols-3 gap-2">
-            <div className="rounded-2xl border border-white/12 bg-black/15 p-3"><Flame className="h-4 w-4 text-[#fb7185]" /><p className="mt-2 text-xl font-black text-white">{player.streak}</p><p className="text-[9px] font-bold uppercase tracking-wider text-white/55">Day streak</p></div>
-            <div className="rounded-2xl border border-white/12 bg-black/15 p-3"><Activity className="h-4 w-4 text-[#03bffc]" /><p className="mt-2 text-xl font-black text-white">{balance}</p><p className="text-[9px] font-bold uppercase tracking-wider text-white/55">Balance</p></div>
-            <div className="rounded-2xl border border-white/12 bg-black/15 p-3"><Star className="h-4 w-4 text-[#fbbf24]" /><p className="mt-2 text-xl font-black text-white">{player.lumens}</p><p className="text-[9px] font-bold uppercase tracking-wider text-white/55">Lumens</p></div>
+            <div className="rounded-2xl border border-white/12 bg-black/15 p-3"><Flame className="h-4 w-4 text-[#fb7185]" /><p className="tnum mt-2 font-display text-xl font-black text-white">{player.streak}</p><p className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-white/55">Day streak<Shield className="h-3 w-3 text-[#86d3ed]" /><span className="tnum text-[#86d3ed]">×{shields}</span></p></div>
+            <div className="rounded-2xl border border-white/12 bg-black/15 p-3"><Activity className="h-4 w-4 text-[#03bffc]" /><p className="tnum mt-2 font-display text-xl font-black text-white">{balance}</p><p className="text-[9px] font-bold uppercase tracking-wider text-white/55">Balance</p></div>
+            <div className="rounded-2xl border border-white/12 bg-black/15 p-3"><Star className="h-4 w-4 text-[#fbbf24]" /><p className="tnum mt-2 font-display text-xl font-black text-white">{player.lumens}</p><p className="text-[9px] font-bold uppercase tracking-wider text-white/55">Lumens</p></div>
           </div>
 
           <button onClick={() => navigate("/daily")} className="relative mt-4 flex min-h-14 w-full items-center justify-center gap-2 overflow-hidden rounded-[20px] bg-white px-4 font-black text-[#024fc0] shadow-[0_18px_42px_rgba(2,16,40,.28)] transition active:scale-[.985]">
@@ -74,6 +86,21 @@ export default function Home() {
           </button>
           {nextChallenge && completed < total && <p className="mt-3 text-center text-[10px] font-semibold text-white/70">Up next: {nextChallenge.title}</p>}
         </motion.section>
+
+        {streakAtRiskNow && (
+          <button onClick={() => navigate("/daily")} className="mt-4 flex w-full items-center gap-3 rounded-[24px] border border-amber-300/25 bg-amber-400/10 p-4 text-left">
+            <Flame className="h-6 w-6 shrink-0 text-amber-300" />
+            <span className="min-w-0 flex-1 text-sm font-bold leading-5 text-amber-50">Your {player.streak}-day streak is on the line tonight. One quick game keeps it alive{shields > 0 ? " — and a Streak Shield has your back if today slips away." : "."}</span>
+            <ChevronRight className="h-5 w-5 shrink-0 text-amber-200/60" />
+          </button>
+        )}
+
+        {day2BonusActive && completed < total && (
+          <div className="mt-4 flex items-center gap-3 rounded-[24px] border border-[#03bffc]/25 bg-[#024fc0]/15 p-4">
+            <Sparkles className="h-6 w-6 shrink-0 text-[#03bffc]" />
+            <p className="text-sm font-bold leading-5 text-white/85">Day-2 bonus is live: finish today's workout and the reward pays <span className="text-white">double Lumens</span>.</p>
+          </div>
+        )}
 
         <button onClick={() => navigate("/insights")} className="premium-glass mt-4 flex w-full items-center gap-4 rounded-[24px] p-4 text-left">
           <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#7c3aed] to-[#03bffc] text-white"><Brain className="h-6 w-6" /></div>
@@ -85,7 +112,7 @@ export default function Home() {
 
         <button onClick={() => navigate("/lab")} className="skill-world world-memory mt-4 flex w-full items-center gap-4 rounded-[24px] p-4 text-left">
           <div className="relative z-10"><GameAvatar kind="memory" size={48} /></div>
-          <div className="relative z-10 min-w-0 flex-1"><p className="text-[10px] font-black uppercase tracking-[.18em] text-white/70">Skill lab</p><p className="mt-1 text-sm font-black text-white">100+ micro games · Peak-style variety</p></div>
+          <div className="relative z-10 min-w-0 flex-1"><p className="text-[10px] font-black uppercase tracking-[.18em] text-white/70">Skill lab</p><p className="mt-1 text-sm font-black text-white">108 micro games · a new drill every day</p></div>
           <ChevronRight className="relative z-10 h-5 w-5 text-white/70" />
         </button>
 
@@ -99,7 +126,10 @@ export default function Home() {
                   <div className="relative z-10">
                     <div className="flex items-start justify-between gap-2">
                       <GameAvatar kind={game.key} size={56} />
-                      <span className="skill-chip">{theme.skill}</span>
+                      <span className="flex flex-col items-end gap-1.5">
+                        <span className="skill-chip">{theme.skill}</span>
+                        <span className="tnum rounded-full border border-white/25 bg-black/25 px-2 py-0.5 font-display text-[10px] font-bold text-white">Lv {gameLevelFor(player, game.key)}</span>
+                      </span>
                     </div>
                     <h3 className="mt-5 text-lg font-black text-white">{game.title}</h3>
                     <p className="mt-1 min-h-8 text-xs leading-4 text-white/72">{game.desc}</p>

@@ -1,11 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   ACHIEVEMENTS,
+  MAX_STREAK_SHIELDS,
+  STREAK_SHIELD_COST,
+  addDaysKey,
   buildFallbackChallenges,
   challengePassed,
   clearDeck,
-  dayDiff,
   deriveSkillScores,
+  ensureShieldWeek,
   freshPlayer,
   levelFromXp,
   loadDeck,
@@ -15,10 +18,13 @@ import {
   saveDeck,
   savePlayer,
   savePlayerOwner,
+  streakAtRisk,
+  streakForActivity,
   todayKey,
   validateChallenges,
   xpIntoLevel,
 } from "@/lib/playerProgress";
+import { REVIEW_SNOOZE_DAYS, reviewEligibility } from "@/lib/review";
 import { useAuth } from "@/lib/AuthContext";
 
 const PlayerContext = createContext(null);
@@ -29,11 +35,14 @@ function withTodayDaily(player, date) {
 }
 
 function withActivity(player, date) {
-  if (player.lastActiveDate === date) return player;
-  const diff = dayDiff(player.lastActiveDate, date);
-  const streak = diff === 1 ? Math.max(1, player.streak + 1) : 1;
-  const activeDates = [...new Set([...(player.activeDates || []), date])].slice(-90);
-  return { ...player, lastActiveDate: date, streak, activeDates };
+  const ensured = { ...player, retention: ensureShieldWeek(player.retention, date) };
+  if (ensured.lastActiveDate === date) return ensured;
+  const { streak, shieldConsumed } = streakForActivity(ensured, date);
+  const retention = shieldConsumed
+    ? { ...ensured.retention, shields: Math.max(0, Number(ensured.retention.shields || 0) - 1), shieldUsedDate: date }
+    : ensured.retention;
+  const activeDates = [...new Set([...(ensured.activeDates || []), date])].slice(-90);
+  return { ...ensured, lastActiveDate: date, streak, activeDates, retention };
 }
 
 function unlockFor(player) {
@@ -281,6 +290,15 @@ export function PlayerProvider({ children }) {
         lumens: next.lumens + challenge.rewardLumens,
         daily: { ...next.daily, date, completed },
       }, date);
+      // Day-2 return hook: finishing the very first day's workout arms a
+      // double-Lumens bonus on tomorrow's workout reward.
+      if (completed.length >= 5) {
+        const retention = next.retention || {};
+        const activeDays = new Set(next.activeDates || []).size;
+        if (activeDays <= 1 && !retention.day2BonusClaimed && !retention.day2BonusFor) {
+          next = { ...next, retention: { ...retention, day2BonusFor: addDaysKey(date, 1) } };
+        }
+      }
       return unlockFor(next);
     });
     return true;
@@ -290,13 +308,45 @@ export function PlayerProvider({ children }) {
     setPlayer((prev) => {
       const next = withTodayDaily(prev, date);
       if (next.daily.completed.length < 5 || next.daily.claimed) return next;
+      const bonus = next.retention?.day2BonusFor === date;
       return unlockFor({
         ...next,
         xp: next.xp + 350,
-        lumens: next.lumens + 150,
+        lumens: next.lumens + (bonus ? 300 : 150),
         daily: { ...next.daily, claimed: true },
+        retention: bonus
+          ? { ...next.retention, day2BonusFor: null, day2BonusClaimed: true }
+          : next.retention,
       });
     });
+  }, [date]);
+
+  const buyStreakShield = useCallback(() => {
+    setPlayer((prev) => {
+      const ensured = { ...prev, retention: ensureShieldWeek(prev.retention, date) };
+      const shields = Number(ensured.retention.shields || 0);
+      if (shields >= MAX_STREAK_SHIELDS || Number(ensured.lumens || 0) < STREAK_SHIELD_COST) return prev;
+      return {
+        ...ensured,
+        lumens: ensured.lumens - STREAK_SHIELD_COST,
+        retention: { ...ensured.retention, shields: shields + 1 },
+      };
+    });
+  }, [date]);
+
+  const markReviewAsked = useCallback(() => {
+    setPlayer((prev) => ({ ...prev, retention: { ...(prev.retention || {}), reviewLastAsked: date } }));
+  }, [date]);
+
+  const snoozeReview = useCallback(() => {
+    setPlayer((prev) => ({
+      ...prev,
+      retention: {
+        ...(prev.retention || {}),
+        reviewLastAsked: date,
+        reviewSnoozedUntil: addDaysKey(date, REVIEW_SNOOZE_DAYS),
+      },
+    }));
   }, [date]);
 
   const updateSettings = useCallback((patch = {}) => {
@@ -314,11 +364,20 @@ export function PlayerProvider({ children }) {
     levelXp: xpIntoLevel(player.xp),
     skillScores: deriveSkillScores(player),
     achievements: ACHIEVEMENTS,
+    shields: ensureShieldWeek(player.retention, date).shields,
+    streakAtRiskNow: streakAtRisk(player, date),
+    shieldUsedToday: player.retention?.shieldUsedDate === date,
+    day2BonusActive: player.retention?.day2BonusFor === date,
+    day2BonusArmed: Boolean(player.retention?.day2BonusFor) && String(player.retention.day2BonusFor) > date,
+    reviewEligible: reviewEligibility(player, date).eligible,
     recordGameResult,
     completeChallenge,
     claimDaily,
+    buyStreakShield,
+    markReviewAsked,
+    snoozeReview,
     updateSettings,
-  }), [player, challenges, challengeSource, challengeLoading, cloudState, user, recordGameResult, completeChallenge, claimDaily, updateSettings]);
+  }), [player, challenges, challengeSource, challengeLoading, cloudState, user, recordGameResult, completeChallenge, claimDaily, buyStreakShield, markReviewAsked, snoozeReview, updateSettings, date]);
 
   return <PlayerContext.Provider value={value}>{children}</PlayerContext.Provider>;
 }

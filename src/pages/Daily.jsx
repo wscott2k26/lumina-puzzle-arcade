@@ -1,12 +1,14 @@
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { CheckCircle2, Gift, Share2, Sparkles, Stars } from "lucide-react";
+import { CalendarHeart, CheckCircle2, Gift, Share2, Shield, Sparkles, Star, Stars } from "lucide-react";
 import AmbientBackground from "@/components/lumina/AmbientBackground";
 import BottomNav from "@/components/lumina/BottomNav";
 import ChallengeCard from "@/components/lumina/ChallengeCard";
 import ChallengeProgressRing from "@/components/lumina/ChallengeProgressRing";
+import GameAvatar from "@/components/lumina/GameAvatar";
 import { usePlayer } from "@/context/PlayerContext";
-import { GAME_META } from "@/lib/playerProgress";
+import { GAME_META, dailyTheme, todayKey } from "@/lib/playerProgress";
+import { requestStoreReview } from "@/lib/review";
 
 function greeting() {
   const h = new Date().getHours();
@@ -24,12 +26,14 @@ async function shareDaily(completed, total, streak) {
 
 export default function Daily() {
   const navigate = useNavigate();
-  const { player, challenges, challengeSource, challengeLoading, claimDaily, user } = usePlayer();
+  const { player, challenges, challengeSource, challengeLoading, claimDaily, user, shieldUsedToday, day2BonusActive, day2BonusArmed, reviewEligible, markReviewAsked, snoozeReview } = usePlayer();
   const completed = player.daily.completed.length;
   const total = challenges.length || 5;
   const allDone = completed >= total;
   const claimed = player.daily.claimed;
+  const theme = dailyTheme(todayKey());
   const play = (c) => navigate(GAME_META[c.game].path, { state: { from: "/daily", challengeId: c.id } });
+  const rateNow = async () => { await requestStoreReview(); markReviewAsked(); };
 
   return (
     <main className="lumina-bg relative min-h-[100dvh] overflow-hidden px-5 pb-32 pt-[max(22px,env(safe-area-inset-top))]">
@@ -51,6 +55,11 @@ export default function Daily() {
             </div>
             <h2 className="mt-3 text-[26px] font-black leading-tight text-white">{allDone ? "Five minutes. Full spectrum. Done." : "Five games. One focused session."}</h2>
             <p className="mt-2 text-sm leading-6 text-white/75">Memory, focus, speed, math, logic and words rotate through a daily five-game mix. Your deck stays fixed once you start.</p>
+            {theme && (
+              <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/20 px-3 py-1.5 text-[10px] font-black uppercase tracking-[.16em] text-white">
+                <CalendarHeart className="h-3.5 w-3.5" />{theme.name} — today's deck leans into {theme.skill}
+              </div>
+            )}
           </div>
         </section>
 
@@ -65,10 +74,17 @@ export default function Daily() {
         {allDone && (
           <section className="premium-glass relative mt-4 overflow-hidden rounded-[28px] p-5 text-center">
             <div className="relative">
-              <Stars className="mx-auto h-8 w-8 text-[#03bffc]" />
-              <h3 className="mt-3 text-2xl font-black text-white">+350 XP · +150 Lumens</h3>
+              <div className="flex justify-center"><GameAvatar kind={challenges[0]?.game || "quiz"} size={88} /></div>
+              <Stars className="mx-auto mt-2 h-8 w-8 text-[#03bffc]" />
+              <h3 className="tnum mt-3 font-display text-2xl font-black text-white">+350 XP · +{day2BonusActive ? 300 : 150} Lumens</h3>
+              {day2BonusActive && <p className="mt-1 text-xs font-black uppercase tracking-[.14em] text-[#86d3ed]">Day-2 bonus — double Lumens today</p>}
+              {shieldUsedToday && (
+                <p className="mt-2 flex items-center justify-center gap-1.5 text-xs font-bold text-white/75">
+                  <Shield className="h-4 w-4 text-[#86d3ed]" />A Streak Shield covered your missed day — the flame lives on.
+                </p>
+              )}
               {!claimed ? (
-                <button onClick={claimDaily} className="mt-4 min-h-14 w-full rounded-2xl bg-white font-black text-[#024fc0]">
+                <button onClick={claimDaily} className="mt-4 min-h-14 w-full rounded-2xl bg-white font-display font-black text-[#024fc0]">
                   <Gift className="mr-2 inline h-5 w-5" />Claim workout reward
                 </button>
               ) : (
@@ -76,6 +92,27 @@ export default function Daily() {
                   <CheckCircle2 className="h-5 w-5" />Reward claimed
                 </div>
               )}
+              {day2BonusArmed && (
+                <p className="mt-4 rounded-2xl border border-white/12 bg-black/15 px-4 py-3 text-xs font-bold leading-5 text-white/80">
+                  Tomorrow's five are already picked. Come back tomorrow and your workout reward pays <span className="text-white">double Lumens</span>.
+                </p>
+              )}
+            </div>
+          </section>
+        )}
+
+        {allDone && reviewEligible && (
+          <section className="premium-glass relative mt-4 overflow-hidden rounded-[28px] p-5 text-center">
+            <div className="relative">
+              <div className="flex justify-center gap-1 text-[#fbbf24]">
+                {Array.from({ length: 5 }, (_, i) => <Star key={i} className="h-5 w-5 fill-current" />)}
+              </div>
+              <h3 className="mt-3 text-xl font-black text-white">Enjoying Lumina?</h3>
+              <p className="mt-1 text-sm leading-6 text-white/70">A quick rating helps other brains find their daily workout.</p>
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                <button onClick={rateNow} className="min-h-12 rounded-2xl bg-white font-display text-sm font-black text-[#024fc0]">Rate Lumina</button>
+                <button onClick={snoozeReview} className="min-h-12 rounded-2xl border border-white/15 bg-white/[.06] text-sm font-bold text-white/70">Not now</button>
+              </div>
             </div>
           </section>
         )}
