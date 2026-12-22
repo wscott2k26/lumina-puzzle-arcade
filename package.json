@@ -1,12 +1,12 @@
 {
   "name": "lumina-puzzle-arcade",
   "private": true,
-  "version": "3.0.0",
+  "version": "3.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test": "node tests/brainGames.test.mjs && node tests/studioCatalog.test.mjs && node tests/webCloseout.test.mjs && node tests/mascots.test.mjs && node tests/mascotReactions.test.mjs && node tests/nativeAuth.test.mjs && node tests/nativeApiCors.test.mjs",
+    "test": "node tests/brainGames.test.mjs && node tests/studioCatalog.test.mjs && node tests/webCloseout.test.mjs && node tests/mascots.test.mjs && node tests/mascotReactions.test.mjs && node tests/nativeAuth.test.mjs && node tests/nativeApiCors.test.mjs && node tests/retention.test.mjs",
     "lint": "eslint . --quiet",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc -p ./jsconfig.json",

@@ -1,3 +1,5 @@
+import { pickCopy } from "./dailyCopy.js";
+
 export const STORAGE_KEY = "lumina-player-v3";
 export const DECK_KEY = "lumina-daily-deck-v3";
 export const PLAYER_OWNER_KEY = "lumina-player-owner-v1";
@@ -26,7 +28,7 @@ export const SKILL_META = [
 ];
 
 export const ACHIEVEMENTS = [
-  { id: "first-play", title: "First Spark", desc: "Finish your first game", icon: "✨" },
+  { id: "first-play", title: "First Light", desc: "Finish your first game", icon: "✨" },
   { id: "all-rounder", title: "Full Spectrum", desc: "Play six different Lumina games", icon: "🌈" },
   { id: "streak-3", title: "On a Roll", desc: "Build a 3-day activity streak", icon: "🔥" },
   { id: "streak-7", title: "Week of Light", desc: "Build a 7-day activity streak", icon: "🌟" },
@@ -63,7 +65,19 @@ const EMPTY_PLAYER = {
     tiles: { plays: 0, best: 0, level: 0 },
   },
   daily: { date: null, completed: [], claimed: false },
+  retention: {
+    shields: 1,
+    shieldWeek: null,
+    shieldUsedDate: null,
+    day2BonusFor: null,
+    day2BonusClaimed: false,
+    reviewLastAsked: null,
+    reviewSnoozedUntil: null,
+  },
 };
+
+export const MAX_STREAK_SHIELDS = 3;
+export const STREAK_SHIELD_COST = 150;
 
 export function freshPlayer() {
   return JSON.parse(JSON.stringify(EMPTY_PLAYER));
@@ -130,6 +144,105 @@ export function dayDiff(from, to) {
   return Math.round((parse(to) - parse(from)) / 86400000);
 }
 
+export function addDaysKey(dateKey, days = 1) {
+  if (!dateKey) return null;
+  const [y, m, d] = dateKey.split("-").map(Number);
+  const date = new Date(y, m - 1, d, 12);
+  date.setDate(date.getDate() + days);
+  return todayKey(date);
+}
+
+// Monday (YYYY-MM-DD) of the week containing dateKey — the Streak Shield refill anchor.
+export function mondayKey(dateKey) {
+  if (!dateKey) return null;
+  const [y, m, d] = dateKey.split("-").map(Number);
+  const date = new Date(y, m - 1, d, 12);
+  const dow = date.getDay(); // 0 = Sunday
+  const back = dow === 0 ? 6 : dow - 1;
+  date.setDate(date.getDate() - back);
+  return todayKey(date);
+}
+
+function retentionOf(player) {
+  return { ...EMPTY_PLAYER.retention, ...(player?.retention || {}) };
+}
+
+// Weekly shield refill: at the start of a new week (Monday), the player holds
+// at least one Streak Shield. Shields are never taken away by the refill.
+export function ensureShieldWeek(retention, date) {
+  const current = { ...EMPTY_PLAYER.retention, ...(retention || {}) };
+  const week = mondayKey(date);
+  if (!week || current.shieldWeek === week) return current;
+  return {
+    ...current,
+    shieldWeek: week,
+    shields: Math.min(MAX_STREAK_SHIELDS, Math.max(1, Number(current.shields || 0))),
+  };
+}
+
+// Streak outcome when the player is active on `date`.
+// - Same day: unchanged. Yesterday: +1. One missed day: a Streak Shield is
+//   auto-consumed (if held) and the streak survives; otherwise it resets.
+// - Longer gaps always reset.
+export function streakForActivity(player, date) {
+  const streak = Math.max(0, Number(player?.streak || 0));
+  if (!player?.lastActiveDate || player.lastActiveDate === date) {
+    return { streak: Math.max(1, streak), shieldConsumed: false };
+  }
+  const diff = dayDiff(player.lastActiveDate, date);
+  if (diff === 1) return { streak: Math.max(1, streak + 1), shieldConsumed: false };
+  if (diff === 2 && Number(retentionOf(player).shields || 0) > 0) {
+    return { streak: Math.max(1, streak + 1), shieldConsumed: true };
+  }
+  return { streak: 1, shieldConsumed: false };
+}
+
+// Evening nudge state: played yesterday, not yet today, streak worth saving.
+export function streakAtRisk(player, date, hour = new Date().getHours()) {
+  if (!player?.lastActiveDate || player.lastActiveDate === date) return false;
+  if (Number(player.streak || 0) < 2) return false;
+  if (dayDiff(player.lastActiveDate, date) !== 1) return false;
+  return hour >= 17;
+}
+
+export function isFirstSessionPlayer(player) {
+  if (!player || Number(player.totalGames || 0) > 0) return false;
+  return Object.values(player.stats || {}).every((stat) => Number(stat?.plays || 0) === 0);
+}
+
+const LEVEL_CEILINGS = { block: 1400, quiz: 850, focus: 1500, speed: 1200, math: 1600, word: 1400, tiles: 1800 };
+
+// Visible per-game level: grows with plays and proven bests.
+// Deterministic and derived — no extra stored state to drift out of sync.
+export function gameLevelFor(player, game) {
+  const stat = player?.stats?.[game] || {};
+  const plays = Number(stat.plays || 0);
+  let level = 1 + Math.floor(plays / 4);
+  if (game === "memory") {
+    if (stat.bestMoves) level += stat.bestMoves <= 16 ? 2 : 1;
+  } else if (game === "2048") {
+    const max = Number(stat.maxTile || 0);
+    level += max >= 512 ? 3 : max >= 256 ? 2 : max >= 128 ? 1 : 0;
+  } else if (game === "tiles") {
+    level = Math.max(level, Number(stat.level || 0));
+  } else {
+    const ceiling = LEVEL_CEILINGS[game] || 1400;
+    const ratio = Number(stat.best || 0) / ceiling;
+    level += ratio >= 0.85 ? 3 : ratio >= 0.6 ? 2 : ratio >= 0.35 ? 1 : 0;
+  }
+  return Math.max(1, Math.min(50, level));
+}
+
+// One themed day per week gives the streak a weekly rhythm.
+// Sunday is Memory Day: the deck is weighted to the two memory games.
+export function dailyTheme(date) {
+  if (!date) return null;
+  const [y, m, d] = date.split("-").map(Number);
+  const dow = new Date(y, m - 1, d, 12).getDay();
+  if (dow === 0) return { id: "memory-day", name: "Memory Day", skill: "Memory", games: ["memory", "tiles"] };
+  return null;
+}
+
 export function levelFromXp(xp = 0) {
   const value = Math.max(0, Number(xp) || 0);
   let level = 1;
@@ -151,6 +264,25 @@ export function xpIntoLevel(xp = 0) {
   }
   const needed = level * 500;
   return { current: remaining, needed, percent: Math.min(100, Math.round((remaining / needed) * 100)) };
+}
+
+function laterDate(a, b) {
+  const values = [a, b].filter(Boolean).sort();
+  return values.length ? values[values.length - 1] : null;
+}
+
+export function mergeRetention(a = {}, b = {}) {
+  const left = { ...EMPTY_PLAYER.retention, ...(a || {}) };
+  const right = { ...EMPTY_PLAYER.retention, ...(b || {}) };
+  return {
+    shields: Math.max(Number(left.shields || 0), Number(right.shields || 0)),
+    shieldWeek: laterDate(left.shieldWeek, right.shieldWeek),
+    shieldUsedDate: laterDate(left.shieldUsedDate, right.shieldUsedDate),
+    day2BonusFor: laterDate(left.day2BonusFor, right.day2BonusFor),
+    day2BonusClaimed: Boolean(left.day2BonusClaimed || right.day2BonusClaimed),
+    reviewLastAsked: laterDate(left.reviewLastAsked, right.reviewLastAsked),
+    reviewSnoozedUntil: laterDate(left.reviewSnoozedUntil, right.reviewSnoozedUntil),
+  };
 }
 
 function mergeStats(raw = {}) {
@@ -177,6 +309,7 @@ export function loadPlayer() {
       ...freshPlayer(),
       ...raw,
       settings: { ...EMPTY_PLAYER.settings, ...(raw.settings || {}) },
+      retention: { ...EMPTY_PLAYER.retention, ...(raw.retention || {}) },
       unlocked: Array.isArray(raw.unlocked) ? raw.unlocked : [],
       activeDates: Array.isArray(raw.activeDates) ? raw.activeDates : [],
       stats: mergeStats(raw.stats),
@@ -229,6 +362,7 @@ export function mergePlayerProgress(local, cloud) {
     wins: Math.max(Number(a.wins || 0), Number(b.wins || 0)),
     unlocked: [...new Set([...(a.unlocked || []), ...(b.unlocked || [])])],
     settings: { comfortMode: Boolean(a.settings?.comfortMode || b.settings?.comfortMode) },
+    retention: mergeRetention(a.retention, b.retention),
     stats: {
       block: { plays: statHigh(a.stats.block, b.stats.block, "plays"), best: statHigh(a.stats.block, b.stats.block, "best") },
       "2048": { plays: statHigh(a.stats["2048"], b.stats["2048"], "plays"), best: statHigh(a.stats["2048"], b.stats["2048"], "best"), maxTile: statHigh(a.stats["2048"], b.stats["2048"], "maxTile") },
@@ -319,6 +453,12 @@ const SKILL_GAMES = {
 function pickWorkoutGames(date, player) {
   const seed = hashString(date);
   const selected = [];
+  const theme = dailyTheme(date);
+  if (theme) {
+    for (const game of theme.games) {
+      if (!selected.includes(game) && selected.length < 5) selected.push(game);
+    }
+  }
   const skills = weakestSkills(player);
   for (let i = 0; i < skills.length && selected.length < 5; i += 1) {
     const pool = SKILL_GAMES[skills[i].key] || [];
@@ -333,37 +473,49 @@ function pickWorkoutGames(date, player) {
   return selected;
 }
 
-function fallbackFor(game, player) {
+function fallbackFor(game, player, date) {
+  const copy = pickCopy(game, date);
+  const gentle = isFirstSessionPlayer(player);
+  const level = gameLevelFor(player, game);
+  // Per-game level visibly raises the bar: up to +45% on score targets.
+  const levelFactor = 1 + Math.min(0.45, Math.max(0, level - 1) * 0.06);
+  const band = (raw, min, max) => {
+    const scaled = raw * levelFactor * (gentle ? 0.6 : 1);
+    return Math.max(min, Math.min(max, Math.round(scaled / 50) * 50));
+  };
   if (game === "block") {
     const best = Number(player.stats?.block?.best || 0);
-    const target = Math.max(300, Math.min(1400, Math.round((best ? best * 0.72 : 450) / 50) * 50));
-    return { game, title: "Build the Glow", subtitle: "Clear clean lines and keep the board breathing.", metric: "score", target };
+    const target = band(best ? best * 0.72 : 450, 250, 1600);
+    return { game, title: copy.title, subtitle: copy.subtitle, metric: "score", target };
   }
   if (game === "2048") {
     const max = Number(player.stats?.["2048"]?.maxTile || 0);
-    const target = max >= 512 ? 1024 : max >= 256 ? 512 : max >= 128 ? 256 : 128;
-    return { game, title: "Merge Momentum", subtitle: "Think two moves ahead and grow one luminous tile.", metric: "maxTile", target };
+    let target = max >= 512 ? 1024 : max >= 256 ? 512 : max >= 128 ? 256 : 128;
+    if (!gentle && level >= 6 && target < 512) target = 512;
+    return { game, title: copy.title, subtitle: copy.subtitle, metric: "maxTile", target };
   }
   if (game === "memory") {
     const best = Number(player.stats?.memory?.bestMoves || 0);
-    const target = best ? Math.max(12, Math.min(24, best + 2)) : 20;
-    return { game, title: "Perfect Recall", subtitle: "Find every pair with a calm, efficient run.", metric: "maxMoves", target };
+    let target = best ? Math.max(12, Math.min(24, best + 2)) : 20;
+    // Higher level = fewer allowed moves; first session gets the friendliest cap.
+    target = gentle ? 24 : Math.max(12, target - Math.floor(Math.max(0, level - 1) / 3));
+    return { game, title: copy.title, subtitle: copy.subtitle, metric: "maxMoves", target };
   }
   if (game === "quiz") {
     const best = Number(player.stats?.quiz?.best || 0);
-    const target = Math.max(350, Math.min(850, Math.round((best ? best * 0.72 : 500) / 50) * 50));
-    return { game, title: "Knowledge Spark", subtitle: "Stack correct answers and finish with a strong score.", metric: "score", target };
+    const target = band(best ? best * 0.72 : 500, 350, 850);
+    return { game, title: copy.title, subtitle: copy.subtitle, metric: "score", target };
   }
   const config = {
-    focus: { title: "Stay Locked In", subtitle: "Ignore the word and tap the color you actually see.", base: 650, max: 1500 },
-    speed: { title: "Quick Signal", subtitle: "React cleanly when the light changes — no guessing.", base: 650, max: 1200 },
-    math: { title: "Number Rhythm", subtitle: "Solve a short run of mental math with steady accuracy.", base: 700, max: 1600 },
-    word: { title: "Word Spark", subtitle: "Unscramble each clue and keep your language streak alive.", base: 600, max: 1400 },
-    tiles: { title: "Tile Calm", subtitle: "Clear large matching tiles with a relaxed, deliberate pace.", base: 600, max: 1800 },
+    focus: { base: 650, max: 1500 },
+    speed: { base: 650, max: 1200 },
+    math: { base: 700, max: 1600 },
+    word: { base: 600, max: 1400 },
+    tiles: { base: 600, max: 1800 },
   }[game];
   const best = Number(player.stats?.[game]?.best || 0);
-  const target = Math.max(300, Math.min(config.max, Math.round((best ? best * 0.75 : config.base) / 50) * 50));
-  return { game, title: config.title, subtitle: config.subtitle, metric: "score", target };
+  const target = band(best ? best * 0.75 : config.base, 300, config.max);
+  return { game, title: copy.title, subtitle: copy.subtitle, metric: "score", target };
 }
 
 function rewardFor(game) {
@@ -373,7 +525,7 @@ function rewardFor(game) {
 
 export function buildFallbackChallenges(date, player = EMPTY_PLAYER) {
   return pickWorkoutGames(date, player).map((game, index) => ({
-    ...fallbackFor(game, player),
+    ...fallbackFor(game, player, date),
     ...rewardFor(game),
     id: `${date}-${game}-${index + 1}`,
   }));

@@ -1,10 +1,13 @@
 import { Check, ChevronRight } from "lucide-react";
 import GameAvatar from "@/components/lumina/GameAvatar";
-import { GAME_META, formatGoal } from "@/lib/playerProgress";
+import { usePlayer } from "@/context/PlayerContext";
+import { GAME_META, formatGoal, gameLevelFor } from "@/lib/playerProgress";
 import { gameTheme } from "@/lib/gameThemes";
 
 export default function ChallengeCard({ challenge, completed, onPlay, index = 0 }) {
   const theme = gameTheme(challenge.game);
+  const { player } = usePlayer();
+  const level = gameLevelFor(player, challenge.game);
   return (
     <button onClick={onPlay} className={`skill-world ${theme.world} group relative w-full overflow-hidden rounded-[24px] p-4 text-left transition active:scale-[.985] ${completed ? "opacity-80" : ""}`}>
       <div className="relative z-10 flex items-center gap-4">
@@ -19,7 +22,8 @@ export default function ChallengeCard({ challenge, completed, onPlay, index = 0 
           <h3 className="mt-1 truncate text-lg font-black text-white">{challenge.title}</h3>
           <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-white/70">{challenge.subtitle}</p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="rounded-xl border border-white/20 bg-black/20 px-2.5 py-1 text-[10px] font-bold text-white">{formatGoal(challenge)}</span>
+            <span className="tnum rounded-xl border border-white/20 bg-black/20 px-2.5 py-1 font-display text-[11px] font-bold text-white">{formatGoal(challenge)}</span>
+            <span className="tnum rounded-xl border border-white/20 bg-black/20 px-2.5 py-1 font-display text-[11px] font-bold text-white">{GAME_META[challenge.game]?.name || challenge.game} · Lv {level}</span>
             <span className="text-[10px] font-bold text-white/60">+{challenge.rewardXp} XP · +{challenge.rewardLumens} Lumens</span>
           </div>
         </div>

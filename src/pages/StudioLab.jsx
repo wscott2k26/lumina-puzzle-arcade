@@ -25,7 +25,7 @@ export default function StudioLab() {
         <header>
           <p className="text-[10px] font-black uppercase tracking-[.24em] text-[#86d3ed]/70">Skill lab</p>
           <h1 className="mt-1 text-3xl font-black tracking-tight text-white">{STUDIO_DRILLS.length} short games</h1>
-          <p className="mt-2 text-sm leading-5 text-white/45">Peak-style micro workouts. One skill, one minute, a new color world each time.</p>
+          <p className="mt-2 text-sm leading-5 text-white/45">Micro workouts. One skill, one minute, a new color world each time.</p>
         </header>
         {Object.keys(LABELS).map((skill) => (
           <section key={skill} className="mt-6">
