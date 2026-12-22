@@ -785,7 +785,881 @@ const CONSTRUCTION_ART = {
   "b-her": (p) => <Her {...p} accessory="hardhat" />,
 };
 
-export const OBJECT_ART = { ...GARDEN_ART, ...CITY_ART, ...COUNTRY_ART, ...GYM_ART, ...OFFICE_ART, ...CONSTRUCTION_ART };
+// ------------------------------------------- art overhaul additions
+// Second wave of objects (art overhaul, Dec 22): every piece drawn
+// to the approved painterly standard inside the vector system —
+// multi-tone shading, a lit side and a shadow side, highlights,
+// contact shadows, and little composed details (a bird on the
+// birdbath, steam over the pie) that make scenes feel lived-in.
+const GARDEN_ART2 = {
+  "g-fountain": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="18" rx="17" ry="3.4" fill="rgba(0,0,0,.28)" />
+    <path d="M-16 12 a16 7 0 0 0 32 0 l-2.4 5 a5 3.4 0 0 1 -4.8 2.4 H-8.8 A5 3.4 0 0 1 -13.6 17 Z" fill={a} />
+    <path d="M-16 12 a16 7 0 0 0 32 0 a16 5.4 0 0 1 -32 0 Z" fill={b} />
+    <ellipse cx="0" cy="12" rx="13" ry="4.4" fill={c} opacity=".85" />
+    <rect x="-2.6" y="-2" width="5.2" height="12" fill={a} />
+    <path d="M-8 -2 a8 5 0 0 0 16 0 l-1.6 3.4 a3.4 2.2 0 0 1 -3 1.6 h-6.8 A3.4 2.2 0 0 1 -6.4 1 Z" fill={a} stroke={b} strokeWidth="1.2" />
+    <rect x="-1.6" y="-12" width="3.2" height="9" fill={a} />
+    <circle cx="0" cy="-13.4" r="2.6" fill={b} />
+    <path d="M0 -10 q-6 2 -7.4 8 M0 -10 q6 2 7.4 8 M0 -10 v10" stroke={c} strokeWidth="1.5" fill="none" opacity=".9" strokeLinecap="round" />
+    <path d="M-11 4 q-2 5 0 8 M11 4 q2 5 0 8" stroke={c} strokeWidth="1.3" fill="none" opacity=".65" strokeLinecap="round" />
+  </g>),
+  "g-bench": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="18.4" rx="17" ry="2.6" fill="rgba(0,0,0,.28)" />
+    <path d="M-16 -10 h32 M-16 -3.4 h32 M-16 3.2 h32" stroke={a} strokeWidth="3.6" strokeLinecap="round" />
+    <path d="M-17 9.4 h34" stroke={a} strokeWidth="4" strokeLinecap="round" />
+    <path d="M-15 -13 v22 M15 -13 v22" stroke={b} strokeWidth="2.6" />
+    <path d="M-17 6.4 q-3 3 0 6 M17 6.4 q3 3 0 6" stroke={b} strokeWidth="2.2" fill="none" />
+    <path d="M-13 13.4 L-15 18.4 M13 13.4 L15 18.4" stroke={b} strokeWidth="2.6" strokeLinecap="round" />
+    <path d="M-6 -13.4 a5 4 0 0 1 4 -3.4 a5 4 0 0 1 6 2 a5 4 0 0 1 -2 5.4 a6 4.4 0 0 1 -8 -3 Z" fill={c} opacity=".9" />
+  </g>),
+  "g-topiary": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="18.4" rx="11" ry="2.4" fill="rgba(0,0,0,.26)" />
+    <circle cx="0" cy="-8" r="10.4" fill={a} />
+    <circle cx="-3.4" cy="-11" r="6.4" fill={b} opacity=".38" />
+    <circle cx="4" cy="-4" r="5.4" fill="#052e16" opacity=".28" />
+    <circle cx="-6" cy="-6" r="1.7" fill={c} /><circle cx="5.4" cy="-12" r="1.7" fill={c} /><circle cx="2" cy="-1.4" r="1.5" fill={c} />
+    <rect x="-1.6" y="1" width="3.2" height="6" fill="#713f12" />
+    <path d="M-9 7 h18 l-2.4 9.4 a3 3 0 0 1 -3 2.2 H-3.6 A3 3 0 0 1 -6.6 16.4 Z" fill="#b45309" />
+    <rect x="-10" y="4.6" width="20" height="3.4" rx="1.6" fill="#92400e" />
+  </g>),
+  "g-birdbath": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="18.4" rx="10" ry="2.2" fill="rgba(0,0,0,.26)" />
+    <path d="M-13 -6 a13 6 0 0 0 26 0 l-2 3.4 a4 2.6 0 0 1 -3.4 1.6 H-7.6 A4 2.6 0 0 1 -11 -2.6 Z" fill={a} />
+    <ellipse cx="0" cy="-6" rx="10.4" ry="3.6" fill={c} />
+    <ellipse cx="-2" cy="-6.4" rx="5" ry="1.6" fill="#e0f2fe" opacity=".8" />
+    <path d="M-2.4 -1 v10 M-5 18.4 h10 M-3 9.4 h6" stroke={b} strokeWidth="2.6" strokeLinecap="round" />
+    <g transform="translate(6.4 -11)"><ellipse cx="0" cy="0" rx="3.4" ry="2.6" fill={b} /><circle cx="2.8" cy="-1.6" r="1.7" fill={b} /><path d="M4.2 -1.4 l2 .8 -2 .8 Z" fill="#f59e0b" /><path d="M-3 -0.4 q-2.4 -1.6 -2 -3.6" stroke={b} strokeWidth="1.2" fill="none" /></g>
+  </g>),
+  "g-sundial": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="18.4" rx="10" ry="2.2" fill="rgba(0,0,0,.26)" />
+    <path d="M-4 18.4 L-2.6 2 h5.2 L4 18.4 Z" fill={a} />
+    <path d="M-7 18.4 h14" stroke={b} strokeWidth="2.6" strokeLinecap="round" />
+    <circle cx="0" cy="0" r="10.6" fill={a} stroke={b} strokeWidth="1.6" />
+    <circle cx="0" cy="0" r="7.6" fill={c} opacity=".35" />
+    <path d="M0 0 L0 -8.6 L5.4 0 Z" fill={b} />
+    <path d="M-6 -4.4 l1.8 1.4 M6 -4.4 l-1.8 1.4 M-7.4 2 h2.4 M7.4 2 H5" stroke={b} strokeWidth="1.2" strokeLinecap="round" />
+    <circle cx="0" cy="0" r="1.4" fill={b} />
+  </g>),
+  "g-frog": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="15" rx="13" ry="4.4" fill="#166534" />
+    <path d="M-11 13.4 q-1 -8 4 -10.4 M11 13.4 q1 -8 -4 -10.4" stroke="#14532d" strokeWidth="2" fill="none" />
+    <path d="M-11 14 a11 10 0 0 1 22 0 q0 4 -5 4 h-12 q-5 0 -5 -4 Z" fill={a} />
+    <ellipse cx="0" cy="10" rx="6.4" ry="5" fill={c} opacity=".8" />
+    <circle cx="-5.4" cy="-4.4" r="3.2" fill={a} /><circle cx="5.4" cy="-4.4" r="3.2" fill={a} />
+    <circle cx="-5.4" cy="-4.8" r="1.7" fill="#fef9c3" /><circle cx="5.4" cy="-4.8" r="1.7" fill="#fef9c3" />
+    <circle cx="-5.4" cy="-4.8" r=".9" fill="#1c2a1e" /><circle cx="5.4" cy="-4.8" r=".9" fill="#1c2a1e" />
+    <path d="M-4.4 4.4 q4.4 2.6 8.8 0" stroke={b} strokeWidth="1.5" fill="none" strokeLinecap="round" />
+    <path d="M-12 15.4 q-2 2 .4 2.8 M12 15.4 q2 2 -.4 2.8" stroke={b} strokeWidth="1.8" fill="none" strokeLinecap="round" />
+  </g>),
+  "g-hedgehog": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17" rx="13" ry="2.4" fill="rgba(0,0,0,.26)" />
+    <path d="M-13 15 a13 11 0 0 1 24 -3 l1 3 Z" fill={a} />
+    <path d="M-9 6 l-2.4 -2 M-4 3.4 L-5.4 0 M2 2.4 L2 -1.4 M7.4 4 L9.4 1 M-11 10 l-2.6 -1 M10 9 l2.6 -1.4" stroke={b} strokeWidth="1.7" strokeLinecap="round" />
+    <ellipse cx="11.4" cy="10.4" rx="4.6" ry="4" fill={c} />
+    <circle cx="14.6" cy="9.4" r="1.2" fill="#1c1917" />
+    <circle cx="10.4" cy="7.4" r=".9" fill="#1c1917" />
+    <path d="M-6 17.4 v1.6 M4 17.4 v1.6" stroke={b} strokeWidth="1.8" strokeLinecap="round" />
+    <circle cx="-4" cy="-1" r="2.2" fill="#e11d48" /><path d="M-4 -3 q1 -2 2.4 -2" stroke="#166534" strokeWidth="1.2" fill="none" />
+  </g>),
+  "g-trellis": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="18.6" rx="13" ry="2.2" fill="rgba(0,0,0,.24)" />
+    <path d="M-11 18 V-6 a11 9 0 0 1 22 0 V18" fill="none" stroke={a} strokeWidth="2.6" />
+    <path d="M-11 -1 h22 M-11 6.4 h22 M-11 13 h22 M-5.4 -9.4 V18 M5.4 -9.4 V18" stroke={a} strokeWidth="1.4" opacity=".75" />
+    <path d="M-11 16 q6 -10 2 -18 M11 18 q-7 -8 -4 -17 M-9 8 q8 -4 12 -12" stroke="#166534" strokeWidth="2" fill="none" strokeLinecap="round" />
+    <circle cx="-8" cy="2" r="2.6" fill={c} /><circle cx="7" cy="-4" r="2.9" fill={c} /><circle cx="-2" cy="-9" r="2.3" fill={c} /><circle cx="9.4" cy="9" r="2.2" fill={c} />
+    <circle cx="-8" cy="2" r="1" fill="#fde68a" /><circle cx="7" cy="-4" r="1.1" fill="#fde68a" /><circle cx="-2" cy="-9" r=".9" fill="#fde68a" />
+    <circle cx="-5" cy="12" r="1.7" fill="#4ade80" /><circle cx="4" cy="14" r="1.7" fill="#4ade80" />
+  </g>),
+  "g-globe": ({ a, b, c }) => (<g>
+    <defs><radialGradient id="gzg" cx="35%" cy="30%" r="80%"><stop offset="0%" stopColor="#ffffff" stopOpacity=".95" /><stop offset="35%" stopColor="#ffffff" stopOpacity=".25" /><stop offset="100%" stopColor="#000000" stopOpacity=".22" /></radialGradient></defs>
+    <ellipse cx="0" cy="18.4" rx="9" ry="2.2" fill="rgba(0,0,0,.26)" />
+    <path d="M-3 18.4 L-1.4 6 h2.8 L3 18.4 Z" fill={b} />
+    <path d="M-6.4 18.4 h12.8" stroke={b} strokeWidth="2.4" strokeLinecap="round" />
+    <circle cx="0" cy="-4" r="10.4" fill={a} />
+    <circle cx="0" cy="-4" r="10.4" fill="url(#gzg)" />
+    <ellipse cx="-3.6" cy="-8.4" rx="3" ry="1.8" fill="#ffffff" opacity=".85" transform="rotate(-24 -3.6 -8.4)" />
+    <circle cx="4.4" cy="1" r="1.6" fill={c} opacity=".9" />
+  </g>),
+  "g-bee": ({ a, b, c }) => (<g>
+    <ellipse cx="-3" cy="-6" rx="6" ry="4" fill={c} opacity=".75" transform="rotate(-28 -3 -6)" />
+    <ellipse cx="4" cy="-6.4" rx="5" ry="3.4" fill={c} opacity=".6" transform="rotate(24 4 -6.4)" />
+    <ellipse cx="0" cy="2" rx="9.4" ry="7" fill={a} />
+    <path d="M-3.4 -4.2 v12 M2.6 -4.8 v13.4" stroke={b} strokeWidth="3" />
+    <circle cx="9" cy="0" r="2.6" fill={b} />
+    <path d="M-9 3.4 l-3 1.4 3 1.6" fill={b} />
+    <path d="M-2 9.4 q-1 3 1 4.4 M3 9.4 q0 3 2 4" stroke={b} strokeWidth="1.2" fill="none" strokeLinecap="round" />
+  </g>),
+  "g-dragonfly": ({ a, b, c }) => (<g>
+    <ellipse cx="-8" cy="-4" rx="8.4" ry="3" fill={c} opacity=".65" transform="rotate(-32 -8 -4)" />
+    <ellipse cx="8" cy="-4" rx="8.4" ry="3" fill={c} opacity=".65" transform="rotate(32 8 -4)" />
+    <ellipse cx="-7" cy="3.4" rx="6.4" ry="2.4" fill={c} opacity=".5" transform="rotate(28 -7 3.4)" />
+    <ellipse cx="7" cy="3.4" rx="6.4" ry="2.4" fill={c} opacity=".5" transform="rotate(-28 7 3.4)" />
+    <path d="M0 -6 q2.4 8 0 20 q-2.4 -12 0 -20 Z" fill={a} />
+    <path d="M0 -1 h.1 M0 4 h.1 M0 9 h.1" stroke={b} strokeWidth="2.6" strokeLinecap="round" />
+    <circle cx="-1.8" cy="-7" r="2" fill={b} /><circle cx="1.8" cy="-7" r="2" fill={b} />
+    <circle cx="-1.8" cy="-7.6" r=".7" fill="#ecfeff" /><circle cx="1.8" cy="-7.6" r=".7" fill="#ecfeff" />
+  </g>),
+  "g-windchime": ({ a, b, c }) => (<g>
+    <path d="M-11 -14 h22" stroke={b} strokeWidth="2.2" strokeLinecap="round" />
+    <path d="M0 -14 v-4" stroke={b} strokeWidth="1.6" />
+    <circle cx="0" cy="-19" r="1.8" fill={b} />
+    <path d="M-8 -14 v3 M-3 -14 v3 M3 -14 v3 M8 -14 v3" stroke={b} strokeWidth="1" />
+    <rect x="-9.6" y="-11" width="3.2" height="13" rx="1.6" fill={a} />
+    <rect x="-4.6" y="-11" width="3.2" height="17" rx="1.6" fill={a} />
+    <rect x="0.4" y="-11" width="3.2" height="15" rx="1.6" fill={a} />
+    <rect x="5.4" y="-11" width="3.2" height="11" rx="1.6" fill={a} />
+    <path d="M0 6 v4" stroke={b} strokeWidth="1.2" />
+    <path d="M0 10 l3.4 6 h-6.8 Z" fill={c} />
+    <circle cx="-8" cy="-4" r="1" fill="#ffffff" opacity=".8" /><circle cx="2" cy="-2" r="1" fill="#ffffff" opacity=".8" />
+  </g>),
+  "g-barrel": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="18" rx="12" ry="2.4" fill="rgba(0,0,0,.26)" />
+    <path d="M-10 -6 h20 q2 12 0 24 h-20 q-2 -12 0 -24 Z" fill={a} />
+    <path d="M-10.6 -1 h21.2 M-10.6 11 h21.2" stroke={b} strokeWidth="2.4" />
+    <path d="M-4 -6 v24 M4 -6 v24" stroke={b} strokeWidth="1.2" opacity=".55" />
+    <ellipse cx="0" cy="-6" rx="10" ry="2.6" fill="#3f6212" />
+    <circle cx="-5" cy="-8.4" r="2.8" fill={c} /><circle cx="1" cy="-10" r="3.2" fill={c} /><circle cx="6.4" cy="-8" r="2.5" fill={c} />
+    <circle cx="-5" cy="-8.4" r="1.1" fill="#fde68a" /><circle cx="1" cy="-10" r="1.2" fill="#fde68a" />
+    <path d="M-9 -4 q-3 -4 -6 -4 M9 -4 q3 -4 6 -4" stroke="#166534" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+  </g>),
+  "g-moonflower": ({ a, b, c }) => (<g>
+    <path d="M0 18 q-1 -12 -6 -18 M0 18 q1 -13 5 -19 M0 18 q0 -8 0 -13" stroke="#166534" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+    <path d="M-10 17 q5 -4 9 -1 q-4 4 -9 1 Z M2 17 q5 -4 9 -1 q-4 4 -9 1 Z" fill="#15803d" />
+    <g transform="translate(-6 -2)"><path d="M0 4 L-4.4 -3.4 a5 6 0 0 1 8.8 0 Z" fill={a} /><path d="M0 4 v-6" stroke={b} strokeWidth="1.2" /><circle cx="0" cy="3.4" r="1.6" fill={c} /></g>
+    <g transform="translate(5.4 -4) scale(1.15)"><path d="M0 4 L-4.4 -3.4 a5 6 0 0 1 8.8 0 Z" fill={a} /><path d="M0 4 v-6" stroke={b} strokeWidth="1.2" /><circle cx="0" cy="3.4" r="1.6" fill={c} /></g>
+    <g transform="translate(0 -8) scale(.8)"><path d="M0 4 L-4.4 -3.4 a5 6 0 0 1 8.8 0 Z" fill={a} /><circle cx="0" cy="3.4" r="1.6" fill={c} /></g>
+    <circle cx="-9" cy="-8" r="1.3" fill={b} opacity=".8" />
+  </g>),
+};
+
+const CITY_ART2 = {
+  "c-menu": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17.6" rx="12" ry="2.2" fill="rgba(0,0,0,.26)" />
+    <path d="M0 -14 L11 16.4 h-5.4 L0 -6 L-5.6 16.4 H-11 Z" fill={a} />
+    <path d="M0 -14 L11 16.4 h-5.4 L0 -6 Z" fill={b} opacity=".45" />
+    <rect x="-6.4" y="-11" width="12.8" height="17" rx="1.4" fill={c} transform="rotate(0)" />
+    <path d="M-4 -6.4 h8 M-4 -3 h8 M-4 .4 h5.4" stroke={a} strokeWidth="1.4" strokeLinecap="round" />
+    <path d="M0 -9.6 l1 2 2.2.3 -1.6 1.5.4 2.2 -2 -1 -2 1 .4 -2.2 -1.6 -1.5 2.2 -.3 Z" fill="#d97706" transform="translate(0 1.4) scale(.8)" />
+  </g>),
+  "c-macaron": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="16.4" rx="13" ry="2.6" fill="rgba(0,0,0,.14)" />
+    <path d="M-13 8.4 h26" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" />
+    <path d="M0 8.4 v6 M-6 16.4 h12" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" />
+    <path d="M0 -12 a5 4 0 0 1 4 6.4 h-8 a5 4 0 0 1 4 -6.4 Z" fill="#f8fafc" opacity=".55" />
+    <g><ellipse cx="-6.4" cy="3.4" rx="5" ry="3.6" fill={a} /><path d="M-11 3.4 h10" stroke="#fff" strokeWidth="1.3" strokeDasharray="2 1.8" /></g>
+    <g><ellipse cx="6" cy="3.4" rx="5" ry="3.6" fill={b} /><path d="M1.4 3.4 h9.2" stroke="#fff" strokeWidth="1.3" strokeDasharray="2 1.8" /></g>
+    <g><ellipse cx="0" cy="-3.4" rx="5.2" ry="3.8" fill={c} /><path d="M-4.8 -3.4 h9.6" stroke="#fff" strokeWidth="1.3" strokeDasharray="2 1.8" /></g>
+    <circle cx="0" cy="-9.4" r="2" fill="#e11d48" /><path d="M0 -11 q1.4 -2 3 -2" stroke="#166534" strokeWidth="1.1" fill="none" />
+  </g>),
+  "c-planter": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17.6" rx="13" ry="2.4" fill="rgba(0,0,0,.26)" />
+    <circle cx="0" cy="-6" r="9.6" fill={c} />
+    <circle cx="-3.4" cy="-9.4" r="5.4" fill="#4ade80" opacity=".5" />
+    <circle cx="4.4" cy="-2" r="4.4" fill="#052e16" opacity=".3" />
+    <path d="M-13 2.4 h26 l-2.4 13 a3 3 0 0 1 -3 2.4 H-7.6 A3 3 0 0 1 -10.6 15.4 Z" fill={a} />
+    <path d="M-13 2.4 h26" stroke={b} strokeWidth="2.4" />
+    <path d="M-8 8.4 h16" stroke={b} strokeWidth="1.4" opacity=".6" />
+    <circle cx="-6" cy="-8" r="1.6" fill="#fda4af" /><circle cx="6.4" cy="-10" r="1.6" fill="#fda4af" />
+  </g>),
+  "c-bench": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="18.4" rx="17" ry="2.6" fill="rgba(0,0,0,.28)" />
+    <path d="M-16 -11 h32 M-16 -4.6 h32" stroke={a} strokeWidth="3.4" strokeLinecap="round" />
+    <path d="M-17 8.6 h34" stroke={a} strokeWidth="4" strokeLinecap="round" />
+    <path d="M-14 -13.4 v9 M14 -13.4 v9" stroke={c} strokeWidth="2.4" />
+    <path d="M-16 5.4 q-3.4 3.4 -1 7.4 M16 5.4 q3.4 3.4 1 7.4" stroke={c} strokeWidth="2.2" fill="none" />
+    <path d="M-12 12.6 L-14 18.4 M12 12.6 L14 18.4" stroke={c} strokeWidth="2.6" strokeLinecap="round" />
+    <path d="M-16 -11 h32" stroke={b} strokeWidth="1.2" opacity=".5" strokeLinecap="round" />
+  </g>),
+  "c-mailbox": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="18.4" rx="9" ry="2.2" fill="rgba(0,0,0,.26)" />
+    <rect x="-2" y="2" width="4" height="15" fill="#57534e" />
+    <path d="M-12 -2 a12 10 0 0 1 24 0 v8 a2.4 2.4 0 0 1 -2.4 2.4 H-9.6 A2.4 2.4 0 0 1 -12 6 Z" fill={a} />
+    <path d="M-12 -2 a12 10 0 0 1 24 0" fill="none" stroke={b} strokeWidth="1.8" />
+    <rect x="-12" y="1" width="24" height="2.4" fill={b} opacity=".6" />
+    <circle cx="7.4" cy="4" r="1.6" fill={c} />
+    <path d="M9 -12 v7" stroke={b} strokeWidth="2" strokeLinecap="round" />
+    <path d="M9 -12 h6.4 v4.4 H9 Z" fill="#dc2626" />
+    <path d="M-8 -4.4 q2 -3.4 5 -4" stroke="#ffffff" strokeWidth="1.6" fill="none" opacity=".6" strokeLinecap="round" />
+  </g>),
+  "c-hydrant": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17.6" rx="10" ry="2.4" fill="rgba(0,0,0,.26)" />
+    <path d="M-5.4 -6 h10.8 v20 a2.4 2.4 0 0 1 -2.4 2.4 h-6 A2.4 2.4 0 0 1 -5.4 14 Z" fill={a} />
+    <path d="M-5.4 -6 a5.4 4.6 0 0 1 10.8 0 Z" fill={a} stroke={b} strokeWidth="1.2" />
+    <rect x="-1.8" y="-12.4" width="3.6" height="4" rx="1.6" fill={b} />
+    <circle cx="0" cy="-13.4" r="1.8" fill={c} />
+    <circle cx="-8" cy="2" r="3.4" fill={b} /><circle cx="8" cy="2" r="3.4" fill={b} />
+    <circle cx="-8" cy="2" r="1.4" fill={c} /><circle cx="8" cy="2" r="1.4" fill={c} />
+    <path d="M-6.4 16.4 h12.8" stroke={b} strokeWidth="2.4" strokeLinecap="round" />
+    <path d="M-3 -2 v12" stroke="#ffffff" strokeWidth="1.6" opacity=".45" strokeLinecap="round" />
+  </g>),
+  "c-taxi": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="15.4" rx="19" ry="2.8" fill="rgba(0,0,0,.28)" />
+    <path d="M-18 10.4 v-4.8 a4 4 0 0 1 3.4 -3.9 l4.6 -1 A10 8 0 0 1 -2 -6.4 h6 a10 8 0 0 1 8 7.1 l4.4 1 a4 4 0 0 1 3.4 3.9 v4.8 a2.6 2.6 0 0 1 -2.6 2.6 H-15.4 A2.6 2.6 0 0 1 -18 10.4 Z" fill={a} />
+    <path d="M-8.4 0.4 A8 6.4 0 0 1 -2 -5 h1.4 V0.4 Z M3.4 -5 H5 a8 6.4 0 0 1 6.4 5.4 H3.4 Z" fill="#bae6fd" />
+    <path d="M-18 6.4 h36" stroke={c} strokeWidth="2.2" strokeDasharray="4 3" />
+    <rect x="-4.4" y="-11.4" width="8.8" height="4" rx="1.4" fill={c} />
+    <path d="M-2.4 -9.4 h4.8" stroke={b} strokeWidth="1.6" strokeLinecap="round" />
+    <circle cx="-11" cy="13" r="4.6" fill={b} /><circle cx="11" cy="13" r="4.6" fill={b} />
+    <circle cx="-11" cy="13" r="2" fill="#cbd5e1" /><circle cx="11" cy="13" r="2" fill="#cbd5e1" />
+    <circle cx="-16.4" cy="3.4" r="1.7" fill="#fef9c3" /><circle cx="16.4" cy="3.4" r="1.7" fill="#fee2e2" />
+  </g>),
+  "c-guitar": ({ a, b, c }) => (<g>
+    <ellipse cx="-2" cy="17" rx="12" ry="2.4" fill="rgba(0,0,0,.24)" />
+    <g transform="rotate(18)">
+      <path d="M-2 16 a7.4 6.8 0 1 1 .1 0 M-4.4 4.4 a5.6 5.2 0 1 1 .1 0" fill={a} transform="translate(0 2)" />
+      <ellipse cx="-3" cy="13" rx="7.6" ry="6.6" fill={a} />
+      <ellipse cx="-4.6" cy="6.4" rx="5.4" ry="4.8" fill={a} />
+      <circle cx="-3.8" cy="9.4" r="2.8" fill="#290f02" />
+      <path d="M-1.4 3.4 L7.4 -12.4" stroke={b} strokeWidth="3" strokeLinecap="round" />
+      <path d="M5.4 -14.4 h6 l1 3.4 h-6 Z" fill={b} />
+      <path d="M-2.8 4 L6 -11 M-4.4 4.8 L4.4 -10.2" stroke={c} strokeWidth=".8" opacity=".8" />
+      <path d="M-6.4 13.4 h6.8" stroke={c} strokeWidth="1.4" />
+    </g>
+  </g>),
+  "c-dog": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17.4" rx="13" ry="2.4" fill="rgba(0,0,0,.26)" />
+    <path d="M-12 6 q-6 -2 -5 -9" stroke={a} strokeWidth="3.2" fill="none" strokeLinecap="round" />
+    <rect x="-11" y="0" width="21" height="10" rx="5" fill={a} />
+    <circle cx="13" cy="-2" r="6.8" fill={a} />
+    <path d="M9 -7.6 q-3 -4 -6.4 -3 q1 4 3.6 5.4 Z" fill={b} />
+    <path d="M16.4 -8 q3 -2.4 5 0 q-.6 3 -3.4 3.4 Z" fill={b} />
+    <circle cx="15" cy="-3" r="1.2" fill="#1c2a1e" />
+    <circle cx="19.4" cy="0.4" r="1.7" fill="#1c2a1e" />
+    <path d="M-7 10 v6 M6 10 v6" stroke={a} strokeWidth="3.4" strokeLinecap="round" />
+    <path d="M7.4 1.4 l4.4 2 -1 3.4 -4.6 -2 Z" fill={c} />
+  </g>),
+  "c-cart": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17.4" rx="16" ry="2.6" fill="rgba(0,0,0,.26)" />
+    <path d="M0 -4 V-13" stroke={c} strokeWidth="2" />
+    <path d="M-15 -12.4 a15 6 0 0 1 30 0 Z" fill={a} />
+    <path d="M-15 -12.4 a15 6 0 0 1 7.5 -5.2 V-12.4 Z M0 -17.6 a15 6 0 0 1 7.5 5.2 H0 Z" fill={b} opacity=".85" />
+    <rect x="-13" y="-3" width="26" height="13" rx="1.6" fill={c} />
+    <rect x="-13" y="-3" width="26" height="3" fill={b} opacity=".5" />
+    <rect x="-9" y="2" width="4.6" height="6" fill="#f59e0b" /><rect x="-2.4" y="2" width="4.6" height="6" fill="#dc2626" /><rect x="4.2" y="2" width="4.6" height="6" fill="#38bdf8" />
+    <circle cx="-8" cy="14.4" r="3.6" fill="#1f2937" /><circle cx="9" cy="14.4" r="3.6" fill="#1f2937" />
+    <path d="M13 4.4 h5" stroke={c} strokeWidth="2.2" strokeLinecap="round" />
+  </g>),
+  "c-stringlights": ({ a, b, c }) => (<g>
+    <path d="M-19 -8 Q0 4 19 -8" stroke="#1f2937" strokeWidth="1.4" fill="none" />
+    {[-14, -7, 0, 7, 14].map((x, i) => {
+      const y = -8 + (1 - Math.pow(x / 19, 2)) * 8.4;
+      return (<g key={x} transform={`translate(${x} ${y})`}>
+        <path d="M0 0 v2" stroke="#1f2937" strokeWidth="1.2" />
+        <circle cx="0" cy="4.4" r="2.6" fill={i % 2 ? b : a} />
+        <circle cx="0" cy="4.4" r="4.6" fill={i % 2 ? b : a} opacity=".22" />
+        <circle cx="-.8" cy="3.6" r=".8" fill={c} />
+      </g>);
+    })}
+  </g>),
+  "c-kite": ({ a, b, c }) => (<g>
+    <path d="M0 -16 L9 0 L0 16 L-9 0 Z" fill={a} />
+    <path d="M0 -16 L9 0 L0 0 Z" fill={b} opacity=".55" />
+    <path d="M0 -16 V16 M-9 0 H9" stroke={c} strokeWidth="1.1" opacity=".8" />
+    <path d="M0 16 q-4 5 0 8 q4 3 0 7" stroke={b} strokeWidth="1.2" fill="none" />
+    <path d="M-1.4 21.4 l3 1.6 -3 1.6 Z M-1 27 l3 1.6 -3 1.6 Z" fill={c} />
+  </g>),
+  "c-neon": ({ a, b, c }) => (<g>
+    <rect x="-11" y="-13" width="22" height="24" rx="3" fill="#1e1b2e" />
+    <rect x="-11" y="-13" width="22" height="24" rx="3" fill="none" stroke={b} strokeWidth="1.4" opacity=".7" />
+    <path d="M0 -8.4 l2.2 4.6 5 .7 -3.6 3.5 1 5 L0 6.4 l-4.6 2.4 1 -5 -3.6 -3.5 5 -.7 Z" fill="none" stroke={a} strokeWidth="2" strokeLinejoin="round" />
+    <path d="M0 -8.4 l2.2 4.6 5 .7 -3.6 3.5 1 5 L0 6.4 l-4.6 2.4 1 -5 -3.6 -3.5 5 -.7 Z" fill="none" stroke={a} strokeWidth="4.6" opacity=".28" strokeLinejoin="round" />
+    <circle cx="0" cy="1" r="1.2" fill={c} />
+  </g>),
+  "c-crate": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17.4" rx="13" ry="2.4" fill="rgba(0,0,0,.26)" />
+    <path d="M-12 -2 h24 v16 a2.4 2.4 0 0 1 -2.4 2.4 H-9.6 A2.4 2.4 0 0 1 -12 14 Z" fill={a} />
+    <path d="M-12 4.4 h24 M-12 10.4 h24" stroke={b} strokeWidth="1.8" />
+    <path d="M-9.4 -2 v18.4 M9.4 -2 v18.4" stroke={b} strokeWidth="1.6" />
+    <g transform="translate(-5.4 -3) rotate(-7)"><rect x="-2.6" y="-9" width="5.2" height="11" fill={c} /><rect x="-2.6" y="-9" width="5.2" height="2.4" fill={b} opacity=".5" /></g>
+    <g transform="translate(1 -3.6) rotate(4)"><rect x="-2.6" y="-9" width="5.2" height="11" fill={b} /><rect x="-2.6" y="-9" width="5.2" height="2.4" fill={c} opacity=".6" /></g>
+    <g transform="translate(7 -3) rotate(11)"><rect x="-2.4" y="-8" width="4.8" height="10" fill={c} opacity=".85" /></g>
+  </g>),
+};
+
+const COUNTRY_ART2 = {
+  "f-beehive": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17.6" rx="12" ry="2.4" fill="rgba(0,0,0,.24)" />
+    <path d="M-11 16.4 v-24 a2 2 0 0 1 2 -2 h18 a2 2 0 0 1 2 2 v24 Z" fill={a} transform="translate(0 8)" />
+    <path d="M-11 1.4 h22 M-11 8.4 h22" stroke={b} strokeWidth="1.8" />
+    <path d="M-13 -8.6 h26 l-3 -4.4 H-10 Z" fill={b} />
+    <rect x="-4" y="11.4" width="8" height="3.4" rx="1.6" fill={b} />
+    <path d="M-7 -3.4 a7 5 0 0 1 4 -4" stroke="#ffffff" strokeWidth="1.5" fill="none" opacity=".5" strokeLinecap="round" />
+    <g fill={c}><ellipse cx="-13" cy="-13" rx="1.7" ry="1.3" /><ellipse cx="12" cy="-6" rx="1.7" ry="1.3" /><ellipse cx="9" cy="-15" rx="1.5" ry="1.1" /></g>
+    <path d="M-15 -14 q2 -2 4 0 M10 -7 q2 -2 4 0" stroke={b} strokeWidth=".9" fill="none" opacity=".7" />
+  </g>),
+  "f-windmill": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="18.4" rx="10" ry="2.2" fill="rgba(0,0,0,.24)" />
+    <path d="M-3.4 18 L-1.6 -6 h3.2 L3.4 18 Z" fill={a} />
+    <path d="M-8 18 h16" stroke={b} strokeWidth="2.2" strokeLinecap="round" />
+    <path d="M-2.4 6 h4.8 M-2.8 12 h5.6" stroke={b} strokeWidth="1.3" />
+    <g transform="translate(0 -8)">
+      {[0, 90, 180, 270].map((deg) => (<path key={deg} d="M0 0 L3.4 -11.4 a1.6 1.6 0 0 1 3 .8 L2.4 0 Z" fill={c} stroke={b} strokeWidth=".9" transform={`rotate(${deg})`} />))}
+      <circle cx="0" cy="0" r="2.4" fill={b} />
+    </g>
+    <path d="M1.6 -8 L9 -13" stroke={b} strokeWidth="1.6" strokeLinecap="round" />
+    <path d="M9 -13 l4 1 -3.4 2.6 Z" fill={c} />
+  </g>),
+  "f-pumpkins": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="16.4" rx="16" ry="2.8" fill="rgba(0,0,0,.24)" />
+    <ellipse cx="-8" cy="9" rx="8.4" ry="7" fill={a} />
+    <ellipse cx="8.4" cy="10" rx="7.4" ry="6" fill={a} />
+    <ellipse cx="0" cy="3.4" rx="7.8" ry="6.4" fill={a} />
+    <path d="M-8 2.4 v13 M-12.4 4.4 q1.4 5 0 10 M8.4 4.4 v11 M12.6 6 q-1 4 0 8 M0 -2.4 v11 M-4 -2 v10.4 M4 -2 v10.4" stroke={b} strokeWidth="1.3" fill="none" opacity=".65" />
+    <path d="M-8 1.4 q0 -3 2.4 -3.6 M0 -3.6 q0 -3 2.4 -3.6 M8.4 3.4 q0 -3 2.4 -3.4" stroke={c} strokeWidth="2" fill="none" strokeLinecap="round" />
+    <path d="M-14 15.4 q4 -2.4 7 0 M10 16 q3 -2 6 0" stroke={c} strokeWidth="1.7" fill="none" strokeLinecap="round" />
+  </g>),
+  "f-corn": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17.6" rx="11" ry="2.2" fill="rgba(0,0,0,.22)" />
+    <path d="M-3 17.6 C-4 -2 -7 -10 -11 -15 M3 17.6 C4 -2 7 -10 11 -15 M0 17.6 V-16" stroke={c} strokeWidth="2.2" fill="none" strokeLinecap="round" />
+    <path d="M-8 -4 q-5 -4 -9 -3 q3 5 9 3 Z M8 -4 q5 -4 9 -3 q-3 5 -9 3 Z M-6 5 q-6 -2 -9 1 q4 4 9 -1 Z M6 5 q6 -2 9 1 q-4 4 -9 -1 Z" fill={c} />
+    <g transform="translate(-4.4 2) rotate(-9)"><rect x="-2.8" y="-7" width="5.6" height="13" rx="2.8" fill={a} /><path d="M-2.8 -3.4 h5.6 M-2.8 0 h5.6 M-2.8 3.4 h5.6" stroke={b} strokeWidth=".9" opacity=".7" /><path d="M-2.8 5.4 q2.8 3 5.6 0 l-1 4 a3.4 3 0 0 1 -3.6 0 Z" fill={c} /></g>
+    <g transform="translate(4.6 0) rotate(8)"><rect x="-2.8" y="-7" width="5.6" height="13" rx="2.8" fill={a} /><path d="M-2.8 -3.4 h5.6 M-2.8 0 h5.6 M-2.8 3.4 h5.6" stroke={b} strokeWidth=".9" opacity=".7" /><path d="M-2.8 5.4 q2.8 3 5.6 0 l-1 4 a3.4 3 0 0 1 -3.6 0 Z" fill={c} /></g>
+    <path d="M-7 13.4 h14" stroke={b} strokeWidth="2.6" strokeLinecap="round" />
+  </g>),
+  "f-goat": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17.4" rx="14" ry="2.4" fill="rgba(0,0,0,.24)" />
+    <path d="M-13 4 q-4 -3 -3 -7" stroke={a} strokeWidth="2.6" fill="none" strokeLinecap="round" />
+    <rect x="-12" y="-1" width="22" height="11" rx="5.4" fill={a} />
+    <path d="M-9 1.4 a4 3.4 0 0 1 5 1 M2 6.4 a4.4 3.6 0 0 1 5.4.6" stroke={b} strokeWidth="1.3" fill="none" opacity=".55" />
+    <circle cx="13.4" cy="-3" r="6.4" fill={a} />
+    <path d="M9.4 -7.4 q-3.4 -4.4 -1 -7.4 M16 -8.4 q4 -3.4 6.4 -1" stroke={b} strokeWidth="2" fill="none" strokeLinecap="round" />
+    <path d="M11 -8.8 l-2.4 -3.4 M18.4 -8.8 l2.4 -3.4" stroke={a} strokeWidth="2.2" strokeLinecap="round" />
+    <ellipse cx="17" cy="-1.4" rx="2.6" ry="2" fill={b} opacity=".5" />
+    <circle cx="14.6" cy="-4" r="1.1" fill="#1c1917" />
+    <path d="M12.4 2.6 q.6 3.4 2.6 4.4" stroke={a} strokeWidth="2.2" fill="none" />
+    <path d="M-8 10 v6.4 M6 10 v6.4" stroke={a} strokeWidth="3.2" strokeLinecap="round" />
+    <path d="M5.4 0.4 h5.4" stroke={c} strokeWidth="2.6" />
+    <circle cx="8" cy="3.4" r="1.4" fill={c} />
+  </g>),
+  "f-pig": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="16.4" rx="15" ry="2.6" fill="rgba(0,0,0,.22)" />
+    <path d="M-14 2 q-4.4 -1 -4 -5 q.2 -3 3 -3" stroke={a} strokeWidth="2" fill="none" strokeLinecap="round" />
+    <ellipse cx="-1" cy="5" rx="13.4" ry="9.4" fill={a} />
+    <circle cx="12" cy="1" r="7" fill={a} />
+    <path d="M8 -4.6 l-1 -4 3.6 1.6 Z M15.4 -5.4 l2 -3.4 1.6 3.8 Z" fill={a} stroke={b} strokeWidth="1" />
+    <ellipse cx="15.4" cy="2.4" rx="3.4" ry="2.8" fill={b} />
+    <circle cx="14.4" cy="2.4" r=".8" fill="#7f1d1d" /><circle cx="16.6" cy="2.4" r=".8" fill="#7f1d1d" />
+    <circle cx="10.4" cy="-1.4" r="1.1" fill="#1c1917" />
+    <path d="M-8 12.4 v3.4 M6 12.4 v3.4" stroke={b} strokeWidth="3" strokeLinecap="round" />
+    <ellipse cx="-8" cy="10" rx="4" ry="3" fill={c} opacity=".5" />
+    <path d="M-13 8.4 q-2 4 1 6" stroke={b} strokeWidth="1.4" fill="none" opacity=".6" />
+  </g>),
+  "f-mailbox": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="18.4" rx="9" ry="2.2" fill="rgba(0,0,0,.24)" />
+    <rect x="-2" y="0" width="4" height="17" fill="#713f12" />
+    <path d="M-13 -4 a13 10.4 0 0 1 26 0 v6 a2.4 2.4 0 0 1 -2.4 2.4 H-10.6 A2.4 2.4 0 0 1 -13 2 Z" fill={a} />
+    <path d="M-13 -4 a13 10.4 0 0 1 26 0" fill="none" stroke={b} strokeWidth="1.8" />
+    <rect x="-13" y="-1" width="26" height="2.4" fill={b} opacity=".55" />
+    <path d="M10.4 -13.4 v8" stroke={b} strokeWidth="2" strokeLinecap="round" />
+    <path d="M10.4 -13.4 h6.8 v4.6 h-6.8 Z" fill={c} />
+    <rect x="-7" y="4.4" width="9" height="3" rx="1" fill="#f8fafc" opacity=".85" transform="rotate(-4)" />
+    <circle cx="6" cy="3.4" r="1.4" fill={c} />
+  </g>),
+  "f-clothesline": ({ a, b, c }) => (<g>
+    <ellipse cx="-13" cy="18.4" rx="5" ry="1.8" fill="rgba(0,0,0,.22)" />
+    <ellipse cx="13" cy="18.4" rx="5" ry="1.8" fill="rgba(0,0,0,.22)" />
+    <path d="M-13 -14 V18 M13 -14 V18 M-17 -14 h8 M9 -14 h8" stroke="#713f12" strokeWidth="2.4" strokeLinecap="round" />
+    <path d="M-13 -12.4 Q0 -8 13 -12.4" stroke="#57534e" strokeWidth="1.3" fill="none" />
+    <g transform="translate(-6.4 -10.6)"><path d="M-3.4 0 h6.8 l1.4 3.4 -2 1 v7.4 h-4 V4.4 l-2 -1 Z" fill={a} /><path d="M-4.8 3.4 L-6.8 1 M4.8 3.4 L6.8 1" stroke={a} strokeWidth="2" strokeLinecap="round" /></g>
+    <g transform="translate(6 -9.8) scale(.9)"><path d="M-3.4 0 h6.8 l1.4 3.4 -2 1 v7.4 h-4 V4.4 l-2 -1 Z" fill={b} /><path d="M-4.8 3.4 L-6.8 1 M4.8 3.4 L6.8 1" stroke={b} strokeWidth="2" strokeLinecap="round" /></g>
+    <rect x="-1.6" y="-12.6" width="3.2" height="6.4" rx="1" fill={c} transform="rotate(6)" />
+  </g>),
+  "f-bird": ({ a, b, c }) => (<g>
+    <path d="M-14 12 q10 -3 24 -1" stroke="#713f12" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+    <path d="M6 9.4 q2 -4 6 -5 M-8 10.6 q-1 -4 -4 -6" stroke="#166534" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+    <ellipse cx="0" cy="1" rx="8" ry="6.4" fill={a} />
+    <path d="M-7 3.4 a8 6.4 0 0 0 13 2.4 q-6 1.4 -13 -2.4 Z" fill={b} opacity=".45" />
+    <circle cx="7.4" cy="-3.4" r="4.4" fill={a} />
+    <path d="M6 -7.4 q1.4 -3.4 4 -3.4 q-.4 3 -2.4 4 Z" fill={b} />
+    <path d="M11.2 -3 L15 -1.8 L11.2 -0.4 Z" fill={c} />
+    <circle cx="8.2" cy="-3.8" r=".9" fill="#1c1917" />
+    <path d="M-7.4 -1 q-3.4 -3 -3 -6.4 M-6.4 3.4 q-3.4 1 -4 4" stroke={b} strokeWidth="1.6" fill="none" strokeLinecap="round" />
+    <path d="M-1 7 v3.4 M4 7 v3.4" stroke={c} strokeWidth="1.2" strokeLinecap="round" />
+  </g>),
+  "f-bee": ({ a, b, c }) => (<g>
+    <ellipse cx="-3" cy="-6" rx="6" ry="4" fill={c} opacity=".75" transform="rotate(-28 -3 -6)" />
+    <ellipse cx="4" cy="-6.4" rx="5" ry="3.4" fill={c} opacity=".6" transform="rotate(24 4 -6.4)" />
+    <ellipse cx="0" cy="2" rx="9.4" ry="7" fill={a} />
+    <path d="M-3.4 -4.2 v12 M2.6 -4.8 v13.4" stroke={b} strokeWidth="3" />
+    <circle cx="9" cy="0" r="2.6" fill={b} />
+    <path d="M-9 3.4 l-3 1.4 3 1.6" fill={b} />
+    <path d="M-13 10 q3 2 6 0 M8 11 q3 2 6 0" stroke={b} strokeWidth=".9" fill="none" strokeDasharray="2 2" opacity=".6" />
+  </g>),
+  "f-pump": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="18" rx="11" ry="2.4" fill="rgba(0,0,0,.24)" />
+    <path d="M-3.4 -8 h6.8 V14 a2 2 0 0 1 -2 2 h-2.8 a2 2 0 0 1 -2 -2 Z" fill={a} />
+    <path d="M-3.4 -8 a3.4 3 0 0 1 6.8 0 Z" fill={a} stroke={b} strokeWidth="1.2" />
+    <circle cx="0" cy="-11" r="2.2" fill={b} />
+    <path d="M3.4 -4 h6 a3 3 0 0 1 3 3 v2.4" fill="none" stroke={a} strokeWidth="3" />
+    <path d="M12.4 1.4 v3" stroke={b} strokeWidth="2.4" strokeLinecap="round" />
+    <path d="M-3 -6 L-13 -13.4" stroke={a} strokeWidth="3" strokeLinecap="round" />
+    <circle cx="-14" cy="-14" r="2" fill={b} />
+    <path d="M-7 16 h14" stroke={b} strokeWidth="2.4" strokeLinecap="round" />
+    <path d="M12.4 6.4 q1.6 3 0 5.4" stroke={c} strokeWidth="1.6" fill="none" strokeLinecap="round" />
+    <path d="M-1 -3.4 v14" stroke="#ffffff" strokeWidth="1.4" opacity=".4" strokeLinecap="round" />
+  </g>),
+  "f-lantern": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17.6" rx="9" ry="2.2" fill="rgba(0,0,0,.24)" />
+    <path d="M-4.4 -12.4 a4.4 4 0 0 1 8.8 0" fill="none" stroke={b} strokeWidth="1.8" />
+    <path d="M-6 -12 h12 l1.6 3.4 H-7.6 Z" fill={b} />
+    <rect x="-6.4" y="-8.6" width="12.8" height="19" rx="2" fill={a} />
+    <rect x="-6.4" y="-8.6" width="12.8" height="19" rx="2" fill="none" stroke={b} strokeWidth="1.6" />
+    <ellipse cx="0" cy="1" rx="3.6" ry="5.4" fill={c} />
+    <ellipse cx="0" cy="2.4" rx="1.8" ry="2.8" fill="#fff7d6" />
+    <circle cx="0" cy="1" r="8.6" fill={c} opacity=".18" />
+    <rect x="-7.6" y="10.4" width="15.2" height="3" rx="1.4" fill={b} />
+  </g>),
+  "f-wagon": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="16.4" rx="17" ry="2.6" fill="rgba(0,0,0,.24)" />
+    <path d="M-15 -3.4 h30 l-2.6 9.4 a3.4 3.4 0 0 1 -3.3 2.4 H-9.1 A3.4 3.4 0 0 1 -12.4 6 Z" fill={a} />
+    <path d="M-15 -3.4 h30 M-13.8 2.4 h27.6" stroke={b} strokeWidth="1.7" />
+    <path d="M-9 -3.4 q2 -5.4 8 -5 q7.4.4 9 5 Z" fill="#eab308" opacity=".8" />
+    <circle cx="-9" cy="12.4" r="5.4" fill={b} /><circle cx="10" cy="12.4" r="5.4" fill={b} />
+    <circle cx="-9" cy="12.4" r="2" fill={c} /><circle cx="10" cy="12.4" r="2" fill={c} />
+    <path d="M15 2.4 L21 -2.4" stroke={b} strokeWidth="2.4" strokeLinecap="round" />
+    <path d="M-6 -8 q3 -2 6 0" stroke="#a16207" strokeWidth="1.4" fill="none" />
+  </g>),
+  "f-pie": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="12.4" rx="14" ry="3" fill="rgba(0,0,0,.16)" />
+    <path d="M-13 6.4 h26 l-2.4 5.4 a3 3 0 0 1 -2.8 1.8 h-15.6 A3 3 0 0 1 -10.6 11.8 Z" fill="#cbd5e1" />
+    <ellipse cx="0" cy="6.4" rx="13" ry="3.6" fill={a} />
+    <path d="M-9 5.4 l6 -1.6 M-3 7.4 L3 3.8 M3 7.4 l6 -1.6 M-9 7.6 l6 1.4 M-3 5.2 L3 9 M3 5.2 l6 1.4" stroke={b} strokeWidth="1.7" strokeLinecap="round" />
+    <circle cx="0" cy="5.4" r="1.7" fill={c} />
+    <path d="M-3 -3.4 q1.8 -2.8 0 -5.6 M3.4 -3.4 q1.8 -2.8 0 -5.6" stroke="#94a3b8" strokeWidth="1.5" fill="none" strokeLinecap="round" opacity=".8" />
+  </g>),
+};
+
+const GYM_ART2 = {
+  "y-scoreboard": ({ a, b, c }) => (<g>
+    <path d="M-9 -18 v4 M9 -18 v4" stroke="#475569" strokeWidth="1.8" />
+    <rect x="-16" y="-14" width="32" height="21" rx="2.4" fill={a} />
+    <rect x="-16" y="-14" width="32" height="21" rx="2.4" fill="none" stroke={c} strokeWidth="1.2" opacity=".6" />
+    <rect x="-13.4" y="-10.4" width="11" height="8" fill="#020617" />
+    <rect x="2.4" y="-10.4" width="11" height="8" fill="#020617" />
+    <text x="-7.9" y="-4" textAnchor="middle" fontSize="7.4" fontWeight="900" fill={b} fontFamily="inherit">24</text>
+    <text x="7.9" y="-4" textAnchor="middle" fontSize="7.4" fontWeight="900" fill={b} fontFamily="inherit">18</text>
+    <path d="M-13 1.4 h26" stroke={c} strokeWidth="1" opacity=".6" />
+    <circle cx="-8" cy="4.4" r="1.3" fill={b} /><circle cx="0" cy="4.4" r="1.3" fill={c} /><circle cx="8" cy="4.4" r="1.3" fill={b} />
+  </g>),
+  "y-bench": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="15.4" rx="17" ry="2.4" fill="rgba(0,0,0,.24)" />
+    <rect x="-17" y="-3" width="34" height="4.6" rx="2" fill={a} />
+    <path d="M-17 -0.7 h34" stroke={b} strokeWidth="1.2" opacity=".6" />
+    <path d="M-12 1.6 L-13.4 14 M12 1.6 L13.4 14 M-13.4 14 h6 M7.4 14 h6" stroke={c} strokeWidth="2.4" strokeLinecap="round" />
+    <path d="M-13.4 8.4 h5.4 M8 8.4 h5.4" stroke={c} strokeWidth="1.8" />
+    <rect x="-6" y="-8.4" width="11" height="5.4" rx="2" fill={b} transform="rotate(-4)" />
+  </g>),
+  "y-towels": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="14.4" rx="13" ry="2.4" fill="rgba(0,0,0,.2)" />
+    <rect x="-12" y="6.4" width="24" height="7" rx="3" fill={a} />
+    <rect x="-11" y="-0.6" width="22" height="7" rx="3" fill={b} />
+    <rect x="-12" y="-7.6" width="24" height="7" rx="3" fill={c} />
+    <path d="M-12 3.4 h24 M-11 -4 h22" stroke="rgba(0,0,0,.13)" strokeWidth="1.4" />
+    <path d="M7 -7.6 v7 M8 6.4 v7" stroke="rgba(0,0,0,.13)" strokeWidth="1.4" />
+    <path d="M-9 -11 q3 -2.4 6 0" stroke={c} strokeWidth="1.6" fill="none" strokeLinecap="round" />
+  </g>),
+  "y-duffel": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="13.4" rx="15" ry="2.6" fill="rgba(0,0,0,.24)" />
+    <path d="M-14 2.4 a14 9 0 0 1 28 0 v6.4 a4 4 0 0 1 -4 4 H-10 a4 4 0 0 1 -4 -4 Z" fill={a} />
+    <path d="M-14 2.4 a14 9 0 0 1 28 0" fill="none" stroke={b} strokeWidth="1.6" />
+    <path d="M-8 -5.4 a8 6 0 0 1 16 0" fill="none" stroke={b} strokeWidth="2.4" />
+    <path d="M-14 7.4 h28" stroke={b} strokeWidth="1.8" />
+    <rect x="-3" y="4.4" width="6" height="4.4" rx="1.2" fill={c} />
+    <path d="M-11 -2.4 q-2 6 0 11 M11 -2.4 q2 6 0 11" stroke={b} strokeWidth="1.6" fill="none" opacity=".7" />
+  </g>),
+  "y-fan": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17.6" rx="8" ry="2" fill="rgba(0,0,0,.24)" />
+    <path d="M0 4 V14" stroke={b} strokeWidth="2.6" />
+    <path d="M-6 17.6 h12" stroke={b} strokeWidth="2.6" strokeLinecap="round" />
+    <circle cx="0" cy="-6" r="11" fill={a} opacity=".28" />
+    <circle cx="0" cy="-6" r="11" fill="none" stroke={b} strokeWidth="1.6" />
+    <path d="M0 -6 L0 -15 a4.6 4.6 0 0 1 6 3.4 Z M0 -6 L8.6 -1.4 a4.6 4.6 0 0 1 -4.4 4.6 Z M0 -6 L-8.6 -1.4 a4.6 4.6 0 0 0 4.4 4.6 Z" fill={a} />
+    <circle cx="0" cy="-6" r="2.4" fill={b} />
+    <circle cx="0" cy="-6" r="8.4" fill="none" stroke={c} strokeWidth=".9" opacity=".8" />
+    <circle cx="0" cy="-6" r="5.6" fill="none" stroke={c} strokeWidth=".8" opacity=".6" />
+  </g>),
+  "y-racket": ({ a, b, c }) => (<g>
+    <g transform="rotate(24)">
+      <ellipse cx="0" cy="-6" rx="9.4" ry="11.4" fill={c} opacity=".28" />
+      <ellipse cx="0" cy="-6" rx="9.4" ry="11.4" fill="none" stroke={a} strokeWidth="2.6" />
+      <path d="M-6 -14.4 v16.8 M0 -17 v22 M6 -14.4 v16.8 M-8.4 -9.4 h16.8 M-9 -3.4 h18 M-8.4 2.6 h16.8" stroke={c} strokeWidth=".9" opacity=".9" />
+      <path d="M-2 4.6 L-1.4 10 M2 4.6 L1.4 10" stroke={a} strokeWidth="2.2" />
+      <rect x="-2" y="10" width="4" height="9" rx="1.8" fill={b} />
+      <path d="M-2 13 h4 M-2 16 h4" stroke={a} strokeWidth="1" />
+    </g>
+    <circle cx="11" cy="12" r="3.4" fill="#bef264" stroke="#65a30d" strokeWidth="1" />
+    <path d="M8.6 10.4 a4 4 0 0 1 0 3.4" stroke="#f8fafc" strokeWidth="1" fill="none" />
+  </g>),
+  "y-soccer": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="16.4" rx="11" ry="2.4" fill="rgba(0,0,0,.22)" />
+    <circle cx="0" cy="2" r="13.6" fill={a} />
+    <path d="M0 -4.4 l4.6 3.4 -1.8 5.4 h-5.6 L-4.6 -1 Z" fill={b} />
+    <path d="M0 -11.6 v7.2 M9.8 -8.4 L4.6 -1 M12.4 4.4 L6.8 4.4 M5.4 13.8 L2.8 4.4 M-5.4 13.8 L-2.8 4.4 M-12.4 4.4 h5.6 M-9.8 -8.4 L-4.6 -1" stroke={b} strokeWidth="1.3" />
+    <path d="M7.4 -11.4 a13.6 13.6 0 0 1 4.4 5.4 l-4 1.4 -2.4 -4.4 Z M-11 8.4 a13.6 13.6 0 0 0 4.4 4.6 l1.4 -4.4 -3.4 -2.8 Z" fill={b} opacity=".85" />
+    <ellipse cx="-4.6" cy="-5.4" rx="3.4" ry="2.2" fill="#ffffff" opacity=".55" />
+  </g>),
+  "y-glove": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="16.4" rx="12" ry="2.4" fill="rgba(0,0,0,.24)" />
+    <path d="M-9 14.4 q-3 -12 1 -19.4 q1.4 -2.6 3.4 -1.4 q1.8 1 1.4 4 q2 -3.4 4 -2.4 q1.8 1 1 4.4 q2.2 -2.6 3.8 -1.2 q1.6 1.4.6 4.6 q6 1 6.4 7.4 q.4 7.4 -6 10.6 q-7 3.4 -14.4 1.4 q-3.6 -1 -4.4 -4 Z" fill={a} />
+    <path d="M-4 -4.4 q1 6 5 9 M2 -5.4 q1 6.4 5.4 9.4" stroke={b} strokeWidth="1.4" fill="none" opacity=".7" />
+    <path d="M-7.4 12.4 q7 3 14.4 0" stroke={b} strokeWidth="1.6" fill="none" />
+    <path d="M-6 8.4 l3 -2 M-2 10.4 l3 -2 M2 11.4 l3 -2" stroke={c} strokeWidth="1.2" strokeLinecap="round" />
+    <circle cx="9.4" cy="-9.4" r="4.6" fill="#f8fafc" stroke="#dc2626" strokeWidth="1.1" />
+    <path d="M6 -11.4 a5.4 5.4 0 0 1 6.8 0 M6 -7.4 a5.4 5.4 0 0 0 6.8 0" stroke="#dc2626" strokeWidth=".9" fill="none" />
+  </g>),
+  "y-yogamat": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17" rx="10" ry="2.2" fill="rgba(0,0,0,.22)" />
+    <g transform="rotate(14)">
+      <rect x="-5.4" y="-15" width="10.8" height="30" rx="5.4" fill={a} />
+      <ellipse cx="0" cy="-15" rx="5.4" ry="2.8" fill={b} />
+      <ellipse cx="0" cy="-15" rx="2.8" ry="1.4" fill={a} />
+      <path d="M-5.4 -4 h10.8 M-5.4 6 h10.8" stroke={b} strokeWidth="1.2" opacity=".55" />
+      <path d="M-7.4 -2 L7.4 4" stroke={c} strokeWidth="2.4" />
+      <rect x="4.4" y="1.4" width="4" height="3" rx="1" fill={c} />
+    </g>
+  </g>),
+  "y-cooler": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17.6" rx="10" ry="2.2" fill="rgba(0,0,0,.22)" />
+    <path d="M-6.4 1.4 h12.8 L8 16.4 a2.4 2.4 0 0 1 -2.4 2 H-5.6 A2.4 2.4 0 0 1 -8 16.4 Z" fill={a} />
+    <path d="M-4.4 -12.4 h8.8 q2 6.4 1.4 13.8 H-5.8 q-.6 -7.4 1.4 -13.8 Z" fill={c} opacity=".8" />
+    <rect x="-3" y="-15.4" width="6" height="3.4" rx="1.6" fill={b} />
+    <path d="M-5.8 -6.4 h11.6" stroke={b} strokeWidth="1.2" opacity=".6" />
+    <rect x="-2" y="6.4" width="4" height="4.6" rx="1" fill={b} />
+    <circle cx="0" cy="13.4" r="1.1" fill={b} />
+    <path d="M4 4.4 h3.4" stroke={b} strokeWidth="1.6" strokeLinecap="round" />
+  </g>),
+  "y-pompom": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="16.4" rx="13" ry="2.4" fill="rgba(0,0,0,.18)" />
+    <g transform="translate(-6 2) rotate(-14)">
+      {[0, 40, 80, 120, 160, 200, 240, 280, 320].map((deg) => (<path key={deg} d="M0 0 L1.8 -11.4 h-3.6 Z" fill={deg % 80 ? a : c} transform={`rotate(${deg})`} />))}
+      <rect x="-1.8" y="0" width="3.6" height="8" rx="1.6" fill={b} transform="rotate(90)" />
+    </g>
+    <g transform="translate(7 0) rotate(12)">
+      {[0, 40, 80, 120, 160, 200, 240, 280, 320].map((deg) => (<path key={deg} d="M0 0 L1.8 -11.4 h-3.6 Z" fill={deg % 80 ? c : a} transform={`rotate(${deg})`} />))}
+      <rect x="-1.8" y="0" width="3.6" height="8" rx="1.6" fill={b} transform="rotate(90)" />
+    </g>
+  </g>),
+  "y-firstaid": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="15.4" rx="13" ry="2.4" fill="rgba(0,0,0,.2)" />
+    <path d="M-5 -9.4 a5 4.4 0 0 1 10 0" fill="none" stroke={b} strokeWidth="2.4" />
+    <rect x="-13" y="-8" width="26" height="21" rx="2.6" fill={a} />
+    <rect x="-13" y="-8" width="26" height="21" rx="2.6" fill="none" stroke={b} strokeWidth="1.4" opacity=".55" />
+    <path d="M-13 -1.4 h26" stroke={b} strokeWidth="1.2" opacity=".4" />
+    <path d="M-2.2 -4.4 h4.4 v3.4 h3.4 v4.4 H2.2 v3.4 H-2.2 V3.4 H-5.6 V-1 h3.4 Z" fill={c} transform="translate(0 1.4)" />
+    <rect x="-3" y="-2.4" width="6" height="3.4" rx="1.2" fill={b} />
+  </g>),
+  "y-hurdle": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17.6" rx="15" ry="2.2" fill="rgba(0,0,0,.22)" />
+    <rect x="-15" y="-9" width="30" height="5.4" rx="1.6" fill={a} />
+    <path d="M-15 -6.3 h7.5 M-3.7 -6.3 h7.5 M3.7 -6.3 h7.5" stroke={b} strokeWidth="5.4" />
+    <path d="M-11 -3.6 L-14 16.4 M11 -3.6 L14 16.4 M-11 -3.6 L-8 16.4 M11 -3.6 L8 16.4" stroke={c} strokeWidth="2" strokeLinecap="round" />
+    <path d="M-14 16.4 h7 M7 16.4 h7" stroke={c} strokeWidth="2.2" strokeLinecap="round" />
+    <path d="M-10.4 6.4 h20.8" stroke={c} strokeWidth="1.5" opacity=".7" />
+  </g>),
+  "y-flag": ({ a, b, c }) => (<g>
+    <ellipse cx="-6" cy="18.4" rx="7" ry="1.8" fill="rgba(0,0,0,.22)" />
+    <path d="M-6 -16 V18.4" stroke={c} strokeWidth="2.4" strokeLinecap="round" />
+    <path d="M-6 -16 h15.4 v11.4 H-6 Z" fill={a} />
+    <path d="M-6 -10.3 h15.4 M-6 -13.1 h15.4" stroke={b} strokeWidth="1" opacity=".001" />
+    <path d="M-1.9 -16 v11.4 M2.2 -16 v11.4 M6.3 -16 v11.4" stroke={b} strokeWidth="1.1" opacity=".55" />
+    <path d="M-6 -13.4 h15.4 M-6 -7.9 h15.4" stroke={b} strokeWidth="1.1" opacity=".55" />
+    <path d="M9.4 -10.3 l4.4 2.8 -4.4 2.8" fill={b} opacity=".35" />
+  </g>),
+};
+
+const OFFICE_ART2 = {
+  "o-monitor": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="16.4" rx="13" ry="2.2" fill="rgba(0,0,0,.24)" />
+    <rect x="-14" y="-13" width="28" height="19" rx="2.2" fill={a} />
+    <rect x="-11.6" y="-10.6" width="23.2" height="14.2" rx="1" fill={b} />
+    <path d="M-9 1.4 L-4.4 -3.4 L-0.4 0.4 L4.4 -5.4 L9 -2.4" stroke={c} strokeWidth="1.7" fill="none" strokeLinecap="round" />
+    <path d="M-9 -6.8 h6 M-9 -9 h9" stroke={c} strokeWidth="1.2" opacity=".6" strokeLinecap="round" />
+    <path d="M0 6 v5.4 M-6 15.4 h12" stroke={a} strokeWidth="2.4" strokeLinecap="round" />
+    <circle cx="11.4" cy="4" r="1" fill={c} />
+  </g>),
+  "o-printer": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="15.4" rx="14" ry="2.4" fill="rgba(0,0,0,.24)" />
+    <path d="M-6 -14.4 h12 v8 H-6 Z" fill={c} />
+    <path d="M-3.4 -11.4 h6.8 M-3.4 -8.6 h6.8" stroke={b} strokeWidth="1" opacity=".6" />
+    <rect x="-13" y="-6.4" width="26" height="12" rx="2.4" fill={a} />
+    <rect x="-13" y="-6.4" width="26" height="4" rx="2" fill={b} opacity=".45" />
+    <path d="M-9 5.6 h18 v7.4 a2 2 0 0 1 -2 2 h-14 a2 2 0 0 1 -2 -2 Z" fill={c} />
+    <path d="M-6 8.6 h12 M-6 11.4 h8" stroke={b} strokeWidth="1.1" opacity=".65" />
+    <circle cx="9.4" cy="-3.4" r="1.3" fill="#22c55e" />
+    <circle cx="5.4" cy="-3.4" r="1.1" fill={b} />
+  </g>),
+  "o-whiteboard": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17.6" rx="13" ry="2" fill="rgba(0,0,0,.2)" />
+    <path d="M-8 4.4 L-12 17.6 M8 4.4 L12 17.6" stroke={b} strokeWidth="2.2" strokeLinecap="round" />
+    <rect x="-14" y="-15" width="28" height="20" rx="2" fill={a} />
+    <rect x="-14" y="-15" width="28" height="20" rx="2" fill="none" stroke={b} strokeWidth="1.8" />
+    <path d="M-10.4 -8.4 q4 -3.4 8 0 q4 3.2 8 0" stroke={c} strokeWidth="1.6" fill="none" strokeLinecap="round" />
+    <path d="M-10.4 -2.4 h7 M-10.4 .8 h10" stroke={b} strokeWidth="1.2" opacity=".6" strokeLinecap="round" />
+    <rect x="4.4" y="-11.4" width="5" height="5" fill="#facc15" transform="rotate(4)" />
+    <rect x="-11" y="-12.4" width="4.4" height="4.4" fill="#f9a8d4" transform="rotate(-5)" />
+    <rect x="6" y="-.4" width="4.4" height="4.4" fill="#86efac" transform="rotate(3)" />
+    <path d="M-12 5 h24" stroke={b} strokeWidth="1.6" />
+    <rect x="-3" y="3.4" width="5" height="1.8" rx=".9" fill={c} />
+  </g>),
+  "o-cactus": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17.4" rx="10" ry="2.2" fill="rgba(0,0,0,.22)" />
+    <path d="M-3.4 6.4 v-14 a3.4 3.4 0 0 1 6.8 0 v14" fill={b} />
+    <path d="M-3.4 -2.4 q-5.4 0 -5.4 -4.4 v-2" fill="none" stroke={b} strokeWidth="3.4" strokeLinecap="round" />
+    <path d="M3.4 1.4 q5.4 0 5.4 -4.4 v-3.4" fill="none" stroke={b} strokeWidth="3.4" strokeLinecap="round" />
+    <path d="M0 -6.4 v10 M-6.4 -6.4 v1.4 M6.8 -4.4 v1.4" stroke="#dcfce7" strokeWidth="1" opacity=".7" />
+    <circle cx="0" cy="-9.4" r="2.2" fill={c} />
+    <circle cx="0" cy="-9.4" r=".9" fill="#fde68a" />
+    <path d="M-8.4 6.4 h16.8 l-2 9.4 a3 3 0 0 1 -3 2.4 h-5.6 a3 3 0 0 1 -3 -2.4 Z" fill={a} />
+    <rect x="-9.4" y="3.8" width="18.8" height="3.2" rx="1.6" fill={a} stroke="rgba(0,0,0,.15)" strokeWidth="1" />
+  </g>),
+  "o-fishbowl": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="16.4" rx="12" ry="2.4" fill="rgba(0,0,0,.2)" />
+    <circle cx="0" cy="3" r="13" fill={a} opacity=".45" />
+    <path d="M-12.4 6.4 a13 13 0 0 0 24.8 0 Z" fill={b} opacity=".55" />
+    <ellipse cx="0" cy="-9.4" rx="6.4" ry="1.8" fill={a} opacity=".8" />
+    <path d="M-8 13.4 q2 -6 0 -9 M8.4 13 q-2 -5 0 -8" stroke="#16a34a" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+    <g transform="translate(-1 4)"><path d="M-5 0 q3.4 -3.4 7 0 q-3.6 3.4 -7 0 Z" fill={c} /><path d="M2 0 l3.4 -2.4 v4.8 Z" fill={c} /><circle cx="-2.6" cy="-.6" r=".8" fill="#1c2a1e" /></g>
+    <circle cx="3.4" cy="-2" r="1" fill="#ffffff" opacity=".8" /><circle cx="5.4" cy="-5" r=".7" fill="#ffffff" opacity=".7" />
+    <path d="M-8.4 -4.4 a11 11 0 0 1 3 -5" stroke="#ffffff" strokeWidth="1.7" fill="none" opacity=".75" strokeLinecap="round" />
+    <path d="M-6 15.4 h12" stroke={b} strokeWidth="1.6" opacity=".6" strokeLinecap="round" />
+  </g>),
+  "o-cabinet": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17.6" rx="12" ry="2.2" fill="rgba(0,0,0,.24)" />
+    <rect x="-11" y="-15" width="22" height="31" rx="2" fill={a} />
+    <path d="M-11 -4.6 h22 M-11 5.8 h22" stroke={b} strokeWidth="1.7" />
+    <rect x="-7.4" y="-12" width="14.8" height="4.4" rx="1.2" fill={c} opacity=".4" />
+    <rect x="-7.4" y="-1.6" width="14.8" height="4.4" rx="1.2" fill={c} opacity=".4" />
+    <rect x="-7.4" y="8.8" width="14.8" height="4.4" rx="1.2" fill={c} opacity=".4" />
+    <path d="M-2.4 -9.7 h4.8 M-2.4 .7 h4.8 M-2.4 11.1 h4.8" stroke={b} strokeWidth="1.7" strokeLinecap="round" />
+    <rect x="5.4" y="-13.4" width="3.4" height="2" rx=".8" fill={c} />
+    <path d="M-8 -15 v31" stroke="#ffffff" strokeWidth="1.3" opacity=".3" />
+  </g>),
+  "o-espresso": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="16.4" rx="13" ry="2.4" fill="rgba(0,0,0,.24)" />
+    <rect x="-11" y="-13" width="22" height="17" rx="2.6" fill={a} />
+    <rect x="-11" y="-13" width="22" height="5" rx="2.6" fill={b} opacity=".5" />
+    <circle cx="-6.4" cy="-10.4" r="1.4" fill={c} />
+    <path d="M-8 -4.4 h9" stroke={b} strokeWidth="1.4" opacity=".7" strokeLinecap="round" />
+    <rect x="-3.4" y="-3.4" width="6.8" height="3.4" rx="1" fill={b} />
+    <path d="M0 0 v2.4" stroke={b} strokeWidth="2" />
+    <path d="M-4.4 4.4 h8.8 v4.4 a3.4 3.4 0 0 1 -3.4 3.4 H-1 A3.4 3.4 0 0 1 -4.4 8.8 Z" fill="#f8fafc" />
+    <path d="M4.4 5.4 q3.4.6 2.8 3 q-.4 2 -3.2 1.8" fill="none" stroke="#f8fafc" strokeWidth="1.6" />
+    <ellipse cx="0" cy="4.4" rx="4.4" ry="1" fill="#6f4e37" />
+    <path d="M8.4 -1.4 q4 -3 6.4 0 l-1.6 2.4 q-3 -2 -4.8 -.4 Z" fill={b} />
+    <path d="M-9 15.4 h18" stroke={b} strokeWidth="2" strokeLinecap="round" />
+    <path d="M-1.4 -16.4 q1.6 -2.4 0 -5" stroke={a} strokeWidth="1.3" fill="none" opacity=".6" strokeLinecap="round" />
+  </g>),
+  "o-deskfan": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="16.4" rx="9" ry="2" fill="rgba(0,0,0,.22)" />
+    <path d="M0 3.4 v8 M-5 15.4 h10" stroke={b} strokeWidth="2.4" strokeLinecap="round" />
+    <circle cx="0" cy="-5" r="10.4" fill={a} opacity=".3" />
+    <circle cx="0" cy="-5" r="10.4" fill="none" stroke={b} strokeWidth="1.5" />
+    <path d="M0 -5 L0 -13.4 a4.2 4.2 0 0 1 5.4 3.2 Z M0 -5 L7.4 -1 a4.2 4.2 0 0 1 -4 4.2 Z M0 -5 L-7.4 -1 a4.2 4.2 0 0 0 4 4.2 Z" fill={a} />
+    <circle cx="0" cy="-5" r="2.2" fill={b} />
+    <circle cx="0" cy="-5" r="7.8" fill="none" stroke={c} strokeWidth=".8" opacity=".85" />
+    <circle cx="0" cy="-5" r="5.2" fill="none" stroke={c} strokeWidth=".7" opacity=".6" />
+  </g>),
+  "o-tallplant": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17.6" rx="10" ry="2.2" fill="rgba(0,0,0,.24)" />
+    <path d="M0 8 C-1 -4 -6 -12 -12 -16 C-10 -7 -5 1 0 8 Z" fill={b} />
+    <path d="M0 8 C0 -6 4 -14 10 -18 C11 -8 6 0 0 8 Z" fill={c} />
+    <path d="M0 8 C-4 -2 -4 -10 -2 -17 C3 -9 3 -1 0 8 Z" fill={b} />
+    <path d="M0 8 C2 -1 6 -6 11 -8 C9 -1 5 4 0 8 Z" fill={c} opacity=".85" />
+    <path d="M0 8 C-2 -1 -6 -6 -11 -8 C-9 -1 -5 4 0 8 Z" fill={c} opacity=".7" />
+    <path d="M-8.4 8 h16.8 l-2.2 8.4 a3.2 3.2 0 0 1 -3.1 2.4 h-5 A3.2 3.2 0 0 1 -6.2 16.4 Z" fill={a} />
+    <rect x="-9.4" y="5.4" width="18.8" height="3.4" rx="1.7" fill={a} stroke="rgba(0,0,0,.16)" strokeWidth="1" />
+  </g>),
+  "o-cat": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="14.4" rx="14" ry="3" fill={c} opacity=".35" />
+    <ellipse cx="0" cy="13.4" rx="14" ry="3" fill="rgba(0,0,0,.1)" />
+    <path d="M-12 12.4 q-2 -8 4 -11 q4 -2 8 0 q6 -3 10 1 q4 3.4 2 10 q-10 3.4 -24 0 Z" fill={a} />
+    <circle cx="9.4" cy="4.4" r="5.4" fill={a} />
+    <path d="M5.4 1 l-1 -4 3.8 1.8 Z M13 0.6 l1.2 -3.8 2.8 3 Z" fill={a} stroke={b} strokeWidth=".9" />
+    <path d="M6.4 4.4 h2 M11.4 4.4 h2" stroke="#1c2a1e" strokeWidth="1.1" strokeLinecap="round" />
+    <path d="M-11 8.4 q-4 2 -3 5.4" stroke={a} strokeWidth="3" fill="none" strokeLinecap="round" />
+    <path d="M-4 3.4 h9 M-4.6 7 h10" stroke={b} strokeWidth="1.4" opacity=".5" />
+    <path d="M-1 12.4 q2 1.6 4 0" stroke={b} strokeWidth="1.2" fill="none" />
+  </g>),
+  "o-award": ({ a, b, c }) => (<g>
+    <rect x="-10" y="-14" width="20" height="26" rx="1.6" fill={a} />
+    <rect x="-7.4" y="-11.4" width="14.8" height="20.8" fill="#fffdf5" />
+    <path d="M-4.4 -7.4 h8.8 M-4.4 -4 h8.8 M-4.4 -0.6 h6" stroke="#94a3b8" strokeWidth="1.2" strokeLinecap="round" />
+    <circle cx="3.4" cy="5" r="2.6" fill={b} />
+    <path d="M2.4 7.2 L1 10.6 L3.4 9.4 L4.6 11.4 L4.6 7" fill={c} />
+    <path d="M-4.4 8.4 h4" stroke="#94a3b8" strokeWidth="1.1" strokeLinecap="round" />
+    <circle cx="-8.6" cy="-12.6" r="1" fill={b} /><circle cx="8.6" cy="-12.6" r="1" fill={b} />
+  </g>),
+  "o-beanbag": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="15.4" rx="15" ry="2.8" fill="rgba(0,0,0,.24)" />
+    <path d="M-14 13.4 q-2 -8 3 -12.4 q3 -8.6 11 -8.6 q8 0 11 8.6 q5 4.4 3 12.4 q-14 3.4 -28 0 Z" fill={a} />
+    <path d="M-6 -6.4 q6 -2.4 12 0 q-1 4.4 -6 4.4 q-5 0 -6 -4.4 Z" fill={b} opacity=".4" />
+    <path d="M0 -6.4 v8" stroke={b} strokeWidth="1.3" strokeDasharray="2.4 2" opacity=".6" />
+    <path d="M-11 6.4 q-1 4 1 6.4 M11 6.4 q1 4 -1 6.4" stroke={b} strokeWidth="1.5" fill="none" opacity=".45" />
+    <circle cx="-5" cy="-1" r="1.6" fill={c} opacity=".85" />
+  </g>),
+  "o-umbrella": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17.4" rx="10" ry="2.2" fill="rgba(0,0,0,.24)" />
+    <path d="M-7.4 1.4 h14.8 l-1.8 14 a3.4 3.4 0 0 1 -3.4 3 H-2.2 a3.4 3.4 0 0 1 -3.4 -3 Z" fill={a} />
+    <path d="M-7.4 1.4 h14.8" stroke={b} strokeWidth="2" />
+    <path d="M-3.4 1.4 V-8" stroke={b} strokeWidth="1.8" />
+    <path d="M-9.4 -7.4 a9.4 7 0 0 1 18.8 0 q-3.2 -1.8 -6.2 0 q-3.2 -1.8 -6.4 0 q-3 -1.8 -6.2 0 Z" fill={c} transform="translate(-1.2 -1)" />
+    <path d="M4.4 1.4 L7.4 -6.4" stroke={b} strokeWidth="1.8" strokeLinecap="round" />
+    <path d="M5.4 -6.4 a7 5.4 0 0 1 8.4 -1 q-1.8 3 -4.4 3.4 Z" fill={b} opacity=".8" transform="translate(-.6 -.4)" />
+    <circle cx="0" cy="9" r="1.6" fill={c} />
+  </g>),
+  "o-dispenser": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17.6" rx="10" ry="2.2" fill="rgba(0,0,0,.22)" />
+    <path d="M-5 -13.4 h10 q1.6 7.4.8 14 H-5.8 q-.8 -6.6.8 -14 Z" fill={a} opacity=".75" />
+    <path d="M-5.4 -4.4 h10.8" stroke={b} strokeWidth="1.2" opacity=".7" />
+    <rect x="-3" y="-16.4" width="6" height="3.2" rx="1.4" fill={b} />
+    <path d="M-7.4 0.6 h14.8 v14.6 a2.6 2.6 0 0 1 -2.6 2.6 h-9.6 A2.6 2.6 0 0 1 -7.4 15.2 Z" fill={c} />
+    <rect x="-4.4" y="4.4" width="3.4" height="4.4" rx="1" fill="#2563eb" />
+    <rect x="1" y="4.4" width="3.4" height="4.4" rx="1" fill="#dc2626" />
+    <path d="M-7.4 12.4 h14.8" stroke={b} strokeWidth="1.2" opacity=".5" />
+    <path d="M-2.4 -11 q-1 4 0 7" stroke="#ffffff" strokeWidth="1.4" fill="none" opacity=".7" strokeLinecap="round" />
+  </g>),
+};
+
+const CONSTRUCTION_ART2 = {
+  "b-generator": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="14.4" rx="15" ry="2.6" fill="rgba(0,0,0,.26)" />
+    <rect x="-14" y="-9" width="28" height="20" rx="2.6" fill={a} />
+    <rect x="-14" y="-9" width="28" height="20" rx="2.6" fill="none" stroke={b} strokeWidth="1.6" />
+    <path d="M-10 -4.4 h7 M-10 -0.6 h7 M-10 3.2 h7" stroke={b} strokeWidth="1.8" strokeLinecap="round" />
+    <rect x="1.4" y="-5.4" width="9" height="10" rx="1.4" fill={b} opacity=".55" />
+    <circle cx="5.9" cy="-0.4" r="2.2" fill={c} />
+    <path d="M-6 -12.4 a6 4 0 0 1 12 0" fill="none" stroke={b} strokeWidth="2.2" />
+    <path d="M-10 11 h20" stroke={b} strokeWidth="2" />
+    <circle cx="-10.4" cy="12.4" r="1.8" fill={b} /><circle cx="10.4" cy="12.4" r="1.8" fill={b} />
+  </g>),
+  "b-mixer": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="16.4" rx="15" ry="2.6" fill="rgba(0,0,0,.26)" />
+    <path d="M-10 14.4 L-3 -1 M8 14.4 L2 -1 M-11 14.4 h9 M1 14.4 h9" stroke={b} strokeWidth="2.4" strokeLinecap="round" />
+    <circle cx="-6" cy="15" r="3.4" fill={b} /><circle cx="7" cy="15" r="3.4" fill={b} />
+    <g transform="rotate(-18)"><path d="M-9.4 -3.4 a9.4 8.4 0 0 1 18.8 0 q0 6.4 -4 9.4 H-5.4 q-4 -3 -4 -9.4 Z" fill={a} /><ellipse cx="0" cy="-3.4" rx="9.4" ry="3.2" fill={b} /><ellipse cx="0" cy="-3.4" rx="6" ry="1.9" fill="#78716c" /><path d="M-9 2.4 h18.4" stroke={b} strokeWidth="1.4" opacity=".6" /></g>
+    <path d="M9.4 -8.4 h6" stroke={b} strokeWidth="2.2" strokeLinecap="round" />
+    <circle cx="16.4" cy="-8.4" r="1.8" fill={c} />
+  </g>),
+  "b-planks": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="13.4" rx="16" ry="2.4" fill="rgba(0,0,0,.22)" />
+    <g>
+      <rect x="-15" y="6.4" width="30" height="5.4" rx="1.2" fill={a} />
+      <rect x="-14" y="1" width="29" height="5.4" rx="1.2" fill={b} />
+      <rect x="-15" y="-4.4" width="30" height="5.4" rx="1.2" fill={a} />
+      <rect x="-13.4" y="-9.8" width="27" height="5.4" rx="1.2" fill={c} />
+    </g>
+    <path d="M-11 9.1 h9 M4 9.1 h8 M-8 3.7 h10 M-11 -1.7 h8 M5 -1.7 h7 M-9 -7.1 h9" stroke="rgba(69,26,3,.35)" strokeWidth="1" strokeLinecap="round" />
+    <circle cx="12" cy="-7.1" r="1" fill="rgba(69,26,3,.5)" /><circle cx="-12" cy="3.7" r="1" fill="rgba(69,26,3,.5)" />
+  </g>),
+  "b-trowel": ({ a, b, c }) => (<g>
+    <g transform="rotate(32)">
+      <path d="M-13 4.4 L4 -3.4 q2.4 -1 3.4 1 q.8 1.8 -1 3 L-9.6 8.4 q-2.6 1.2 -3.8 -.6 q-.8 -1.8.4 -3.4 Z" fill={a} />
+      <path d="M-10 5.4 L3 -1.4" stroke={c} strokeWidth="1.2" opacity=".8" strokeLinecap="round" />
+      <path d="M4 -1.4 L8 -3.4" stroke={b} strokeWidth="2.2" strokeLinecap="round" />
+      <rect x="7.4" y="-6.4" width="4" height="9" rx="2" fill={b} transform="rotate(-24)" />
+    </g>
+    <path d="M-12 12.4 q6 2 12 0" stroke="#a8a29e" strokeWidth="2.4" fill="none" strokeLinecap="round" opacity=".6" />
+  </g>),
+  "b-wrench": ({ a, b, c }) => (<g>
+    <g transform="rotate(28)">
+      <path d="M-2.6 -5.4 a6 6 0 1 1 6.8 7.4 L3.4 6.4 a3.4 3.4 0 0 1 -4.8 0 L-6.8 1 a6 6 0 0 1 4.2 -6.4 Z" fill={a} />
+      <path d="M2.4 -10.4 L6 -6.4 L1.4 -3.4 L-2.4 -6.8 Z" fill="#f4f6f8" opacity=".9" />
+      <rect x="-1.4" y="5.4" width="4.4" height="11" rx="2.2" fill={a} transform="rotate(38)" />
+      <circle cx="4.4" cy="13.4" r="1.6" fill={b} />
+      <path d="M-4 -2.4 a4.4 4.4 0 0 1 2 -3.4" stroke={c} strokeWidth="1.3" fill="none" opacity=".8" strokeLinecap="round" />
+    </g>
+  </g>),
+  "b-toolbelt": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="14.4" rx="13" ry="2.4" fill="rgba(0,0,0,.22)" />
+    <path d="M-14 -6.4 q14 5.4 28 0 v4.4 q-14 5.4 -28 0 Z" fill={a} />
+    <rect x="-3.4" y="-5.4" width="6.8" height="5.4" rx="1.2" fill={c} />
+    <path d="M-11 0.6 l1.6 10.4 a2.6 2.6 0 0 0 2.6 2.2 h4.6 a2.6 2.6 0 0 0 2.6 -2.2 L-3.4 0.6 Z" fill={b} transform="translate(-1.4 1)" />
+    <path d="M3.4 1.6 l1.4 8.4 a2.6 2.6 0 0 0 2.6 2.2 h3.8 a2.6 2.6 0 0 0 2.6 -2.2 l1 -8.4 Z" fill={b} />
+    <path d="M-7.4 2.4 v6 M7.4 3.4 v5" stroke={c} strokeWidth="1.6" strokeLinecap="round" />
+    <path d="M-12.4 3.4 L-15 -3.4" stroke={c} strokeWidth="2" strokeLinecap="round" />
+    <circle cx="-15.4" cy="-4.4" r="1.8" fill={c} />
+  </g>),
+  "b-sawhorse": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17.6" rx="15" ry="2.2" fill="rgba(0,0,0,.22)" />
+    <rect x="-16" y="-8.4" width="32" height="4.4" rx="1.6" fill={c} />
+    <rect x="-13" y="-4" width="26" height="4" rx="1.2" fill={a} />
+    <path d="M-10 0 L-13.4 17.6 M-4 0 L-5.4 17.6 M10 0 L13.4 17.6 M4 0 L5.4 17.6" stroke={b} strokeWidth="2.6" strokeLinecap="round" />
+    <path d="M-11.4 9.4 h22.8" stroke={b} strokeWidth="1.8" />
+    <path d="M-13 -6.2 h9 M5 -6.2 h8" stroke="rgba(69,26,3,.3)" strokeWidth="1" strokeLinecap="round" />
+  </g>),
+  "b-pipes": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="14.4" rx="15" ry="2.4" fill="rgba(0,0,0,.22)" />
+    <g>
+      <circle cx="-7" cy="8.4" r="5.6" fill={a} /><circle cx="7" cy="8.4" r="5.6" fill={a} /><circle cx="0" cy="0" r="5.6" fill={a} />
+      <circle cx="-7" cy="8.4" r="3.2" fill={b} /><circle cx="7" cy="8.4" r="3.2" fill={b} /><circle cx="0" cy="0" r="3.2" fill={b} />
+      <circle cx="-7" cy="8.4" r="3.2" fill="none" stroke={c} strokeWidth="1" opacity=".7" /><circle cx="0" cy="0" r="3.2" fill="none" stroke={c} strokeWidth="1" opacity=".7" />
+    </g>
+    <path d="M-11 -8.4 q3 -2 6 0 M9 -9.4 q3 -2 5 0" stroke={c} strokeWidth="1.3" fill="none" opacity=".8" strokeLinecap="round" />
+  </g>),
+  "b-worklight": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17.6" rx="11" ry="2.2" fill="rgba(0,0,0,.24)" />
+    <path d="M0 -2 L-8 17.6 M0 -2 L8 17.6 M0 -2 V17.6" stroke={b} strokeWidth="2.2" strokeLinecap="round" />
+    <path d="M-5.4 9.4 h10.8" stroke={b} strokeWidth="1.6" />
+    <g transform="rotate(-8)"><rect x="-8.4" y="-14" width="16.8" height="12" rx="2.4" fill={b} /><rect x="-6" y="-11.6" width="12" height="7.4" rx="1.2" fill={a} /><circle cx="0" cy="-8" r="8" fill={a} opacity=".25" /><path d="M-6 -9.4 h12 M-3 -11.6 v7.4 M3 -11.6 v7.4" stroke={b} strokeWidth=".9" opacity=".6" /></g>
+    <circle cx="0" cy="-8" r="2" fill={c} />
+  </g>),
+  "b-sign": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="18.4" rx="8" ry="2" fill="rgba(0,0,0,.24)" />
+    <rect x="-1.6" y="-2" width="3.2" height="19" fill="#57534e" />
+    <path d="M0 -15.4 L12.4 -3 L0 9.4 L-12.4 -3 Z" fill={a} />
+    <path d="M0 -15.4 L12.4 -3 L0 9.4 L-12.4 -3 Z" fill="none" stroke={b} strokeWidth="1.6" />
+    <path d="M-5.4 -3 L0 -8.4 L5.4 -3 L0 2.4 Z" fill="none" stroke={b} strokeWidth="1.5" />
+    <path d="M0 -8.4 V2.4" stroke={b} strokeWidth="1.3" />
+    <circle cx="0" cy="-13" r=".9" fill={b} /><circle cx="0" cy="7" r=".9" fill={b} />
+  </g>),
+  "b-gloves": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="14.4" rx="12" ry="2.4" fill="rgba(0,0,0,.22)" />
+    <g transform="translate(-5.4 1) rotate(-9)">
+      <path d="M-4.4 8.4 V-4.4 a2.2 2.2 0 0 1 4.4 0 V-7.4 a2.2 2.2 0 0 1 4.4 0 V-4.4 a2.2 2.2 0 0 1 4.4 0 V6.4 a6 6 0 0 1 -6 6 h-3.4 a6 6 0 0 1 -6 -6 Z" fill={a} transform="scale(.92)" />
+      <rect x="-5.4" y="9.4" width="11" height="4" rx="1.4" fill={b} />
+      <path d="M-3 0.4 v5 M1.4 0.4 v5" stroke={b} strokeWidth="1" opacity=".6" />
+    </g>
+    <g transform="translate(6.4 2.4) rotate(13) scale(.88)">
+      <path d="M-4.4 8.4 V-4.4 a2.2 2.2 0 0 1 4.4 0 V-7.4 a2.2 2.2 0 0 1 4.4 0 V-4.4 a2.2 2.2 0 0 1 4.4 0 V6.4 a6 6 0 0 1 -6 6 h-3.4 a6 6 0 0 1 -6 -6 Z" fill={a} />
+      <rect x="-5.4" y="9.4" width="11" height="4" rx="1.4" fill={b} />
+    </g>
+    <path d="M-8 -8.4 q2 -1.4 4 0" stroke={c} strokeWidth="1.2" fill="none" opacity=".8" strokeLinecap="round" />
+  </g>),
+  "b-thermos": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="16.4" rx="8" ry="2" fill="rgba(0,0,0,.24)" />
+    <rect x="-5.4" y="-9" width="10.8" height="23" rx="3" fill={a} />
+    <rect x="-5.4" y="-9" width="10.8" height="6" fill={b} opacity=".45" />
+    <path d="M-5.4 3.4 h10.8" stroke={b} strokeWidth="1.4" opacity=".7" />
+    <rect x="-4" y="-14.4" width="8" height="5.4" rx="1.8" fill={c} />
+    <path d="M-2.4 -6 v16" stroke="#ffffff" strokeWidth="1.5" opacity=".45" strokeLinecap="round" />
+    <circle cx="0" cy="8.4" r="1.7" fill={c} />
+  </g>),
+  "b-dog": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="17.4" rx="13" ry="2.4" fill="rgba(0,0,0,.26)" />
+    <path d="M-12 6 q-6 -2 -5 -9" stroke={a} strokeWidth="3.2" fill="none" strokeLinecap="round" />
+    <rect x="-11" y="0" width="21" height="10" rx="5" fill={a} />
+    <path d="M-9 1.4 h16 l1.4 7.4 a3 3 0 0 1 -3 3.4 H-6.4 A3 3 0 0 1 -9.4 8.8 Z" fill={c} />
+    <path d="M-2 2.4 v8.4" stroke="#f8fafc" strokeWidth="1.8" />
+    <circle cx="13" cy="-2" r="6.8" fill={a} />
+    <path d="M9 -7.6 q-3 -4 -6.4 -3 q1 4 3.6 5.4 Z" fill={b} />
+    <circle cx="15" cy="-3" r="1.2" fill="#1c2a1e" />
+    <circle cx="19.4" cy="0.4" r="1.7" fill="#1c2a1e" />
+    <path d="M-7 10 v6 M6 10 v6" stroke={a} strokeWidth="3.4" strokeLinecap="round" />
+    <path d="M7 -5.4 h6" stroke={c} strokeWidth="2.2" />
+  </g>),
+  "b-bin": ({ a, b, c }) => (<g>
+    <ellipse cx="0" cy="16.4" rx="15" ry="2.6" fill="rgba(0,0,0,.26)" />
+    <path d="M-13 -4.4 h26 l-2.4 17.4 a3.4 3.4 0 0 1 -3.4 3 H-7.2 A3.4 3.4 0 0 1 -10.6 13 Z" fill={a} />
+    <path d="M-13 -4.4 h26" stroke={b} strokeWidth="2.2" />
+    <path d="M-9 2.4 v9 M0 2.4 v9 M9 2.4 v9" stroke={b} strokeWidth="1.5" opacity=".65" />
+    <path d="M-9 -4.4 q3 -4.4 7 -3.4 q1 -3.4 5 -3 q4.4.4 6 3.4 Z" fill={c} />
+    <path d="M-4 -6.4 l2 -2.4 M4 -7.4 l1.4 -2" stroke={c} strokeWidth="1.6" strokeLinecap="round" />
+    <circle cx="-9.4" cy="15.4" r="2" fill={b} /><circle cx="9.4" cy="15.4" r="2" fill={b} />
+  </g>),
+};
+
+export const OBJECT_ART = { ...GARDEN_ART, ...CITY_ART, ...COUNTRY_ART, ...GYM_ART, ...OFFICE_ART, ...CONSTRUCTION_ART, ...GARDEN_ART2, ...CITY_ART2, ...COUNTRY_ART2, ...GYM_ART2, ...OFFICE_ART2, ...CONSTRUCTION_ART2 };
 
 // ------------------------------------------------------------- backdrops
 // Full 400×300 layered scenes, one per world, in the approved
@@ -818,6 +1692,12 @@ const BACKDROPS = {
     <path d="M18 210 V96 a34 30 0 0 1 68 0 V210 h-17 V104 a17 15 0 0 0 -34 0 V210 Z" fill="none" stroke="#39404d" strokeWidth="2.4" />
     <path d="M24 120 h56 M28 152 h48 M30 184 h44" stroke="#39404d" strokeWidth="1.6" opacity=".7" />
     <path d="M12 92 q20 -14 44 -8 M60 84 q22 -4 34 10" stroke="#2f7d32" strokeWidth="4" fill="none" strokeLinecap="round" />
+    {/* climbing roses over the arch + lit stone faces (target pass) */}
+    {[[20, 108], [26, 88], [40, 74], [56, 70], [72, 76], [82, 92], [30, 140], [80, 128]].map(([x, y], i) => (
+      <g key={i}><circle cx={x} cy={y} r="3.6" fill={i % 2 ? "#f472b6" : "#fb7185"} /><circle cx={x} cy={y} r="1.4" fill="#fde68a" /></g>
+    ))}
+    <path d="M22 200 V104 a30 26 0 0 1 12 -20" stroke="#8b95a5" strokeWidth="3" fill="none" opacity=".5" strokeLinecap="round" />
+    <path d="M44 226 q3 -6 8 -7 M150 252 q3 -6 8 -7 M96 208 q3 -6 8 -7 M262 232 q3 -6 8 -7" stroke="#1d5c33" strokeWidth="2" fill="none" strokeLinecap="round" opacity=".8" />
     {/* tree, right */}
     <path d="M366 214 q-4 -60 -16 -88 q14 4 20 22 q8 -14 4 -30 q16 22 12 96 Z" fill="#12291a" />
     <circle cx="352" cy="98" r="30" fill="#173d24" /><circle cx="378" cy="116" r="24" fill="#173d24" /><circle cx="330" cy="118" r="20" fill="#1a4527" />
@@ -829,6 +1709,37 @@ const BACKDROPS = {
     {[[150, 196], [238, 132], [96, 236], [286, 190], [196, 246], [340, 158]].map(([x, y], i) => (
       <circle key={i} cx={x} cy={y} r="1.8" fill="#fde047" opacity=".75" />
     ))}
+    {/* art overhaul: distant rooftops through the arch's world */}
+    <path d="M232 148 v-26 h18 v26 M258 148 v-36 h22 v36 M288 148 v-22 h16 v22" fill="#0d1a2e" opacity=".8" />
+    <rect x="240" y="130" width="4" height="5" fill="#fbbf24" opacity=".8" /><rect x="268" y="120" width="4" height="5" fill="#fbbf24" opacity=".7" /><rect x="294" y="132" width="4" height="5" fill="#fde68a" opacity=".8" />
+    {/* string lights swagged across the arch, warm bulbs + glow */}
+    <path d="M22 78 Q120 118 218 84 M196 66 Q290 104 372 74" stroke="#0a0f1e" strokeWidth="1.3" fill="none" opacity=".8" />
+    {[[52, 88], [92, 96], [132, 97], [172, 90], [228, 82], [266, 90], [306, 92], [342, 83]].map(([x, y], i) => (
+      <g key={i}><circle cx={x} cy={y} r="6.4" fill="#fbbf24" opacity=".16" /><circle cx={x} cy={y} r="2" fill="#fde68a" /><circle cx={x} cy={y - 3.4} r=".9" fill="#0a0f1e" /></g>
+    ))}
+    {/* hanging flower basket beside the arch */}
+    <path d="M298 96 l10 -16 M314 96 l-6 -16" stroke="#0a0f1e" strokeWidth="1.4" />
+    <path d="M290 96 h36 l-5 12 a6 5 0 0 1 -5.6 3.6 h-14.8 A6 5 0 0 1 295 108 Z" fill="#713f12" />
+    <circle cx="296" cy="93" r="5" fill="#db2777" /><circle cx="308" cy="89" r="6" fill="#e879f9" /><circle cx="320" cy="93" r="5" fill="#f472b6" /><circle cx="302" cy="96" r="4" fill="#fda4af" /><circle cx="315" cy="97" r="4" fill="#c026d3" />
+    <path d="M296 108 q-2 8 -5 11 M318 108 q2 8 5 11" stroke="#166534" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+    {/* koi + ripples in the pond, lantern-light streak */}
+    <ellipse cx="330" cy="270" rx="30" ry="7.4" fill="none" stroke="#7dd3fc" strokeWidth="1" opacity=".35" />
+    <ellipse cx="312" cy="275" rx="16" ry="4" fill="none" stroke="#7dd3fc" strokeWidth=".9" opacity=".3" />
+    <path d="M318 271 q5 -3 9 0 q-4 3.4 -9 0 Z" fill="#f97316" opacity=".9" />
+    <path d="M342 266 q4 -2.4 8 0 q-3.4 2.8 -8 0 Z" fill="#fdba74" opacity=".85" />
+    <path d="M306 278 q4 -2.2 7 0 q-3 2.4 -7 0 Z" fill="#f8fafc" opacity=".7" />
+    <path d="M352 258 v14 M358 260 v10" stroke="#fde68a" strokeWidth="2.2" opacity=".28" strokeLinecap="round" />
+    {/* layered foreground flower beds — deep shade with lit tips */}
+    <g>
+      <path d="M0 300 v-34 q14 -10 26 0 q10 -14 24 -6 q12 -8 22 2 v38 Z" fill="#0a2413" />
+      <path d="M400 300 v-30 q-12 -12 -24 -4 q-10 -12 -24 -4 q-10 -6 -18 4 v34 Z" fill="#0a2413" />
+      {[[16, 262, "#db2777"], [38, 254, "#e879f9"], [62, 262, "#f59e0b"], [344, 258, "#38bdf8"], [368, 252, "#f472b6"], [388, 262, "#facc15"]].map(([x, y, fill], i) => (
+        <g key={i}><path d={`M${x} 300 v-${300 - y - 12}`} stroke="#0f3520" strokeWidth="2.4" /><circle cx={x} cy={y} r="4.6" fill={fill} opacity=".92" /><circle cx={x} cy={y} r="1.8" fill="#fef9c3" /></g>
+      ))}
+      {[[96, 282], [128, 288], [268, 286], [298, 282]].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="2.2" fill="#fde047" opacity=".5" />
+      ))}
+    </g>
   </g>),
   city: ({ uid }) => (<g>
     <defs>
@@ -864,6 +1775,22 @@ const BACKDROPS = {
     <path d="M0 192 H400 v7 H0 Z" fill="#6b5a7d" />
     <path d="M20 252 h44 M110 252 h44 M200 252 h44 M290 252 h44" stroke="#f8fafc" strokeWidth="3" strokeDasharray="10 8" opacity=".35" />
     <circle cx="52" cy="182" r="16" fill="#fbbf24" opacity=".16" /><circle cx="348" cy="182" r="16" fill="#fbbf24" opacity=".16" />
+    {/* art overhaul: string lights over the street, wet-stone light
+        streaks, foreground planters in silhouette */}
+    <path d="M6 108 Q120 148 236 116 M170 104 Q290 140 394 100" stroke="#160a24" strokeWidth="1.3" fill="none" opacity=".85" />
+    {[[36, 116], [76, 126], [118, 128], [160, 124], [204, 132], [246, 128], [292, 122], [338, 112], [372, 104]].map(([x, y], i) => (
+      <g key={i}><circle cx={x} cy={y} r="6" fill="#fcd34d" opacity=".17" /><circle cx={x} cy={y} r="1.9" fill="#fef3c7" /></g>
+    ))}
+    <path d="M168 196 v44 M200 196 v58 M232 196 v44" stroke="#fcd34d" strokeWidth="5" opacity=".1" strokeLinecap="round" />
+    <path d="M52 210 v34 M348 210 v34" stroke="#fda4af" strokeWidth="4" opacity=".1" strokeLinecap="round" />
+    <circle cx="330" cy="42" r="13" fill="#fef9c3" /><circle cx="330" cy="42" r="24" fill="#fef9c3" opacity=".18" />
+    <g>
+      <path d="M0 300 v-26 h64 v26 Z" fill="#170d26" />
+      <path d="M336 300 v-26 h64 v26 Z" fill="#170d26" />
+      {[[14, 268, "#f472b6"], [32, 262, "#e879f9"], [48, 268, "#facc15"], [352, 266, "#fb923c"], [368, 260, "#f472b6"], [384, 267, "#38bdf8"]].map(([x, y, fill], i) => (
+        <g key={i}><circle cx={x} cy={y + 4} r="5.4" fill="#123524" /><circle cx={x} cy={y} r="3.2" fill={fill} opacity=".95" /></g>
+      ))}
+    </g>
   </g>),
   country: ({ uid }) => (<g>
     <defs>
@@ -907,6 +1834,22 @@ const BACKDROPS = {
     <path d="M238 190 q2 -34 -6 -52 l7 0 q10 20 8 52 Z" fill="#78350f" />
     <circle cx="234" cy="118" r="24" fill="#3f6212" /><circle cx="256" cy="128" r="19" fill="#4d7c0f" /><circle cx="216" cy="130" r="16" fill="#4d7c0f" />
     <circle cx="226" cy="112" r="2.6" fill="#dc2626" /><circle cx="244" cy="124" r="2.6" fill="#dc2626" /><circle cx="232" cy="134" r="2.4" fill="#dc2626" />
+    {/* art overhaul: sun rays, birds, warm window glow, crop rows and
+        a foreground of grass + wildflowers */}
+    <path d="M52 44 L-10 190 M52 44 L60 200 M52 44 L150 176" stroke="#fef9c3" strokeWidth="9" opacity=".12" strokeLinecap="round" />
+    <path d="M196 30 q4 -4 8 0 q4 -4 8 0 M238 44 q3 -3 6 0 q3 -3 6 0" stroke="#334155" strokeWidth="1.6" fill="none" strokeLinecap="round" opacity=".7" />
+    <rect x="22" y="118" width="26" height="34" fill="#fde68a" opacity=".55" />
+    <rect x="328" y="88" width="20" height="18" fill="#fde68a" opacity=".5" />
+    <ellipse cx="60" cy="152" rx="30" ry="9" fill="#fbbf24" opacity=".14" />
+    <path d="M120 300 q30 -44 44 -84 M220 300 q-16 -48 -34 -84 M310 300 q26 -42 30 -80" stroke="#365314" strokeWidth="2.2" fill="none" opacity=".5" />
+    <g>
+      {[[8, 288], [26, 292], [48, 286], [356, 290], [376, 286], [394, 292], [140, 294], [252, 294]].map(([x, y], i) => (
+        <path key={i} d={`M${x} 300 q-2 -9 -5 -13 M${x} 300 q0 -10 2 -14 M${x} 300 q2 -8 6 -12`} stroke="#2f520d" strokeWidth="2" fill="none" strokeLinecap="round" />
+      ))}
+      {[[18, 282, "#f472b6"], [64, 288, "#facc15"], [338, 284, "#f8fafc"], [366, 290, "#e879f9"], [120, 290, "#fb923c"], [282, 290, "#f472b6"]].map(([x, y, fill], i) => (
+        <g key={i}><circle cx={x} cy={y} r="3.4" fill={fill} /><circle cx={x} cy={y} r="1.2" fill="#fef9c3" /></g>
+      ))}
+    </g>
   </g>),
   gym: ({ uid }) => (<g>
     <defs>
@@ -943,6 +1886,17 @@ const BACKDROPS = {
     <path d="M196 176 h8 v128 h-8 Z" fill="#f8fafc" opacity=".5" />
     {/* bleachers */}
     <path d="M0 300 v-26 l52 -12 v38 Z M400 300 v-26 l-52 -12 v38 Z" fill="#334155" opacity=".35" />
+    {/* art overhaul: ceiling lights with glow, window light beams,
+        glossy court reflections */}
+    {[[68], [200], [332]].map(([x], i) => (
+      <g key={i}><path d={`M${x} 0 v8`} stroke="#475569" strokeWidth="2.4" /><rect x={x - 17} y="8" width="34" height="7" rx="3.4" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.2" /><circle cx={x} cy="20" r="15" fill="#fef9c3" opacity=".22" /></g>
+    ))}
+    <path d="M36 62 L96 176 M100 62 L170 176 M300 62 L230 176 M364 62 L304 176" stroke="#ffffff" strokeWidth="13" opacity=".13" strokeLinecap="round" />
+    <path d="M60 236 q60 10 130 2 M215 262 q70 8 125 -2" stroke="#fde68a" strokeWidth="6" fill="none" opacity=".16" strokeLinecap="round" />
+    <ellipse cx="200" cy="240" rx="90" ry="40" fill="#ffffff" opacity=".06" />
+    {/* foreground bleacher rail silhouettes */}
+    <path d="M0 300 v-12 h118 v12 Z M282 300 v-12 h118 v12 Z" fill="#1e293b" opacity=".5" />
+    <path d="M0 290 h118 M282 290 h118" stroke="#0f172a" strokeWidth="2.4" opacity=".6" />
   </g>),
   office: ({ uid }) => (<g>
     <defs>
@@ -978,7 +1932,18 @@ const BACKDROPS = {
     <ellipse cx="200" cy="262" rx="150" ry="17" fill="#991b1b" opacity=".28" />
     <path d="M28 226 h344 M28 252 h344 M28 278 h344" stroke="#92400e" strokeWidth="2" opacity=".5" />
     {/* pendant lamps */}
-    {[[86], [314]].map(([x], i) => (<g key={i}><path d={`M${x} 0 v26`} stroke="#57534e" strokeWidth="2.4" /><path d={`M${x - 13} 40 a13 11 0 0 1 26 0 Z`} fill="#f59e0b" /><circle cx={x} cy="42" r="4" fill="#fef9c3" /></g>))}
+    {[[86], [314]].map(([x], i) => (<g key={i}><path d={`M${x} 0 v26`} stroke="#57534e" strokeWidth="2.4" /><path d={`M${x - 13} 40 a13 11 0 0 1 26 0 Z`} fill="#f59e0b" /><circle cx={x} cy="42" r="4" fill="#fef9c3" /><circle cx={x} cy="44" r="17" fill="#fcd34d" opacity=".2" /><ellipse cx={x} cy="216" rx="30" ry="7" fill="#fcd34d" opacity=".13" /></g>))}
+    {/* art overhaul: window light shaft, framed photos, foreground
+        plant leaves framing the desk */}
+    <path d="M126 154 L60 300 M274 154 L340 300" stroke="#fef3c7" strokeWidth="17" opacity=".1" strokeLinecap="round" />
+    <g><rect x="24" y="104" width="26" height="32" rx="2" fill="#f8fafc" stroke="#92400e" strokeWidth="2" /><circle cx="37" cy="114" r="4.4" fill="#f59e0b" /><path d="M27 132 q5 -7 10 -2 q4 -5 10 0 v4 H27 Z" fill="#38bdf8" opacity=".8" /></g>
+    <g><rect x="350" y="140" width="30" height="24" rx="2" fill="#fff7ed" stroke="#92400e" strokeWidth="2" /><path d="M354 158 q6 -8 11 -3 q5 -6 11 -1 v6 h-22 Z" fill="#22c55e" opacity=".75" /></g>
+    <g fill="#14532d" opacity=".88">
+      <path d="M-6 300 q4 -34 22 -44 q2 26 -8 44 Z" />
+      <path d="M14 300 q10 -26 28 -30 q-2 22 -16 30 Z" opacity=".75" />
+      <path d="M406 300 q-4 -34 -22 -44 q-2 26 8 44 Z" />
+      <path d="M386 300 q-10 -26 -28 -30 q2 22 16 30 Z" opacity=".75" />
+    </g>
   </g>),
   construction: ({ uid }) => (<g>
     <defs>
@@ -1014,6 +1979,20 @@ const BACKDROPS = {
     <path d="M14 232 l20 -14 20 14 Z" fill="#a8a29e" /><path d="M40 236 l16 -11 16 11 Z" fill="#d6d3d1" />
     <g><rect x="316" y="226" width="70" height="9" fill="#f97316" /><rect x="322" y="217" width="58" height="9" fill="#f8fafc" /><rect x="330" y="235" width="6" height="18" fill="#57534e" /><rect x="366" y="235" width="6" height="18" fill="#57534e" /></g>
     <path d="M8 262 h384" stroke="#78350f" strokeWidth="2.4" strokeDasharray="14 8" opacity=".5" />
+    {/* art overhaul: distant finished houses, sun glow, foreground
+        dirt mounds + grass, safety fence line */}
+    <path d="M0 208 v-24 h26 v24 M34 208 v-32 h30 v32 M372 208 v-26 h28 v26" fill="#7c6a4f" opacity=".55" />
+    <path d="M-4 186 L13 172 L30 186 M30 178 L49 164 L68 178 M368 184 L386 170 L404 184" stroke="#5d4c36" strokeWidth="3" fill="none" opacity=".55" />
+    <rect x="44" y="184" width="5" height="6" fill="#fde68a" opacity=".7" /><rect x="382" y="190" width="5" height="6" fill="#fde68a" opacity=".7" />
+    <circle cx="356" cy="40" r="34" fill="#fde047" opacity=".14" />
+    <g>
+      <path d="M0 300 v-14 q26 -12 48 0 v14 Z M352 300 v-14 q26 -12 48 0 v14 Z" fill="#6d5836" />
+      <path d="M0 300 v-8 q60 -8 120 0 v8 Z M280 300 v-8 q60 -8 120 0 v8 Z" fill="#7a6238" opacity=".8" />
+      {[[30, 284], [66, 288], [330, 286], [368, 288], [150, 292], [238, 292]].map(([x, y], i) => (
+        <path key={i} d={`M${x} 300 q-1 -8 -4 -11 M${x} 300 q1 -9 4 -12`} stroke="#4d7c0f" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+      ))}
+      <path d="M0 272 h400" stroke="#ea580c" strokeWidth="2" strokeDasharray="16 10" opacity=".55" />
+    </g>
   </g>),
 };
 
@@ -1048,6 +2027,21 @@ export default function SpotScene({ themeId, placements, side = "original", diff
           </g>
         );
       })}
+      {/* cinematic finish (art overhaul): a warm light wash from the
+          scene's heart and a soft vignette, so every world reads as
+          one lit painting instead of shapes on a flat field */}
+      <defs>
+        <radialGradient id={`${uid}-vig`} cx="50%" cy="42%" r="75%">
+          <stop offset="58%" stopColor="#000000" stopOpacity="0" />
+          <stop offset="100%" stopColor="#070512" stopOpacity=".34" />
+        </radialGradient>
+        <radialGradient id={`${uid}-warm`} cx="50%" cy="38%" r="55%">
+          <stop offset="0%" stopColor="#ffdf9e" stopOpacity=".13" />
+          <stop offset="100%" stopColor="#ffdf9e" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="400" height="300" fill={`url(#${uid}-warm)`} pointerEvents="none" />
+      <rect width="400" height="300" fill={`url(#${uid}-vig)`} pointerEvents="none" />
       {differences.filter((diff) => found.has(diff.id)).map((diff) => {
         const anchor = side === "variant" ? diff.varAnchor : diff.origAnchor;
         return (

@@ -33,9 +33,12 @@ export function spotParams(level) {
 
 // How many objects fill the scene at this level (busier when higher,
 // always leaving free slots and spare objects for "add" differences).
+// Art overhaul: scenes open fuller (16 pieces at level 1) and keep
+// filling to 26 — dense, lived-in compositions at every level, while
+// the cap still leaves free slots for "add" differences.
 export function placedCountFor(theme, level) {
-  const cap = Math.min(theme.slots.length, theme.objects.length) - 2;
-  return Math.max(10, Math.min(cap, 12 + Math.floor((Math.max(1, level) - 1) / 2)));
+  const cap = Math.min(theme.slots.length, theme.objects.length) - 4;
+  return Math.max(14, Math.min(cap, 16 + Math.floor((Math.max(1, level) - 1) / 2)));
 }
 
 // "Go with the flow": worlds rotate with progression — the world is

@@ -18,8 +18,8 @@ import { GAME_BANDS, SKILL_OF_GAME, successFraction } from "../src/lib/adaptive.
   const ids = SPOT_THEMES.map((t) => t.id);
   assert.deepEqual(ids, ["garden", "city", "country", "gym", "office", "construction"]);
   for (const theme of SPOT_THEMES) {
-    assert.equal(theme.slots.length, 20, `${theme.id} has 20 slots`);
-    assert.equal(theme.objects.length, 16, `${theme.id} has 16 objects`);
+    assert.equal(theme.slots.length, 30, `${theme.id} has 30 slots`);
+    assert.equal(theme.objects.length, 30, `${theme.id} has 30 objects`);
     assert.ok(theme.objects.filter((o) => o.flippable).length >= 10, `${theme.id} has >= 10 flippable objects`);
     for (const obj of theme.objects) {
       assert.equal(obj.palettes.length, 3, `${obj.id} has 3 palettes (recolor always possible)`);
