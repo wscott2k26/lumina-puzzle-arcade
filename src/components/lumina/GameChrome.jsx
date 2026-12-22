@@ -3,7 +3,7 @@ import LivingBackground from "@/components/lumina/LivingBackground";
 import GameAvatar from "@/components/lumina/GameAvatar";
 import { LUMINA_MASCOT_REACTION } from "@/lib/mascotReactions";
 import "@/mascotReactions.css";
-const WORLD_AVATAR={"world-focus":"focus","world-speed":"speed","world-memory":"memory","world-tiles":"tiles","world-math":"math","world-word":"word","world-block":"block","world-merge":"2048","world-quiz":"quiz"};
+const WORLD_AVATAR={"world-focus":"focus","world-speed":"speed","world-memory":"memory","world-tiles":"tiles","world-math":"math","world-word":"word","world-block":"block","world-merge":"2048","world-quiz":"quiz","world-eyes":"eyes"};
 function avatarFromClass(className,avatar){if(avatar)return avatar;const token=String(className||"").split(/\s+/).find(item=>WORLD_AVATAR[item]);return WORLD_AVATAR[token]||null;}
 export default function GameChrome({children,className="",avatar=null}){
   const kind=avatarFromClass(className,avatar);const [reaction,setReaction]=useState(null);const [reactionKey,setReactionKey]=useState(0);const clearTimer=useRef(null);

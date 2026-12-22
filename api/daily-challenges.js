@@ -3,8 +3,8 @@ import { requireSession } from "./_lib/auth.js";
 import { applyCors } from "./_lib/cors.js";
 import { LIMITS, enforceRateLimit, ipBucket, userBucket } from "./_lib/rateLimit.js";
 
-const GAMES = ["block", "2048", "memory", "quiz", "focus", "speed", "math", "word", "tiles"];
-const SKILLS = ["memory", "focus", "speed", "math", "logic", "words"];
+const GAMES = ["block", "2048", "memory", "quiz", "focus", "speed", "math", "word", "tiles", "eyes"];
+const SKILLS = ["memory", "focus", "speed", "math", "logic", "words", "observation"];
 
 function extractText(data) {
   if (typeof data?.output_text === "string") return data.output_text;
@@ -28,6 +28,7 @@ function validTarget(item) {
   if (item.game === "math") return item.metric === "score" && target >= 300 && target <= 1800;
   if (item.game === "word") return item.metric === "score" && target >= 300 && target <= 1500;
   if (item.game === "tiles") return item.metric === "score" && target >= 300 && target <= 2000;
+  if (item.game === "eyes") return item.metric === "score" && target >= 300 && target <= 2000;
   return false;
 }
 
@@ -75,6 +76,7 @@ export default async function handler(req, res) {
     wordBest: clamp(profile.wordBest, 0, 10000000),
     tilesBest: clamp(profile.tilesBest, 0, 10000000),
     tilesLevel: clamp(profile.tilesLevel, 0, 100000),
+    eyesBest: clamp(profile.eyesBest, 0, 10000000),
   };
 
   let sql = null;
@@ -105,6 +107,7 @@ Choose 5 DIFFERENT games from the allowed list. Prefer a balanced workout, but g
 - math: metric score, target 300-1800
 - word: metric score, target 300-1500
 - tiles: metric score, target 300-2000
+- eyes: metric score, target 300-2000
 Titles should feel premium, adult-friendly, upbeat, concise, and distinct. Subtitles should be one short sentence. Personalize difficulty only from gameplay performance. Never make medical, diagnostic, dementia, ADHD, intelligence, IQ, personality, or cognitive-health claims.`;
 
   const schema = {

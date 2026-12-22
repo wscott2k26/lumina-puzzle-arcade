@@ -7,6 +7,7 @@ const SKILL_KIND = {
   math: "math",
   logic: "block",
   words: "word",
+  observation: "eyes",
 };
 
 const RENDER = {
@@ -193,7 +194,33 @@ function QuizAvatar({ uid }) {
   );
 }
 
+function EyesAvatar({ uid }) {
+  return (
+    <svg viewBox="0 0 64 64" className="h-full w-full" aria-hidden="true">
+      <ellipse className="avatar-shadow" cx="32" cy="56" rx="14" ry="3.5" fill="rgba(0,0,0,.28)" />
+      <g className="avatar-bob">
+        <path d="M14 50 C11 32 17 15 32 14 C47 15 53 32 50 50 C42 54 22 54 14 50 Z" fill={`url(#${uid}-eyes)`} />
+        <path d="M14 50 C11 32 17 15 32 14 C47 15 53 32 50 50 C42 54 22 54 14 50 Z" fill="none" stroke="#701a75" strokeWidth="1.6" />
+        <ellipse cx="32" cy="40" rx="9" ry="8" fill="#fae8ff" opacity=".55" />
+        <circle cx="24.5" cy="31" r="5.6" fill="#fff" />
+        <circle cx="39.5" cy="31" r="5.6" fill="#fff" />
+        <circle cx="24.5" cy="31" r="2.8" fill="#3b0764" />
+        <circle cx="39.5" cy="31" r="2.8" fill="#3b0764" />
+        <circle cx="25.6" cy="29.8" r="1" fill="#fff" />
+        <circle cx="40.6" cy="29.8" r="1" fill="#fff" />
+        <path d="M29.8 38.4 L32 41 L34.2 38.4 Z" fill="#f59e0b" />
+        <path d="M18 16 l-3.4 -4.6 M46 16 l3.4 -4.6" stroke="#701a75" strokeWidth="2.4" strokeLinecap="round" />
+        <circle className="avatar-spark" cx="52" cy="14" r="2.6" fill="#f0abfc" />
+      </g>
+      <defs>
+        <radialGradient id={`${uid}-eyes`} cx="32%" cy="28%"><stop offset="0%" stopColor="#f0abfc" /><stop offset="100%" stopColor="#a21caf" /></radialGradient>
+      </defs>
+    </svg>
+  );
+}
+
 const AVATARS = {
+  eyes: EyesAvatar,
   focus: FocusAvatar,
   speed: SpeedAvatar,
   memory: MemoryAvatar,

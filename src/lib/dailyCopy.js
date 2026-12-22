@@ -85,6 +85,15 @@ export const COPY_POOL = {
     { title: "Garden Path", subtitle: "One thoughtful match opens the whole garden." },
     { title: "Soft Focus", subtitle: "Relax your eyes and the matches appear." },
   ],
+  eyes: [
+    { title: "Sharp Eyes", subtitle: "Two pictures, a handful of secrets. Find every difference." },
+    { title: "Spot the Difference", subtitle: "Something moved, something vanished. Your eyes know." },
+    { title: "The Quiet Change", subtitle: "Compare slowly — the smallest change hides the best." },
+    { title: "Eagle Eye", subtitle: "Scan both scenes and ring every change you catch." },
+    { title: "Picture Perfect?", subtitle: "Almost identical — almost. Hunt down what is not." },
+    { title: "Hidden in Plain Sight", subtitle: "Every difference is visible. The trick is seeing it." },
+    { title: "Double Take", subtitle: "Look once, look twice — the second look finds it." },
+  ],
 };
 
 function hashString(value) {

@@ -127,6 +127,7 @@ const richPlayer = {
     math: { plays: 20, best: 1400, accuracy: 95 },
     word: { plays: 20, best: 1200, accuracy: 95 },
     tiles: { plays: 20, best: 1400, level: 5 },
+    eyes: { plays: 20, best: 1800, accuracy: 95 },
   },
 };
 {

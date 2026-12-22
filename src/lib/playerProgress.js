@@ -15,6 +15,7 @@ export const GAME_META = {
   math: { name: "Math Sprint", path: "/math", skill: "Math", icon: "calculator" },
   word: { name: "Word Spark", path: "/word", skill: "Words", icon: "letters" },
   tiles: { name: "Tile Calm", path: "/tiles", skill: "Memory", icon: "tiles" },
+  eyes: { name: "Sharp Eyes", path: "/eyes", skill: "Observation", icon: "eye" },
 };
 
 export const TRAINING_GAME_KEYS = Object.keys(GAME_META);
@@ -26,6 +27,7 @@ export const SKILL_META = [
   { key: "math", label: "Math" },
   { key: "logic", label: "Logic" },
   { key: "words", label: "Words" },
+  { key: "observation", label: "Observation" },
 ];
 
 export const ACHIEVEMENTS = [
@@ -64,6 +66,7 @@ const EMPTY_PLAYER = {
     math: { plays: 0, best: 0, accuracy: 0 },
     word: { plays: 0, best: 0, accuracy: 0 },
     tiles: { plays: 0, best: 0, level: 0 },
+    eyes: { plays: 0, best: 0, accuracy: 0 },
   },
   daily: { date: null, completed: [], claimed: false },
   // Fresh Forever ledger: which puzzle instances and bank items this
@@ -234,7 +237,7 @@ export function isFirstSessionPlayer(player) {
   return Object.values(player.stats || {}).every((stat) => Number(stat?.plays || 0) === 0);
 }
 
-const LEVEL_CEILINGS = { block: 1400, quiz: 850, focus: 1500, speed: 1200, math: 1600, word: 1400, tiles: 1800 };
+const LEVEL_CEILINGS = { block: 1400, quiz: 850, focus: 1500, speed: 1200, math: 1600, word: 1400, tiles: 1800, eyes: 2000 };
 
 // Visible per-game level: grows with plays and proven bests.
 // Deterministic and derived — no extra stored state to drift out of sync.
@@ -406,6 +409,7 @@ function mergeStats(raw = {}) {
     math: { ...EMPTY_PLAYER.stats.math, ...(raw.math || {}) },
     word: { ...EMPTY_PLAYER.stats.word, ...(raw.word || {}) },
     tiles: { ...EMPTY_PLAYER.stats.tiles, ...(raw.tiles || {}) },
+    eyes: { ...EMPTY_PLAYER.stats.eyes, ...(raw.eyes || {}) },
   };
 }
 
@@ -487,6 +491,7 @@ export function mergePlayerProgress(local, cloud) {
       math: { plays: statHigh(a.stats.math, b.stats.math, "plays"), best: statHigh(a.stats.math, b.stats.math, "best"), accuracy: statHigh(a.stats.math, b.stats.math, "accuracy") },
       word: { plays: statHigh(a.stats.word, b.stats.word, "plays"), best: statHigh(a.stats.word, b.stats.word, "best"), accuracy: statHigh(a.stats.word, b.stats.word, "accuracy") },
       tiles: { plays: statHigh(a.stats.tiles, b.stats.tiles, "plays"), best: statHigh(a.stats.tiles, b.stats.tiles, "best"), level: statHigh(a.stats.tiles, b.stats.tiles, "level") },
+      eyes: { plays: statHigh(a.stats.eyes, b.stats.eyes, "plays"), best: statHigh(a.stats.eyes, b.stats.eyes, "best"), accuracy: statHigh(a.stats.eyes, b.stats.eyes, "accuracy") },
     },
     daily: { ...EMPTY_PLAYER.daily, ...(daily || {}) },
   };
@@ -506,6 +511,7 @@ export function deriveSkillScores(player = EMPTY_PLAYER) {
   const logicFrom2048 = Math.round(clamp(Math.log2(Number(s?.["2048"]?.maxTile || 1)) * 9, 0, 100));
   const logicScore = Math.max(logicFromBlocks, logicFrom2048);
   const wordScore = Math.round(clamp((normalizedBest(s.word.best, 1200) * .75) + (clamp(s.word.accuracy, 0, 100) * .25)));
+  const observationScore = Math.round(clamp((normalizedBest(s.eyes.best, 2000) * .7) + (clamp(s.eyes.accuracy, 0, 100) * .3)));
   return {
     memory: Math.max(memoryFromMatch, memoryFromTiles),
     focus: focusScore,
@@ -513,6 +519,7 @@ export function deriveSkillScores(player = EMPTY_PLAYER) {
     math: mathScore,
     logic: logicScore,
     words: wordScore,
+    observation: observationScore,
   };
 }
 
@@ -562,6 +569,7 @@ const SKILL_GAMES = {
   math: ["math"],
   logic: ["block", "2048"],
   words: ["word", "quiz"],
+  observation: ["eyes"],
 };
 
 function pickWorkoutGames(date, player) {
@@ -632,6 +640,7 @@ function fallbackFor(game, player, date) {
     math: { base: 700, max: 1600 },
     word: { base: 600, max: 1400 },
     tiles: { base: 600, max: 1800 },
+    eyes: { base: 800, max: 2000 },
   }[game];
   const best = Number(player.stats?.[game]?.best || 0);
   const target = steerTarget(game, band(best ? best * 0.75 : config.base, 300, config.max), player);
@@ -661,6 +670,7 @@ const TARGET_RULES = {
   math: { metric: "score", min: 300, max: 1800 },
   word: { metric: "score", min: 300, max: 1500 },
   tiles: { metric: "score", min: 300, max: 2000 },
+  eyes: { metric: "score", min: 300, max: 2000 },
 };
 
 export function validateChallenges(items, date) {

@@ -335,6 +335,7 @@ export function PlayerProvider({ children }) {
           mathBest: profilePlayer.stats.math.best,
           wordBest: profilePlayer.stats.word.best,
           tilesBest: profilePlayer.stats.tiles.best,
+          eyesBest: profilePlayer.stats.eyes.best,
         },
       }),
       signal: controller.signal,
@@ -405,7 +406,7 @@ export function PlayerProvider({ children }) {
         if (game !== "memory" && score) stat.best = Math.max(Number(stat.best || 0), score);
         if (game === "2048") stat.maxTile = Math.max(Number(stat.maxTile || 0), Number(data.maxTile || 0));
         if (game === "memory") stat.bestMoves = bestLower(stat.bestMoves, data.moves);
-        if (["focus", "math", "word"].includes(game)) stat.accuracy = Math.max(Number(stat.accuracy || 0), Number(data.accuracy || 0));
+        if (["focus", "math", "word", "eyes"].includes(game)) stat.accuracy = Math.max(Number(stat.accuracy || 0), Number(data.accuracy || 0));
         if (game === "speed") stat.bestMs = bestLower(stat.bestMs, data.bestMs);
         if (game === "tiles") stat.level = Math.max(Number(stat.level || 0), Number(data.level || 0));
       }

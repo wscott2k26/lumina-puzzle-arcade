@@ -188,6 +188,7 @@
   .world-block { --world-from: #024fc0; --world-to: #60a5fa; --world-glow: rgba(2, 79, 192, .58); }
   .world-merge { --world-from: #b45309; --world-to: #f59e0b; --world-glow: rgba(245, 158, 11, .52); }
   .world-quiz { --world-from: #15803d; --world-to: #86efac; --world-glow: rgba(74, 222, 128, .5); }
+  .world-eyes { --world-from: #a21caf; --world-to: #f0abfc; --world-glow: rgba(217, 70, 239, .5); }
 
   .lumina-bg.world-focus,
   .lumina-bg.world-speed,
@@ -197,6 +198,7 @@
   .lumina-bg.world-word,
   .lumina-bg.world-block,
   .lumina-bg.world-merge,
+  .lumina-bg.world-eyes,
   .lumina-bg.world-quiz {
     background:
       radial-gradient(90% 70% at 0% 0%, var(--world-glow), transparent 58%),

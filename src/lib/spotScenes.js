@@ -1,0 +1,216 @@
+// spotScenes.js — Sharp Eyes themed worlds. Each world is a scene
+// recipe: a backdrop (drawn by SpotScene.jsx), 20 hand-placed slots
+// ([x, y, scale] in a 400×300 scene space, back rows smaller for
+// depth), and a library of 16 placeable objects. Every object carries
+// three palettes ([main, secondary, accent]) so the engine's recolor
+// differences always have somewhere to go, and a `flippable` flag —
+// only asymmetric art may be flipped, so a flip difference is always
+// honestly visible. Object art lives in SpotScene.jsx, keyed by id.
+//
+// Puzzle space per world: choose which objects appear, where they
+// sit, their palettes and flips, then choose K differences from the
+// unlocked menu — see spotDiff.js for the honest math.
+
+const O = (id, label, flippable, palettes) => ({ id, label, flippable, palettes });
+
+export const SPOT_THEMES = [
+  {
+    id: "garden",
+    name: "Her Garden",
+    tagline: "Moonlight, lanterns and fireflies",
+    backdrop: "garden",
+    slots: [
+      [52, 96, 0.75], [120, 66, 0.7], [200, 50, 0.65], [298, 62, 0.7], [356, 108, 0.8],
+      [70, 166, 0.9], [130, 156, 0.85], [196, 148, 0.9], [262, 158, 0.85], [330, 166, 0.9],
+      [44, 224, 1.0], [110, 214, 1.0], [168, 226, 1.05], [228, 214, 1.0], [292, 228, 1.05],
+      [352, 220, 1.0], [90, 264, 1.1], [180, 264, 1.1], [252, 266, 1.1], [330, 264, 1.1],
+    ],
+    airSlots: [1, 2, 3],
+    flyers: ["g-butterfly", "g-owl", "g-birdhouse", "g-jar", "g-lantern"],
+    objects: [
+      O("g-lantern", "Lantern", true, [["#f6c453", "#b45309", "#fde68a"], ["#7dd3fc", "#0369a1", "#e0f2fe"], ["#f0abfc", "#a21caf", "#fae8ff"]]),
+      O("g-jar", "Firefly jar", false, [["#bae6fd", "#facc15", "#fef9c3"], ["#bbf7d0", "#22c55e", "#fef9c3"], ["#fbcfe8", "#ec4899", "#fef9c3"]]),
+      O("g-rosepot", "Potted rose", true, [["#e2543e", "#b45309", "#fda4af"], ["#db2777", "#92400e", "#fbcfe8"], ["#f59e0b", "#b45309", "#fde68a"]]),
+      O("g-wateringcan", "Watering can", true, [["#38bdf8", "#0369a1", "#e0f2fe"], ["#4ade80", "#166534", "#dcfce7"], ["#fb7185", "#9f1239", "#ffe4e6"]]),
+      O("g-butterfly", "Butterfly", true, [["#c084fc", "#7e22ce", "#fde68a"], ["#fb923c", "#c2410c", "#ffedd5"], ["#38bdf8", "#1d4ed8", "#fef9c3"]]),
+      O("g-owl", "Owl", true, [["#b45309", "#78350f", "#fde68a"], ["#64748b", "#334155", "#e2e8f0"], ["#0f766e", "#134e4a", "#99f6e4"]]),
+      O("g-teacup", "Teacup", true, [["#fda4af", "#be123c", "#fff1f2"], ["#93c5fd", "#1d4ed8", "#eff6ff"], ["#fde68a", "#b45309", "#fffbeb"]]),
+      O("g-book", "Story book", true, [["#2563eb", "#f6c453", "#dbeafe"], ["#dc2626", "#f6c453", "#fee2e2"], ["#059669", "#f6c453", "#d1fae5"]]),
+      O("g-candle", "Candle", false, [["#fef3c7", "#f59e0b", "#fde68a"], ["#dbeafe", "#3b82f6", "#bfdbfe"], ["#fce7f3", "#db2777", "#fbcfe8"]]),
+      O("g-snail", "Snail", true, [["#a3e635", "#e879f9", "#365314"], ["#65a30d", "#38bdf8", "#365314"], ["#84cc16", "#f59e0b", "#365314"]]),
+      O("g-mushroom", "Mushroom", false, [["#ef4444", "#fef2f2", "#b91c1c"], ["#8b5cf6", "#f5f3ff", "#6d28d9"], ["#f59e0b", "#fffbeb", "#b45309"]]),
+      O("g-birdhouse", "Birdhouse", true, [["#f59e0b", "#b91c1c", "#fef3c7"], ["#0ea5e9", "#065f46", "#e0f2fe"], ["#ec4899", "#166534", "#fce7f3"]]),
+      O("g-cat", "Garden cat", true, [["#f59e0b", "#92400e", "#fef3c7"], ["#475569", "#1e293b", "#e2e8f0"], ["#f8fafc", "#94a3b8", "#334155"]]),
+      O("g-teapot", "Teapot", true, [["#2dd4bf", "#0f766e", "#ccfbf1"], ["#f472b6", "#be185d", "#fce7f3"], ["#a78bfa", "#6d28d9", "#ede9fe"]]),
+      O("g-starflower", "Star flower", false, [["#fde047", "#eab308", "#fefce8"], ["#f0abfc", "#c026d3", "#fae8ff"], ["#7dd3fc", "#0284c7", "#e0f2fe"]]),
+      O("g-her", "Her, in the garden", true, [["#22c55e", "#15803d", "#bbf7d0"], ["#22c55e", "#15803d", "#fde68a"], ["#4ade80", "#166534", "#fecdd3"]]),
+    ],
+  },
+  {
+    id: "city",
+    name: "Her City",
+    tagline: "Café lights and skyline dusk",
+    backdrop: "city",
+    slots: [
+      [46, 84, 0.7], [118, 66, 0.65], [196, 54, 0.65], [282, 66, 0.65], [352, 88, 0.72],
+      [58, 150, 0.88], [128, 142, 0.85], [200, 138, 0.88], [272, 142, 0.85], [340, 150, 0.88],
+      [40, 218, 1.0], [106, 210, 1.0], [168, 220, 1.05], [232, 210, 1.0], [296, 220, 1.05],
+      [356, 214, 1.0], [84, 262, 1.1], [172, 262, 1.1], [258, 264, 1.1], [334, 262, 1.1],
+    ],
+    airSlots: [0, 1, 2, 3, 4],
+    flyers: ["c-balloon", "c-pigeon", "c-lamp", "c-traffic", "c-sign", "c-flowerbox"],
+    objects: [
+      O("c-coffee", "Coffee cup", true, [["#f8fafc", "#b45309", "#78350f"], ["#fecdd3", "#be123c", "#881337"], ["#bfdbfe", "#1d4ed8", "#172554"]]),
+      O("c-croissant", "Croissant", true, [["#f59e0b", "#b45309", "#fde68a"], ["#d97706", "#92400e", "#fef3c7"], ["#fbbf24", "#78350f", "#fffbeb"]]),
+      O("c-chair", "Café chair", true, [["#0f766e", "#134e4a", "#99f6e4"], ["#be123c", "#881337", "#fecdd3"], ["#1d4ed8", "#172554", "#bfdbfe"]]),
+      O("c-table", "Café table", false, [["#e2e8f0", "#64748b", "#f8fafc"], ["#fde68a", "#b45309", "#fffbeb"], ["#c4b5fd", "#6d28d9", "#ede9fe"]]),
+      O("c-bicycle", "Bicycle", true, [["#ef4444", "#1f2937", "#fca5a5"], ["#0ea5e9", "#1f2937", "#bae6fd"], ["#22c55e", "#1f2937", "#bbf7d0"]]),
+      O("c-lamp", "Street lamp", false, [["#facc15", "#374151", "#fef9c3"], ["#fdba74", "#374151", "#ffedd5"], ["#a5f3fc", "#374151", "#ecfeff"]]),
+      O("c-pigeon", "Pigeon", true, [["#94a3b8", "#475569", "#67e8f9"], ["#a8a29e", "#57534e", "#fda4af"], ["#cbd5e1", "#334155", "#fbbf24"]]),
+      O("c-bag", "Shopping bag", true, [["#f472b6", "#be185d", "#fce7f3"], ["#38bdf8", "#0369a1", "#e0f2fe"], ["#facc15", "#a16207", "#fefce8"]]),
+      O("c-balloon", "Balloon", true, [["#ef4444", "#f8fafc", "#fca5a5"], ["#8b5cf6", "#f8fafc", "#ddd6fe"], ["#06b6d4", "#f8fafc", "#a5f3fc"]]),
+      O("c-news", "Newspaper", true, [["#f1f5f9", "#334155", "#94a3b8"], ["#fef3c7", "#92400e", "#d6d3d1"], ["#dbeafe", "#1e40af", "#93c5fd"]]),
+      O("c-traffic", "Traffic light", false, [["#1f2937", "#ef4444", "#22c55e"], ["#374151", "#f59e0b", "#22c55e"], ["#111827", "#ef4444", "#facc15"]]),
+      O("c-flowerbox", "Flower box", false, [["#b45309", "#dc2626", "#fda4af"], ["#92400e", "#db2777", "#fbcfe8"], ["#78350f", "#f59e0b", "#fde68a"]]),
+      O("c-scooter", "Scooter", true, [["#fb7185", "#881337", "#ffe4e6"], ["#2dd4bf", "#134e4a", "#ccfbf1"], ["#fbbf24", "#78350f", "#fef3c7"]]),
+      O("c-cat", "City cat", true, [["#78716c", "#44403c", "#e7e5e4"], ["#f59e0b", "#92400e", "#fef3c7"], ["#1f2937", "#030712", "#f9fafb"]]),
+      O("c-sign", "Bus stop sign", true, [["#2563eb", "#f8fafc", "#93c5fd"], ["#dc2626", "#f8fafc", "#fca5a5"], ["#059669", "#f8fafc", "#6ee7b7"]]),
+      O("c-her", "Her, in the city", true, [["#22c55e", "#15803d", "#fda4af"], ["#22c55e", "#15803d", "#fde68a"], ["#4ade80", "#166534", "#bfdbfe"]]),
+    ],
+  },
+];
+
+SPOT_THEMES.push(
+  {
+    id: "country",
+    name: "Country Living",
+    tagline: "Porch mornings and red-barn days",
+    backdrop: "country",
+    slots: [
+      [52, 82, 0.72], [124, 64, 0.68], [200, 56, 0.66], [284, 64, 0.68], [352, 86, 0.74],
+      [62, 152, 0.9], [132, 144, 0.86], [202, 140, 0.88], [272, 144, 0.86], [338, 152, 0.9],
+      [42, 220, 1.02], [108, 212, 1.0], [170, 222, 1.05], [234, 212, 1.0], [298, 222, 1.05],
+      [356, 216, 1.0], [86, 264, 1.1], [174, 264, 1.1], [260, 266, 1.1], [336, 264, 1.1],
+    ],
+    airSlots: [1, 2],
+    flyers: ["f-scarecrow", "f-sunflower", "f-chicken"],
+    objects: [
+      O("f-rockingchair", "Rocking chair", true, [["#b45309", "#78350f", "#fde68a"], ["#0f766e", "#134e4a", "#99f6e4"], ["#be123c", "#881337", "#fecdd3"]]),
+      O("f-milkcan", "Milk can", false, [["#cbd5e1", "#64748b", "#f1f5f9"], ["#93c5fd", "#1d4ed8", "#eff6ff"], ["#fca5a5", "#b91c1c", "#fef2f2"]]),
+      O("f-haybale", "Hay bale", false, [["#facc15", "#ca8a04", "#fef08a"], ["#f59e0b", "#92400e", "#fde68a"], ["#eab308", "#713f12", "#fef9c3"]]),
+      O("f-pitchfork", "Pitchfork", true, [["#a8a29e", "#92400e", "#e7e5e4"], ["#94a3b8", "#78350f", "#f1f5f9"], ["#d6d3d1", "#b45309", "#fafaf9"]]),
+      O("f-apples", "Basket of apples", false, [["#b45309", "#dc2626", "#22c55e"], ["#92400e", "#16a34a", "#facc15"], ["#78350f", "#db2777", "#f59e0b"]]),
+      O("f-chicken", "Chicken", true, [["#f8fafc", "#dc2626", "#f59e0b"], ["#fef3c7", "#b45309", "#dc2626"], ["#e7e5e4", "#57534e", "#f59e0b"]]),
+      O("f-dog", "Farm dog", true, [["#b45309", "#78350f", "#fef3c7"], ["#78716c", "#44403c", "#e7e5e4"], ["#f8fafc", "#94a3b8", "#1f2937"]]),
+      O("f-sunflower", "Sunflower", true, [["#facc15", "#92400e", "#22c55e"], ["#fb923c", "#78350f", "#16a34a"], ["#fde047", "#a16207", "#4ade80"]]),
+      O("f-eggs", "Basket of eggs", false, [["#b45309", "#fef3c7", "#fde68a"], ["#0f766e", "#fff7ed", "#fdba74"], ["#6d28d9", "#fef3c7", "#fda4af"]]),
+      O("f-masonjar", "Mason jar", false, [["#bae6fd", "#f59e0b", "#fef9c3"], ["#bbf7d0", "#dc2626", "#fef2f2"], ["#fbcfe8", "#7c3aed", "#f5f3ff"]]),
+      O("f-wateringcan", "Watering can", true, [["#4ade80", "#166534", "#dcfce7"], ["#38bdf8", "#0369a1", "#e0f2fe"], ["#fb7185", "#9f1239", "#ffe4e6"]]),
+      O("f-tractor", "Tractor", true, [["#dc2626", "#1f2937", "#facc15"], ["#16a34a", "#1f2937", "#facc15"], ["#2563eb", "#1f2937", "#facc15"]]),
+      O("f-cow", "Cow", true, [["#f8fafc", "#1f2937", "#f9a8d4"], ["#fde68a", "#92400e", "#f9a8d4"], ["#fecdd3", "#9f1239", "#fff1f2"]]),
+      O("f-scarecrow", "Scarecrow", true, [["#f59e0b", "#2563eb", "#92400e"], ["#dc2626", "#16a34a", "#b45309"], ["#7c3aed", "#db2777", "#92400e"]]),
+      O("f-boot", "Muddy boot", true, [["#92400e", "#451a03", "#facc15"], ["#166534", "#052e16", "#facc15"], ["#9f1239", "#4c0519", "#facc15"]]),
+      O("f-her", "Her, in the country", true, [["#22c55e", "#1d4ed8", "#fde68a"], ["#22c55e", "#be123c", "#fef3c7"], ["#4ade80", "#166534", "#fda4af"]]),
+    ],
+  },
+  {
+    id: "gym",
+    name: "Gymnasium",
+    tagline: "Court shine and banner pride",
+    backdrop: "gym",
+    slots: [
+      [50, 80, 0.72], [122, 62, 0.68], [200, 52, 0.66], [280, 62, 0.68], [350, 82, 0.72],
+      [60, 148, 0.9], [130, 140, 0.86], [202, 136, 0.88], [272, 140, 0.86], [340, 148, 0.9],
+      [42, 218, 1.02], [108, 210, 1.0], [170, 220, 1.05], [234, 210, 1.0], [298, 220, 1.05],
+      [356, 214, 1.0], [86, 262, 1.1], [174, 262, 1.1], [260, 264, 1.1], [336, 262, 1.1],
+    ],
+    airSlots: [0, 1, 2, 3, 4],
+    flyers: ["y-banner", "y-medal", "y-whistle", "y-clipboard", "y-stopwatch"],
+    objects: [
+      O("y-basketball", "Basketball", false, [["#f97316", "#7c2d12", "#ffedd5"], ["#ef4444", "#7f1d1d", "#fee2e2"], ["#3b82f6", "#172554", "#dbeafe"]]),
+      O("y-trophy", "Trophy", false, [["#facc15", "#a16207", "#fef08a"], ["#cbd5e1", "#64748b", "#f1f5f9"], ["#fdba74", "#c2410c", "#ffedd5"]]),
+      O("y-whistle", "Whistle", true, [["#e2e8f0", "#475569", "#f8fafc"], ["#ef4444", "#7f1d1d", "#fee2e2"], ["#facc15", "#a16207", "#fefce8"]]),
+      O("y-bottle", "Water bottle", true, [["#38bdf8", "#0369a1", "#e0f2fe"], ["#4ade80", "#166534", "#dcfce7"], ["#fb7185", "#9f1239", "#ffe4e6"]]),
+      O("y-sneaker", "Sneaker", true, [["#f8fafc", "#dc2626", "#1f2937"], ["#bfdbfe", "#1d4ed8", "#f8fafc"], ["#bbf7d0", "#15803d", "#f8fafc"]]),
+      O("y-dumbbell", "Dumbbell", false, [["#475569", "#1e293b", "#94a3b8"], ["#dc2626", "#7f1d1d", "#fca5a5"], ["#2563eb", "#172554", "#93c5fd"]]),
+      O("y-jumprope", "Jump rope", true, [["#f472b6", "#be185d", "#fbcfe8"], ["#2dd4bf", "#0f766e", "#99f6e4"], ["#facc15", "#a16207", "#fef08a"]]),
+      O("y-cone", "Training cone", false, [["#f97316", "#f8fafc", "#ffedd5"], ["#eab308", "#f8fafc", "#fefce8"], ["#22c55e", "#f8fafc", "#dcfce7"]]),
+      O("y-medal", "Medal", false, [["#facc15", "#dc2626", "#fef08a"], ["#e2e8f0", "#2563eb", "#f1f5f9"], ["#fdba74", "#059669", "#ffedd5"]]),
+      O("y-foamfinger", "Foam finger", true, [["#ef4444", "#f8fafc", "#fee2e2"], ["#3b82f6", "#f8fafc", "#dbeafe"], ["#22c55e", "#f8fafc", "#dcfce7"]]),
+      O("y-volleyball", "Volleyball", false, [["#f8fafc", "#2563eb", "#facc15"], ["#fef2f2", "#dc2626", "#3b82f6"], ["#f8fafc", "#059669", "#f59e0b"]]),
+      O("y-stopwatch", "Stopwatch", true, [["#e2e8f0", "#dc2626", "#1f2937"], ["#fde68a", "#b45309", "#1f2937"], ["#a5f3fc", "#0369a1", "#1f2937"]]),
+      O("y-banner", "Banner flag", true, [["#dc2626", "#f8fafc", "#fca5a5"], ["#2563eb", "#f8fafc", "#93c5fd"], ["#059669", "#f8fafc", "#6ee7b7"]]),
+      O("y-kettlebell", "Kettlebell", true, [["#334155", "#0f172a", "#facc15"], ["#7f1d1d", "#450a0a", "#facc15"], ["#1e3a8a", "#172554", "#facc15"]]),
+      O("y-clipboard", "Clipboard", true, [["#d6d3d1", "#f8fafc", "#44403c"], ["#93c5fd", "#eff6ff", "#1e3a8a"], ["#fda4af", "#fff1f2", "#881337"]]),
+      O("y-her", "Her, at the gym", true, [["#22c55e", "#15803d", "#fb7185"], ["#22c55e", "#15803d", "#38bdf8"], ["#4ade80", "#166534", "#facc15"]]),
+    ],
+  },
+  {
+    id: "office",
+    name: "A Business",
+    tagline: "Sunlit desks and big plans",
+    backdrop: "office",
+    slots: [
+      [50, 82, 0.72], [122, 64, 0.68], [200, 54, 0.66], [280, 64, 0.68], [350, 84, 0.72],
+      [60, 150, 0.9], [130, 142, 0.86], [202, 138, 0.88], [272, 142, 0.86], [340, 150, 0.9],
+      [42, 218, 1.02], [108, 210, 1.0], [170, 220, 1.05], [234, 210, 1.0], [298, 220, 1.05],
+      [356, 214, 1.0], [86, 262, 1.1], [174, 262, 1.1], [260, 264, 1.1], [336, 262, 1.1],
+    ],
+    airSlots: [1, 2],
+    flyers: ["o-plane", "o-clock", "o-calendar", "o-chart"],
+    objects: [
+      O("o-laptop", "Laptop", true, [["#94a3b8", "#0ea5e9", "#f1f5f9"], ["#fda4af", "#e11d48", "#fff1f2"], ["#a7f3d0", "#059669", "#ecfdf5"]]),
+      O("o-mug", "Coffee mug", true, [["#ef4444", "#f8fafc", "#fee2e2"], ["#2563eb", "#f8fafc", "#dbeafe"], ["#059669", "#f8fafc", "#d1fae5"]]),
+      O("o-lamp", "Desk lamp", true, [["#facc15", "#374151", "#fef9c3"], ["#fb923c", "#374151", "#ffedd5"], ["#7dd3fc", "#374151", "#e0f2fe"]]),
+      O("o-plant", "Desk plant", false, [["#b45309", "#22c55e", "#166534"], ["#0f766e", "#4ade80", "#134e4a"], ["#be185d", "#22c55e", "#14532d"]]),
+      O("o-books", "Stack of books", false, [["#dc2626", "#2563eb", "#f59e0b"], ["#059669", "#7c3aed", "#db2777"], ["#b45309", "#0f766e", "#dc2626"]]),
+      O("o-phone", "Desk phone", true, [["#334155", "#0f172a", "#facc15"], ["#881337", "#4c0519", "#facc15"], ["#134e4a", "#042f2e", "#facc15"]]),
+      O("o-briefcase", "Briefcase", false, [["#92400e", "#451a03", "#facc15"], ["#1f2937", "#030712", "#e5e7eb"], ["#7f1d1d", "#450a0a", "#facc15"]]),
+      O("o-clock", "Wall clock", false, [["#f8fafc", "#1f2937", "#dc2626"], ["#fef3c7", "#92400e", "#2563eb"], ["#dbeafe", "#1e3a8a", "#dc2626"]]),
+      O("o-calendar", "Calendar", true, [["#f8fafc", "#dc2626", "#334155"], ["#eff6ff", "#2563eb", "#334155"], ["#fefce8", "#ca8a04", "#334155"]]),
+      O("o-pencils", "Pencil cup", false, [["#38bdf8", "#f59e0b", "#dc2626"], ["#f472b6", "#facc15", "#2563eb"], ["#4ade80", "#f97316", "#7c3aed"]]),
+      O("o-chair", "Office chair", true, [["#475569", "#1e293b", "#94a3b8"], ["#9f1239", "#4c0519", "#fda4af"], ["#1d4ed8", "#172554", "#93c5fd"]]),
+      O("o-globe", "Globe", true, [["#38bdf8", "#22c55e", "#92400e"], ["#7dd3fc", "#16a34a", "#78350f"], ["#93c5fd", "#059669", "#b45309"]]),
+      O("o-stapler", "Stapler", true, [["#dc2626", "#7f1d1d", "#fca5a5"], ["#2563eb", "#172554", "#93c5fd"], ["#059669", "#064e3b", "#6ee7b7"]]),
+      O("o-chart", "Chart board", true, [["#f8fafc", "#2563eb", "#22c55e"], ["#fffbeb", "#dc2626", "#2563eb"], ["#f0fdf4", "#059669", "#f59e0b"]]),
+      O("o-plane", "Paper plane", true, [["#f1f5f9", "#94a3b8", "#e2e8f0"], ["#fef3c7", "#d97706", "#fde68a"], ["#dbeafe", "#3b82f6", "#bfdbfe"]]),
+      O("o-her", "Her, at work", true, [["#22c55e", "#15803d", "#f8fafc"], ["#22c55e", "#15803d", "#fde68a"], ["#4ade80", "#166534", "#fecdd3"]]),
+    ],
+  },
+  {
+    id: "construction",
+    name: "House Under Construction",
+    tagline: "Framing, tools and fresh timber",
+    backdrop: "construction",
+    slots: [
+      [50, 84, 0.72], [122, 64, 0.68], [200, 54, 0.66], [280, 64, 0.68], [350, 86, 0.74],
+      [60, 150, 0.9], [130, 142, 0.86], [202, 138, 0.88], [272, 142, 0.86], [340, 150, 0.9],
+      [42, 218, 1.02], [108, 210, 1.0], [170, 220, 1.05], [234, 210, 1.0], [298, 220, 1.05],
+      [356, 214, 1.0], [86, 262, 1.1], [174, 262, 1.1], [260, 264, 1.1], [336, 262, 1.1],
+    ],
+    airSlots: [0, 1, 2],
+    flyers: ["b-hardhat", "b-tape", "b-nails", "b-hammer", "b-blueprint"],
+    objects: [
+      O("b-hardhat", "Hard hat", false, [["#facc15", "#eab308", "#fefce8"], ["#f8fafc", "#cbd5e1", "#f1f5f9"], ["#f97316", "#ea580c", "#ffedd5"]]),
+      O("b-hammer", "Hammer", true, [["#a8a29e", "#b45309", "#e7e5e4"], ["#94a3b8", "#92400e", "#f1f5f9"], ["#d6d3d1", "#78350f", "#fafaf9"]]),
+      O("b-saw", "Hand saw", true, [["#cbd5e1", "#b45309", "#64748b"], ["#e2e8f0", "#92400e", "#475569"], ["#f1f5f9", "#78350f", "#94a3b8"]]),
+      O("b-toolbox", "Toolbox", false, [["#dc2626", "#7f1d1d", "#fca5a5"], ["#2563eb", "#172554", "#93c5fd"], ["#059669", "#064e3b", "#6ee7b7"]]),
+      O("b-ladder", "Ladder", true, [["#d6d3d1", "#a8a29e", "#f5f5f4"], ["#facc15", "#a16207", "#fef08a"], ["#fb923c", "#c2410c", "#ffedd5"]]),
+      O("b-paint", "Paint bucket", true, [["#e2e8f0", "#2563eb", "#64748b"], ["#f1f5f9", "#dc2626", "#64748b"], ["#fef3c7", "#059669", "#92400e"]]),
+      O("b-drill", "Drill", true, [["#f97316", "#1f2937", "#fdba74"], ["#22c55e", "#1f2937", "#bbf7d0"], ["#3b82f6", "#1f2937", "#bfdbfe"]]),
+      O("b-level", "Spirit level", false, [["#facc15", "#a16207", "#22c55e"], ["#fb923c", "#9a3412", "#22c55e"], ["#38bdf8", "#0369a1", "#22c55e"]]),
+      O("b-cone", "Safety cone", false, [["#f97316", "#f8fafc", "#ffedd5"], ["#eab308", "#f8fafc", "#fefce8"], ["#ef4444", "#f8fafc", "#fee2e2"]]),
+      O("b-blueprint", "Blueprint roll", true, [["#2563eb", "#f8fafc", "#93c5fd"], ["#0ea5e9", "#f8fafc", "#7dd3fc"], ["#1d4ed8", "#fef3c7", "#60a5fa"]]),
+      O("b-wheelbarrow", "Wheelbarrow", true, [["#16a34a", "#14532d", "#1f2937"], ["#dc2626", "#7f1d1d", "#1f2937"], ["#2563eb", "#172554", "#1f2937"]]),
+      O("b-bricks", "Brick stack", false, [["#b45309", "#92400e", "#d6d3d1"], ["#9a3412", "#7c2d12", "#e7e5e4"], ["#a16207", "#713f12", "#d6d3d1"]]),
+      O("b-tape", "Tape measure", true, [["#facc15", "#1f2937", "#eab308"], ["#ef4444", "#1f2937", "#f87171"], ["#22c55e", "#1f2937", "#4ade80"]]),
+      O("b-nails", "Box of nails", true, [["#d6d3d1", "#94a3b8", "#b45309"], ["#fde68a", "#64748b", "#92400e"], ["#bfdbfe", "#94a3b8", "#1d4ed8"]]),
+      O("b-shovel", "Shovel", true, [["#a8a29e", "#b45309", "#78716c"], ["#94a3b8", "#92400e", "#57534e"], ["#d6d3d1", "#78350f", "#a8a29e"]]),
+      O("b-her", "Her, on site", true, [["#22c55e", "#15803d", "#facc15"], ["#22c55e", "#15803d", "#f8fafc"], ["#4ade80", "#166534", "#f97316"]]),
+    ],
+  },
+);
+
+export function themeById(id) {
+  return SPOT_THEMES.find((theme) => theme.id === id) || SPOT_THEMES[0];
+}

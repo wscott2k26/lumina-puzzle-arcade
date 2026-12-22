@@ -55,6 +55,13 @@ export const GAME_THEMES = {
     to: "#f59e0b",
     glow: "rgba(245, 158, 11, .5)",
   },
+  eyes: {
+    skill: "Observation",
+    world: "world-eyes",
+    from: "#a21caf",
+    to: "#f0abfc",
+    glow: "rgba(217, 70, 239, .5)",
+  },
   quiz: {
     skill: "Knowledge",
     world: "world-quiz",
@@ -71,6 +78,7 @@ export const SKILL_THEMES = {
   math: { from: "#0284c7", to: "#22d3ee" },
   logic: { from: "#024fc0", to: "#60a5fa" },
   words: { from: "#ea580c", to: "#fdba74" },
+  observation: { from: "#a21caf", to: "#f0abfc" },
 };
 
 export function gameTheme(key) {

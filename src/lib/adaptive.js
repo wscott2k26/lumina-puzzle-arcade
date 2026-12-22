@@ -138,6 +138,7 @@ export const SKILL_OF_GAME = {
   focus: "focus",
   speed: "speed",
   math: "math",
+  eyes: "observation",
 };
 
 // Nominal difficulty bands, mirroring the deck validator's legal
@@ -152,6 +153,7 @@ export const GAME_BANDS = {
   math: { min: 300, max: 1800 },
   word: { min: 300, max: 1500 },
   tiles: { min: 300, max: 2000 },
+  eyes: { min: 300, max: 2000 },
   memory: { min: 12, max: 24, invert: true },
 };
 
@@ -217,7 +219,7 @@ export function updateRating(rating, { success, difficulty, date, lastDate }) {
 // rating only ever consumes this — never raw score alone.
 export function successFraction(game, data = {}) {
   const clamp01 = (v) => Math.min(1, Math.max(0, Number.isFinite(v) ? v : 0));
-  if (["focus", "math", "word", "quiz"].includes(game) && data.accuracy !== undefined && data.accuracy !== null) {
+  if (["focus", "math", "word", "quiz", "eyes"].includes(game) && data.accuracy !== undefined && data.accuracy !== null) {
     return clamp01(Number(data.accuracy) / 100);
   }
   switch (game) {

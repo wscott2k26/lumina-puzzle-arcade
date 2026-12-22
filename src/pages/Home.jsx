@@ -25,7 +25,8 @@ const GAMES = [
   { key: "word", path: "/word", title: "Word Spark", desc: "Unscramble words from smart clues." },
   { key: "block", path: "/block", title: "Block Flow", desc: "Clear lines. Build logic and flow." },
   { key: "2048", path: "/2048", title: "2048", desc: "Merge with intention and planning." },
-  { key: "quiz", path: "/quiz", title: "Quiz Planet", desc: "Knowledge rounds across eight topics." },
+  { key: "quiz", path: "/quiz", title: "Quiz Planet", desc: "Knowledge rounds across ten topics." },
+  { key: "eyes", path: "/eyes", title: "Sharp Eyes", desc: "Spot every difference in six living worlds." },
 ];
 
 function bestLabel(game, player) {
