@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import GameNav from "@/components/game/GameNav";
 import GameChrome from "@/components/lumina/GameChrome";
 import { usePlayer } from "@/context/PlayerContext";
-import { haptic, hapticOn, playTone, soundOn } from "@/lib/gameFeedback";
+import { haptic, hapticOn, playTone, soundOn } from "@/lib/gameFeedback";import { celebrateClear } from "@/lib/celebrations";
 import { studioBySlug } from "@/lib/studioCatalog";
 import { makeRound } from "@/lib/studioEngine";
 
@@ -96,7 +96,7 @@ export default function StudioPlay() {
     setCorrect(nextCorrect);
     setDone(true);
     setPhase("done");
-    playTone(acc >= 70 ? "win" : "fail", soundOn());
+    (acc >= 70 ? celebrateClear({ intensity: acc >= 90 ? 3 : 2 }) : playTone("fail", soundOn()));
     haptic(acc >= 70 ? [12, 40, 18] : [40], hapticOn());
     if (!reported.current) {
       reported.current = true;

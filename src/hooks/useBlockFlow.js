@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { haptic, playTone } from "@/lib/gameFeedback";
+import { celebrateClear, celebrateSpark } from "@/lib/celebrations";
 import { storageGet, storageSet } from "@/lib/storage";
 
 const SIZE = 8;
@@ -38,7 +39,7 @@ export default function useBlockFlow() {
     rows.forEach(r=>next[r].fill(null)); cols.forEach(c=>next.forEach(r=>r[c]=null));
     const cleared=rows.length+cols.length, nextCombo=cleared?combo+1:0, nextScore=score+piece.shape.length+cleared*100*Math.max(1,nextCombo);
     const remaining=pieces.map((p,i)=>i===selected?null:p); setBoard(next);setPieces(remaining.every(p=>!p)?makePieces(next):remaining);setScore(nextScore);setCombo(nextCombo);setSelected(null);
-    if(nextScore>best){setBest(nextScore);storageSet("lumina-block-best",nextScore)} playTone(cleared?"clear":"place",sound);haptic(cleared?[15,35,25]:12,vibration);
+    if(nextScore>best){setBest(nextScore);storageSet("lumina-block-best",nextScore)} playTone(cleared?"clear":"place",sound);haptic(cleared?[15,35,25]:12,vibration); if(cleared>=2)celebrateClear({intensity:cleared>=3?3:2}); else if(cleared&&nextCombo>=2)celebrateSpark(Math.min(4,nextCombo));
   };
   const restart=()=>{const fresh=emptyBoard();setBoard(fresh);setPieces(makePieces(fresh));setScore(0);setCombo(0);setSelected(null);setHistory(null)};
   const undo=()=>{if(!history)return;setBoard(history.board);setPieces(history.pieces);setScore(history.score);setCombo(history.combo);setSelected(null);setHistory(null)};

@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { haptic, playTone, soundOn, hapticOn } from "@/lib/gameFeedback";
+import { celebrateSpark } from "@/lib/celebrations";
 import { storageGet, storageSet } from "@/lib/storage";
 
 const SIZE = 4;
@@ -79,9 +80,11 @@ export default function use2048() {
       return nextScore;
     });
     if (!won && withNew.flat().some((v) => v >= 2048)) setWon(true);
+    const landedMax = Math.max(...withNew.flat());
+    if (landedMax > maxTile && landedMax >= 512) celebrateSpark(landedMax >= 1024 ? 3 : 2);
     playTone(gained > 0 ? "clear" : "place", soundOn());
     haptic(gained > 0 ? [15, 35, 25] : 12, hapticOn());
-  }, [grid, best, won]);
+  }, [grid, best, won, maxTile]);
 
   const restart = () => {
     setGrid(spawn(spawn(empty())));

@@ -18,7 +18,7 @@ export const LIVING_SCENES = [
     name: "Night Garden",
     tagline: "Fireflies drifting over a still garden at dusk",
     sound: "/sounds/ambience-garden.mp3",
-    soundCredit: "Dusk pond, frogs & crickets — Glaneur de sons (CC BY)",
+    soundCredit: "Crickets in a night forest — Borgory (CC0)",
   },
   {
     id: "ocean",
@@ -32,7 +32,7 @@ export const LIVING_SCENES = [
     name: "Rainy Window",
     tagline: "Soft rain sliding down the glass",
     sound: "/sounds/ambience-rain.mp3",
-    soundCredit: "Rain against a window in England — cori (public domain)",
+    soundCredit: "Heavy rain, San Francisco backyard — SpliceSound (CC0)",
   },
   {
     id: "aurora",

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { QUESTIONS } from "@/lib/quizQuestions";
 import { haptic, playTone, soundOn, hapticOn } from "@/lib/gameFeedback";
+import { celebrateSpark } from "@/lib/celebrations";
 import { storageGet, storageSet } from "@/lib/storage";
 
 function shuffle(arr) {
@@ -44,10 +45,12 @@ export default function useQuiz() {
     if (answered !== null || !current) return;
     setAnswered(i);
     if (i === current.answer) {
+      const nextStreak = streak + 1;
       setScore((s) => s + 100 + streak * 25);
-      setStreak((s) => s + 1);
+      setStreak(nextStreak);
       playTone("clear", soundOn());
       haptic([15, 35, 25], hapticOn());
+      if (nextStreak >= 3 && nextStreak % 3 === 0) celebrateSpark(Math.min(4, nextStreak / 3));
     } else {
       setStreak(0);
       playTone("fail", soundOn());

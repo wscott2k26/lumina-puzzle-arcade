@@ -26,6 +26,7 @@ import {
 } from "@/lib/playerProgress";
 import { REVIEW_SNOOZE_DAYS, reviewEligibility } from "@/lib/review";
 import { useAuth } from "@/lib/AuthContext";
+import { celebrateMilestone, celebrateTriumph, grantUnlocksFor } from "@/lib/celebrations";
 
 const PlayerContext = createContext(null);
 
@@ -89,6 +90,74 @@ export function PlayerProvider({ children }) {
   useEffect(() => {
     setPlayer((prev) => withTodayDaily(prev, date));
   }, [date]);
+
+  // Celebration watcher — Tier 3 (daily workout complete / personal
+  // record) and Tier 4 (level-ups, streak milestones, new achievements)
+  // are detected by diffing player snapshots, so every game that feeds
+  // progress through this provider celebrates without its own wiring.
+  // Milestones crossed inside a bigger moment get their unlocks granted
+  // silently (the elements join the pools immediately) instead of
+  // stacking a second show on top of the first.
+  const celebrationPrev = useRef(null);
+  useEffect(() => {
+    const bests = {};
+    for (const [game, stat] of Object.entries(player.stats || {})) {
+      bests[game] = {
+        best: Number(stat?.best || 0),
+        maxTile: Number(stat?.maxTile || 0),
+        bestMoves: stat?.bestMoves ?? null,
+        bestMs: stat?.bestMs ?? null,
+      };
+    }
+    const snap = {
+      level: levelFromXp(player.xp),
+      streak: Number(player.streak || 0),
+      unlocked: player.unlocked || [],
+      completed: (player.daily?.completed || []).length,
+      totalGames: Number(player.totalGames || 0),
+      bests,
+    };
+    const prev = celebrationPrev.current;
+    celebrationPrev.current = snap;
+    if (!prev || cloudState === "syncing") return;
+    const crossed = [];
+    if (snap.level > prev.level) crossed.push("level-up");
+    for (const m of [7, 30, 100]) if (prev.streak < m && snap.streak >= m) crossed.push(`streak-${m}`);
+    const total = challenges.length || 5;
+    if (prev.completed < total && snap.completed >= total) {
+      crossed.forEach((kind) => grantUnlocksFor(kind));
+      celebrateTriumph({ reason: "workout" });
+      return;
+    }
+    if (snap.level > prev.level) {
+      celebrateMilestone({ kind: "level-up", label: `Level ${snap.level}` });
+      return;
+    }
+    const streakHit = [7, 30, 100].find((m) => prev.streak < m && snap.streak >= m);
+    if (streakHit) {
+      celebrateMilestone({ kind: `streak-${streakHit}`, label: `${streakHit}-day streak` });
+      return;
+    }
+    const newAchievement = snap.unlocked.find((id) => !prev.unlocked.includes(id));
+    if (newAchievement) {
+      const meta = ACHIEVEMENTS.find((a) => a.id === newAchievement);
+      celebrateMilestone({ kind: "achievement", label: meta ? meta.title : "Achievement unlocked" });
+      return;
+    }
+    if (snap.totalGames > 1) {
+      const record = Object.entries(snap.bests).some(([game, now]) => {
+        const before = prev.bests[game];
+        if (!before) return false;
+        if (before.best > 0 && now.best > before.best) return true;
+        if (before.maxTile > 0 && now.maxTile > before.maxTile) return true;
+        if (before.bestMoves !== null && now.bestMoves !== null && now.bestMoves < before.bestMoves) return true;
+        if (before.bestMs !== null && now.bestMs !== null && now.bestMs < before.bestMs) return true;
+        return false;
+      });
+      if (record) celebrateTriumph({ reason: "record" });
+    }
+  }, [player, challenges.length, date, cloudState]);
+
 
   useEffect(() => {
     if (isLoadingAuth) return;

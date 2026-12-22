@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { haptic, playTone, soundOn, hapticOn } from "@/lib/gameFeedback";
+import { celebrateSpark } from "@/lib/celebrations";
 
 const EMOJIS = ["🌟","💎","🔥","🌙","⚡","🌸","🎯","🦋"];
 
@@ -18,6 +19,7 @@ export default function useMemory(pairs = 8) {
   const [flipped, setFlipped] = useState([]);
   const [moves, setMoves] = useState(0);
   const [matches, setMatches] = useState(0);
+  const matchStreak = useRef(0);
   const won = matches === pairs;
 
   const flip = (id) => {
@@ -37,9 +39,12 @@ export default function useMemory(pairs = 8) {
         if (matched) {
           setCards(cs => cs.map(c => (c.id === a || c.id === b) ? { ...c, matched: true } : c));
           setMatches(m => m + 1);
+          matchStreak.current += 1;
+          if (matchStreak.current >= 2) celebrateSpark(Math.min(4, matchStreak.current));
           playTone("clear", soundOn());
           haptic([15, 35, 25], hapticOn());
         } else {
+          matchStreak.current = 0;
           setCards(cs => cs.map(c => (c.id === a || c.id === b) ? { ...c, flipped: false } : c));
           playTone("fail", soundOn());
           haptic([12, 30, 12], hapticOn());
@@ -49,7 +54,7 @@ export default function useMemory(pairs = 8) {
     }
   };
 
-  const restart = () => { setCards(build(pairs)); setFlipped([]); setMoves(0); setMatches(0); };
+  const restart = () => { setCards(build(pairs)); setFlipped([]); setMoves(0); setMatches(0); matchStreak.current = 0; };
 
   return { cards, flip, moves, matches, won, restart };
 }

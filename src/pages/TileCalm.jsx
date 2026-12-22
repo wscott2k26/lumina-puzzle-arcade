@@ -4,7 +4,7 @@ import GameNav from "@/components/game/GameNav";
 import DailyGoalBanner from "@/components/lumina/DailyGoalBanner";
 import GameChrome from "@/components/lumina/GameChrome";
 import { usePlayer } from "@/context/PlayerContext";
-import { haptic, hapticOn, playTone, soundOn } from "@/lib/gameFeedback";
+import { haptic, hapticOn, playTone, soundOn } from "@/lib/gameFeedback";import { celebrateClear } from "@/lib/celebrations";
 import { triggerMascotReaction } from "@/lib/mascotReactions";
 
 const SCENES = [
@@ -48,7 +48,7 @@ export default function TileCalm() {
     if (!selectedId) { playTone("select", soundOn()); setSelectedId(id); return; }
     if (selectedId === id) { setSelectedId(null); return; }
     const first = tiles.find((item) => item.id === selectedId); setMoves((value) => value + 1);
-    if (first?.matchKey === tile.matchKey) { triggerMascotReaction("tiles"); playTone("clear", soundOn()); haptic(12, hapticOn()); const gain = 120 + Math.min(80, level * 5); const finalScore = score + gain; const nextMatches = matches + 1; setTiles((current) => current.map((item) => (item.id === first.id || item.id === tile.id ? { ...item, removed: true } : item))); setHistory((current) => [...current, [first.id, tile.id]]); setSelectedId(null); setMatches(nextMatches); setScore(finalScore); if (nextMatches >= pairCount) { completeChallenge("tiles", { score: finalScore }); recordGameResult("tiles", { score: finalScore, level, won: true, xp: 95 + Math.min(40, level * 3) }); setWon(true); } return; }
+    if (first?.matchKey === tile.matchKey) { triggerMascotReaction("tiles"); playTone("clear", soundOn()); haptic(12, hapticOn()); const gain = 120 + Math.min(80, level * 5); const finalScore = score + gain; const nextMatches = matches + 1; setTiles((current) => current.map((item) => (item.id === first.id || item.id === tile.id ? { ...item, removed: true } : item))); setHistory((current) => [...current, [first.id, tile.id]]); setSelectedId(null); setMatches(nextMatches); setScore(finalScore); if (nextMatches >= pairCount) { completeChallenge("tiles", { score: finalScore }); recordGameResult("tiles", { score: finalScore, level, won: true, xp: 95 + Math.min(40, level * 3) }); celebrateClear({ intensity: level >= 3 ? 3 : 2 }); setWon(true); } return; }
     playTone("fail", soundOn()); haptic([12, 24, 12], hapticOn()); setLocked(true); timerRef.current = setTimeout(() => { setSelectedId(null); setLocked(false); }, comfort ? 700 : 450);
   };
   const hint = () => { const groups = new Map(); for (const tile of remaining) { const list = groups.get(tile.matchKey) || []; list.push(tile.id); groups.set(tile.matchKey, list); } const pair = [...groups.values()].find((ids) => ids.length >= 2); if (!pair) return; setHinted(pair.slice(0, 2)); clearTimeout(timerRef.current); timerRef.current = setTimeout(() => setHinted([]), 1200); };

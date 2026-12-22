@@ -7,7 +7,7 @@ import DailyGoalBanner from "@/components/lumina/DailyGoalBanner";
 import GameChrome from "@/components/lumina/GameChrome";
 import { usePlayer } from "@/context/PlayerContext";
 import useMemory from "@/hooks/useMemory";
-import { triggerMascotReaction } from "@/lib/mascotReactions";
+import { triggerMascotReaction } from "@/lib/mascotReactions";import { celebrateClear } from "@/lib/celebrations";
 
 export default function MemoryMatch() {
   const { cards, flip, moves, matches, won, restart: restartGame } = useMemory(8);
@@ -23,6 +23,7 @@ export default function MemoryMatch() {
   useEffect(() => {
     if (!won || reported.current) return;
     reported.current = true;
+    celebrateClear({ intensity: moves <= 14 ? 3 : moves <= 20 ? 2 : 1 });
     completeChallenge("memory", { moves });
     recordGameResult("memory", { moves, won: true, xp: Math.max(55, 130 - moves * 3) });
   }, [won, moves, completeChallenge, recordGameResult]);

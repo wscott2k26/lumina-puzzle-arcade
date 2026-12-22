@@ -1,31 +1,53 @@
-import { storageGet } from "@/lib/storage";
-import { nativeImpact } from "@/lib/nativeRuntime";
+import { nativeImpact } from "./nativeRuntime.js";
+import { playChimeStep, playClearStack, playPop, playSelectTap, playTok } from "./celebrationAudio.js";
+import { emitTouch } from "./celebrationEvents.js";
 
-let audioContext;
-
-function readPreference(key, legacyKey) {
-  const current = storageGet(key);
-  if (current !== null) return current !== "off";
-  const legacy = storageGet(legacyKey);
-  return legacy !== "off";
-}
-
+// playTone keeps its name and signature for every existing caller,
+// but the sounds underneath are now REAL recordings (see
+// celebrationAudio + public/sounds/CREDITS.md). The WebAudio
+// oscillator beeps that used to live here — one identical synthesized
+// beep for every success — were the exact sound the celebration
+// research found players mute games over, and the owner called them
+// "weird beeping." They are gone; nothing in this module synthesizes.
+//
+//   select / tick  the quietest pop variant (a fingertip tap)
+//   start          a pop
+//   place          a rotating real mouth pop + Tier 0 puff
+//   clear          a pop + one rung of the real glockenspiel ladder
+//                  (the ladder climbs as clears keep coming) + puff
+//   fail           a soft real clave "tok" — gentle, never a buzzer
+//   win            the full board-clear stack (cheer + chime figure);
+//                  new code should call celebrateClear() instead so
+//                  the visuals fire too — this mapping is the safety
+//                  net so no completion ever sounds thin.
 export function playTone(kind, enabled) {
   if (!enabled || typeof window === "undefined") return;
-  const AudioCtor = window.AudioContext || window["webkitAudioContext"];
-  if (!AudioCtor) return;
-  audioContext ||= new AudioCtor();
-  const oscillator = audioContext.createOscillator();
-  const gain = audioContext.createGain();
-  const tones = { select: [420, 0.035], place: [520, 0.06], clear: [820, 0.14], fail: [180, 0.16] };
-  const [frequency, duration] = tones[kind] || tones.place;
-  oscillator.type = kind === "clear" ? "sine" : "triangle";
-  oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
-  gain.gain.setValueAtTime(0.08, audioContext.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
-  oscillator.connect(gain).connect(audioContext.destination);
-  oscillator.start();
-  oscillator.stop(audioContext.currentTime + duration);
+  switch (kind) {
+    case "select":
+    case "tick":
+      playSelectTap();
+      break;
+    case "start":
+      playPop();
+      break;
+    case "place":
+      playPop();
+      emitTouch();
+      break;
+    case "clear":
+      playPop();
+      playChimeStep();
+      emitTouch();
+      break;
+    case "fail":
+      playTok();
+      break;
+    case "win":
+      playClearStack();
+      break;
+    default:
+      playPop();
+  }
 }
 
 export function haptic(pattern, enabled) {
@@ -35,5 +57,4 @@ export function haptic(pattern, enabled) {
   if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(pattern);
 }
 
-export const soundOn = () => readPreference("lumina-sound", "prism-sound");
-export const hapticOn = () => readPreference("lumina-haptic", "prism-haptic");
+export { soundOn, hapticOn } from "./feedbackPrefs.js";
