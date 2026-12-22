@@ -73,6 +73,8 @@ const EMPTY_PLAYER = {
     day2BonusClaimed: false,
     reviewLastAsked: null,
     reviewSnoozedUntil: null,
+    giftClaimedDate: null,
+    weeklyClaimedWeek: null,
   },
 };
 
@@ -308,6 +310,8 @@ export function mergeRetention(a = {}, b = {}) {
     day2BonusClaimed: Boolean(left.day2BonusClaimed || right.day2BonusClaimed),
     reviewLastAsked: laterDate(left.reviewLastAsked, right.reviewLastAsked),
     reviewSnoozedUntil: laterDate(left.reviewSnoozedUntil, right.reviewSnoozedUntil),
+    giftClaimedDate: laterDate(left.giftClaimedDate, right.giftClaimedDate),
+    weeklyClaimedWeek: laterDate(left.weeklyClaimedWeek, right.weeklyClaimedWeek),
   };
 }
 

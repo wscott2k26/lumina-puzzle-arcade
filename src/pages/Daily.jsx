@@ -2,12 +2,13 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { Award, CalendarHeart, CheckCircle2, Flame, Gift, Share2, Shield, Sparkles, Star, Stars } from "lucide-react";
-import LivingBackground from "@/components/lumina/LivingBackground";
 import BottomNav from "@/components/lumina/BottomNav";
+import GardenRoom from "@/components/lumina/GardenRoom";
 import ChallengeCard from "@/components/lumina/ChallengeCard";
 import ChallengeProgressRing from "@/components/lumina/ChallengeProgressRing";
 import GameAvatar from "@/components/lumina/GameAvatar";
 import ObjectCounters from "@/components/lumina/ObjectCounters";
+import RoomEvents from "@/components/lumina/RoomEvents";
 import SceneHeader from "@/components/lumina/SceneHeader";
 import SignInCard from "@/components/lumina/SignInCard";
 import StartSlab from "@/components/lumina/StartSlab";
@@ -62,7 +63,7 @@ export default function Daily() {
 
   return (
     <main className="lumina-bg relative min-h-[100dvh] overflow-hidden px-5 pb-32 pt-[max(22px,env(safe-area-inset-top))]">
-      <LivingBackground seed="daily" />
+      <GardenRoom />
       <div className="relative z-10 mx-auto w-full max-w-md">
         <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
           <SceneHeader
@@ -106,6 +107,8 @@ export default function Daily() {
             )}
           </div>
         </section>
+
+        <RoomEvents />
 
         <div className="mt-4 space-y-3">
           {challenges.map((c, i) => (

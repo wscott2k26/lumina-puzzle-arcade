@@ -1,12 +1,13 @@
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { Accessibility, Activity, Brain, ChevronRight, Flame, Sparkles, Trophy, Zap } from "lucide-react";
-import AmbientBackground from "@/components/lumina/AmbientBackground";
 import BottomNav from "@/components/lumina/BottomNav";
+import GardenRoom from "@/components/lumina/GardenRoom";
 import ChallengeProgressRing from "@/components/lumina/ChallengeProgressRing";
 import GameAvatar from "@/components/lumina/GameAvatar";
 import LeaderboardTeaser from "@/components/lumina/LeaderboardTeaser";
 import ObjectCounters from "@/components/lumina/ObjectCounters";
+import RoomEvents from "@/components/lumina/RoomEvents";
 import SceneHeader from "@/components/lumina/SceneHeader";
 import SignInCard from "@/components/lumina/SignInCard";
 import StartSlab from "@/components/lumina/StartSlab";
@@ -48,7 +49,7 @@ export default function Home() {
 
   return (
     <main className="lumina-bg relative min-h-[100dvh] overflow-hidden px-5 pb-32 pt-[max(20px,env(safe-area-inset-top))]">
-      <AmbientBackground />
+      <GardenRoom />
       <div className="relative z-10 mx-auto w-full max-w-md">
         <motion.header initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
@@ -113,6 +114,8 @@ export default function Home() {
           />
           <p className="mt-2.5 text-center text-[10px] font-semibold text-white/45">{cloudState === "synced" ? "Progress is synced to your account." : "Guest play works offline — progress lives on this device."}</p>
         </div>
+
+        <RoomEvents />
 
         <SignInCard variant="home" />
 

@@ -600,6 +600,55 @@ def t_lumen():
     torus("lumen-belt", 0.45, 0.035, (0, 0, 1.11), GOLD)
 
 
+def t_gift_chest():
+    """Her Daily Gift — a chunky garden chest: warm wood, gold
+    straps, a ruby clasp, coins leaning at its foot. No plinth:
+    in the room it stands on the wooden shelf itself."""
+    wood = enamel((0.3, 0.12, 0.03), 0.42)
+    wood_dark = enamel((0.18, 0.07, 0.02), 0.46)
+    # body + arched lid (the cylinder's flat side hides inside the body)
+    box("chest-body", (1.5, 0.86, 0.74), (0, 0, 0.57), wood, bevel_w=0.06)
+    lid = cyl("chest-lid", 0.46, 0.46, 1.5, (0, 0, 0.94), wood_dark, vertices=36,
+              rot=(0, math.radians(90), 0))
+    lid.scale = (1, 1, 0.82)
+    bpy.ops.object.transform_apply(scale=True)
+    # gold straps over lid and body, plus the seam trim
+    for x in (-0.46, 0.46):
+        box(f"chest-strap-{x}", (0.17, 0.92, 0.78), (x, 0, 0.57), GOLD, bevel_w=0.03)
+        strap = cyl(f"chest-strap-lid-{x}", 0.485, 0.485, 0.17, (x, 0, 0.94), GOLD,
+                    vertices=36, rot=(0, math.radians(90), 0))
+        strap.scale = (1, 1, 0.84)
+        bpy.ops.object.transform_apply(scale=True)
+    box("chest-seam", (1.44, 0.88, 0.1), (0, 0, 0.94), GOLD, bevel_w=0.03)
+    # clasp + ruby heart of the chest
+    box("chest-clasp", (0.3, 0.1, 0.36), (0, -0.45, 0.88), GOLD, bevel_w=0.03)
+    sph("chest-gem", 0.13, (0, -0.5, 0.92), gem((0.9, 0.08, 0.25)), scale=(0.8, 0.45, 1.1))
+    # coins leaning at its foot — the promise of what's inside
+    for i, (x, tilt) in enumerate(((-0.52, -14), (-0.3, 10), (0.55, 16))):
+        coin = disc(f"chest-coin-{i}", 0.17, 0.05, (x, -0.52, 0.17), GOLD, rim=0.015)
+        coin.rotation_euler = (math.radians(90 + tilt), 0, math.radians(tilt * 0.6))
+
+
+def t_weekly_medal():
+    """Weekly Challenge medallion — a facing gold medal with a
+    garden-green enamel heart, a gold star, and seven gem dots
+    around the rim: one for every day of the week."""
+    disc("weekly-disc", 0.82, 0.18, (0, 0, 1.12), GOLD, rim=0.05)
+    torus("weekly-rim", 0.68, 0.035, (0, -0.1, 1.12), GOLD, rot=(math.radians(90), 0, 0))
+    disc("weekly-heart", 0.58, 0.1, (0, -0.06, 1.12), enamel((0.05, 0.35, 0.22), 0.24), rim=0.04)
+    star = extrude("weekly-star", star_points(0, 1.12, 0.34, 0.14), 0.1, GOLD, bevel_w=0.028)
+    star.location.y = -0.13
+    dot_mats = [gem((0.3, 0.9, 0.5)), gem((0.2, 0.7, 1.0)), gem((0.98, 0.6, 0.1)),
+                gem((0.9, 0.3, 0.6)), gem((0.6, 0.4, 1.0)), gem((0.95, 0.85, 0.2)),
+                gem((0.4, 0.95, 0.85))]
+    for i, mat in enumerate(dot_mats):
+        a = math.radians(90 - i * (360 / 7))
+        sph(f"weekly-dot-{i}", 0.055, (0.74 * math.cos(a), -0.1, 1.12 + 0.74 * math.sin(a)), mat)
+    ribbon = enamel((0.1, 0.45, 0.25), 0.3)
+    box("weekly-rib-l", (0.26, 0.07, 0.6), (-0.24, 0.07, 0.4), ribbon, bevel_w=0.02, rot=(0, 0, math.radians(16)))
+    box("weekly-rib-r", (0.26, 0.07, 0.6), (0.24, 0.07, 0.4), ribbon, bevel_w=0.02, rot=(0, 0, math.radians(-16)))
+
+
 BUILDERS = {
     "coin": t_coin,
     "lumen": t_lumen,
@@ -624,6 +673,8 @@ BUILDERS = {
     "days-30": t_moon,
     "balance-50": t_orbit,
     "seal": t_seal,
+    "gift-chest": t_gift_chest,
+    "weekly-medal": t_weekly_medal,
 }
 
 
@@ -639,10 +690,16 @@ def main():
         materials()
         BUILDERS[name]()
         stage()
-        if name in ("coin", "lumen", "seal"):
+        if name in ("coin", "lumen", "seal", "weekly-medal"):
             cam = bpy.context.scene.camera
             cam.location = (0, -3.05, 1.72)
             direction = Vector((0, 0, 1.02)) - cam.location
+            cam.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+        if name == "gift-chest":
+            # a touch further back so the coins at its foot stay in frame
+            cam = bpy.context.scene.camera
+            cam.location = (0, -3.55, 1.85)
+            direction = Vector((0, 0, 0.82)) - cam.location
             cam.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
         render(name)
 

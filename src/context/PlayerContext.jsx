@@ -30,6 +30,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { celebrateMilestone, celebrateTriumph, grantUnlocksFor } from "@/lib/celebrations";
 import { TROPHIES, diffNewTrophies, earnedTrophyIds, loadTrophyCase, recordTrophyAwards } from "@/lib/trophies";
 import { loadReminderSettings, syncReminders } from "@/lib/reminders";
+import { GIFT_REWARD, WEEKLY_REWARD, weeklyProgress } from "@/lib/gardenRoom";
 
 const PlayerContext = createContext(null);
 
@@ -426,6 +427,43 @@ export function PlayerProvider({ children }) {
     });
   }, [date]);
 
+  // Her Daily Gift — one chest per real day. The grant lands in the
+  // same balances every other reward uses; the claim marker is the
+  // date itself, so a new midnight honestly re-arms the chest.
+  const claimDailyGift = useCallback(() => {
+    let granted = false;
+    setPlayer((prev) => {
+      if (prev.retention?.giftClaimedDate === date) return prev;
+      granted = true;
+      return {
+        ...prev,
+        xp: prev.xp + GIFT_REWARD.xp,
+        lumens: prev.lumens + GIFT_REWARD.lumens,
+        retention: { ...(prev.retention || {}), giftClaimedDate: date },
+      };
+    });
+    return granted;
+  }, [date]);
+
+  // The Weekly Challenge pays out once per real week, only when the
+  // week's real training days meet the goal — the progress is
+  // recomputed from activeDates here, never trusted from the UI.
+  const claimWeeklyReward = useCallback(() => {
+    let granted = false;
+    setPlayer((prev) => {
+      const progress = weeklyProgress(prev, date);
+      if (!progress.complete || !progress.weekKey || prev.retention?.weeklyClaimedWeek === progress.weekKey) return prev;
+      granted = true;
+      return {
+        ...prev,
+        xp: prev.xp + WEEKLY_REWARD.xp,
+        lumens: prev.lumens + WEEKLY_REWARD.lumens,
+        retention: { ...(prev.retention || {}), weeklyClaimedWeek: progress.weekKey },
+      };
+    });
+    return granted;
+  }, [date]);
+
   const buyStreakShield = useCallback(() => {
     setPlayer((prev) => {
       const ensured = { ...prev, retention: ensureShieldWeek(prev.retention, date) };
@@ -478,11 +516,13 @@ export function PlayerProvider({ children }) {
     recordGameResult,
     completeChallenge,
     claimDaily,
+    claimDailyGift,
+    claimWeeklyReward,
     buyStreakShield,
     markReviewAsked,
     snoozeReview,
     updateSettings,
-  }), [player, challenges, challengeSource, challengeLoading, cloudState, user, recordGameResult, completeChallenge, claimDaily, buyStreakShield, markReviewAsked, snoozeReview, updateSettings, date]);
+  }), [player, challenges, challengeSource, challengeLoading, cloudState, user, recordGameResult, completeChallenge, claimDaily, claimDailyGift, claimWeeklyReward, buyStreakShield, markReviewAsked, snoozeReview, updateSettings, date]);
 
   return <PlayerContext.Provider value={value}>{children}</PlayerContext.Provider>;
 }
