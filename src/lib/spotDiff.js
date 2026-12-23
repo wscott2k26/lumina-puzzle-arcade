@@ -58,6 +58,17 @@ export function buildSpotPuzzle({ themeId, seed = 1, level = 1, seenFingerprints
   const objectById = new Map(theme.objects.map((obj) => [obj.id, obj]));
   let puzzle = null;
 
+  // Slot bands for the move rule (floater fix, Dec 22): the lowest
+  // air slot and the highest grounded slot split the scene into a
+  // sky band and a ground band. A move may shuffle an object inside
+  // its own band but never across the line — see the move branch.
+  const airSlotYs = (theme.airSlots || []).map((i) => theme.slots[i][1]);
+  const groundSlotYs = theme.slots
+    .map(([, y], i) => ((theme.airSlots || []).includes(i) ? null : y))
+    .filter((y) => y !== null);
+  const airBandBottom = airSlotYs.length ? Math.max(...airSlotYs) : 0;
+  const groundBandTop = groundSlotYs.length ? Math.min(...groundSlotYs) : SPOT_HEIGHT;
+
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     const rng = mulberry32((Number(seed) ^ Math.imul(attempt + 1, 2654435761)) >>> 0);
     const placedCount = placedCountFor(theme, params.level);
@@ -176,13 +187,22 @@ export function buildSpotPuzzle({ themeId, seed = 1, level = 1, seenFingerprints
       if (type === "remove") {
         variantByKey.delete(target.key);
       } else if (type === "move") {
+        // A move stays in the band its slot belongs to: an object in
+        // a grounded slot may shuffle along the ground but never
+        // rises into the sky band, and an airborne object drifts
+        // within the air band — a moved taxi in the clouds is the
+        // same floater bug as a placed one (floater fix, Dec 22).
+        const inAir = airSet.has(target.slotIndex);
+        const clampMoveY = (y) => (inAir
+          ? Math.min(y, airBandBottom + 42)
+          : Math.max(y, Math.max(groundBandTop - 8, target.y - 16)));
         let dx = (rng() < 0.5 ? -1 : 1) * (34 + rng() * 22);
         let dy = (rng() < 0.5 ? -1 : 1) * (20 + rng() * 16);
         let nx = clampToScene(target.x + dx, 30, SPOT_WIDTH - 30);
-        let ny = clampToScene(target.y + dy, 38, SPOT_HEIGHT - 28);
+        let ny = clampMoveY(clampToScene(target.y + dy, 38, SPOT_HEIGHT - 28));
         if (Math.hypot(nx - target.x, ny - target.y) < 18) {
           nx = clampToScene(target.x - dx, 30, SPOT_WIDTH - 30);
-          ny = clampToScene(target.y - dy, 38, SPOT_HEIGHT - 28);
+          ny = clampMoveY(clampToScene(target.y - dy, 38, SPOT_HEIGHT - 28));
         }
         variant.x = nx;
         variant.y = ny;

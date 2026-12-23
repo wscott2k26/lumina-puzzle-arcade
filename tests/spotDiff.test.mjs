@@ -17,9 +17,13 @@ import { GAME_BANDS, SKILL_OF_GAME, successFraction } from "../src/lib/adaptive.
   assert.equal(SPOT_THEMES.length, 6, "six themed worlds ship");
   const ids = SPOT_THEMES.map((t) => t.id);
   assert.deepEqual(ids, ["garden", "city", "country", "gym", "office", "construction"]);
+  // Library sizes: 30 per world at the overhaul; the Dec 22 floater
+  // fix added painted flyer objects where a world's sky was short
+  // of honest flyers (city +2, country +2, gym +1, construction +5).
+  const OBJECT_COUNTS = { garden: 30, city: 32, country: 32, gym: 31, office: 30, construction: 35 };
   for (const theme of SPOT_THEMES) {
     assert.equal(theme.slots.length, 30, `${theme.id} has 30 slots`);
-    assert.equal(theme.objects.length, 30, `${theme.id} has 30 objects`);
+    assert.equal(theme.objects.length, OBJECT_COUNTS[theme.id], `${theme.id} has ${OBJECT_COUNTS[theme.id]} objects`);
     assert.ok(theme.objects.filter((o) => o.flippable).length >= 10, `${theme.id} has >= 10 flippable objects`);
     for (const obj of theme.objects) {
       assert.equal(obj.palettes.length, 3, `${obj.id} has 3 palettes (recolor always possible)`);
@@ -128,6 +132,67 @@ function deriveDiffs(puzzle) {
           }
           const slotsUsed = list.map((p) => p.slotIndex);
           assert.equal(new Set(slotsUsed).size, slotsUsed.length, `${theme.id}: no two objects share a slot`);
+        }
+      }
+    }
+  }
+}
+
+// --------------------------------- slot classification, pinned hard
+{
+  // The floater fix (Dec 22): the composition test above trusts
+  // theme.flyers — but a WRONG flyers list is exactly how grounded
+  // objects shipped in the sky (construction's "flyers" were a hard
+  // hat and a tape measure; country's was the scarecrow). So the
+  // classification is pinned here against an independent,
+  // hand-written expectation, and the sweep below checks placements
+  // against THIS list, never the theme's own.
+  const EXPECTED_FLYERS = {
+    garden: ["g-bee", "g-birdhouse", "g-butterfly", "g-dragonfly", "g-jar", "g-lantern", "g-owl", "g-windchime"],
+    city: ["c-balloon", "c-drone", "c-kite", "c-pigeon", "c-seagull", "c-stringlights"],
+    country: ["f-bee", "f-bird", "f-butterfly", "f-kite"],
+    gym: ["y-banner", "y-medal", "y-rings", "y-scoreboard", "y-whistle"],
+    office: ["o-award", "o-calendar", "o-chart", "o-clock", "o-plane"],
+    construction: ["b-bird", "b-cranehook", "b-drone", "b-kite", "b-scaffoldlamp"],
+  };
+  for (const theme of SPOT_THEMES) {
+    const expected = EXPECTED_FLYERS[theme.id];
+    assert.deepEqual([...theme.flyers].sort(), [...expected].sort(), `${theme.id}: flyers list is the curated classification`);
+    const objectIds = new Set(theme.objects.map((o) => o.id));
+    for (const id of theme.flyers) assert.ok(objectIds.has(id), `${theme.id}: flyer ${id} exists in the library`);
+    assert.ok(theme.flyers.length >= theme.airSlots.length, `${theme.id}: enough flyers to fill every air slot`);
+    for (const i of theme.airSlots) assert.ok(i >= 0 && i < theme.slots.length, `${theme.id}: air slot ${i} is a real slot`);
+  }
+  // Wide sweep: no grounded object in an air slot in either panel,
+  // and no difference anchor ever leaves its slot's band — a move
+  // cannot shove a grounded object up into the sky band, and an
+  // airborne object cannot sink into the ground band.
+  for (const theme of SPOT_THEMES) {
+    const airSet = new Set(theme.airSlots);
+    const flyerSet = new Set(EXPECTED_FLYERS[theme.id]);
+    const airBottom = Math.max(...theme.airSlots.map((i) => theme.slots[i][1]));
+    const groundTop = Math.min(...theme.slots.map((s, i) => (airSet.has(i) ? Infinity : s[1])));
+    for (const level of [1, 3, 5, 7, 10, 15, 23, 30, 50]) {
+      for (let seed = 1; seed <= 60; seed += 1) {
+        const puzzle = buildSpotPuzzle({ themeId: theme.id, seed: seed * 977 + level * 131, level });
+        for (const list of [puzzle.placements, puzzle.variantPlacements]) {
+          for (const p of list) {
+            if (airSet.has(p.slotIndex)) {
+              assert.ok(flyerSet.has(p.objectId), `${theme.id} L${level} seed${seed}: grounded ${p.objectId} in air slot ${p.slotIndex}`);
+            }
+          }
+        }
+        const origByKey = new Map(puzzle.placements.map((p) => [p.key, p]));
+        const variantByKey = new Map(puzzle.variantPlacements.map((p) => [p.key, p]));
+        for (const diff of puzzle.differences) {
+          const placed = diff.type === "add" ? variantByKey.get(diff.key) : origByKey.get(diff.key);
+          assert.ok(placed, `${theme.id}: difference ${diff.id} resolves to a placement`);
+          if (airSet.has(placed.slotIndex)) {
+            assert.ok(diff.varAnchor.y <= airBottom + 42 + 1e-9, `${theme.id} L${level} seed${seed}: ${diff.type} anchor sank out of the air band`);
+          } else {
+            const floor = Math.max(groundTop - 8, placed.y - 16);
+            assert.ok(diff.varAnchor.y >= floor - 1e-9, `${theme.id} L${level} seed${seed}: ${diff.type} on grounded ${diff.objectId} floated to y=${diff.varAnchor.y} (floor ${floor})`);
+          }
         }
       }
     }

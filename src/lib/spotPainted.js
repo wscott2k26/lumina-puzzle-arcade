@@ -38,8 +38,14 @@
 // loss at display size versus the proof's original 320px /
 // 1200×900, and the garden backdrop took the same 1024 trim.
 // Garden sprites stay at the proof's 320px, as approved. Measured
-// payload, all six worlds: 4.74 MB (garden 1,229 KB, city 709 KB,
-// country 800 KB, gym 678 KB, office 740 KB, construction 699 KB).
+// payload, all six worlds: 4.90 MB (garden 1,229 KB, city 734 KB,
+// country 834 KB, gym 695 KB, office 739 KB, construction 782 KB).
+// The Dec 22 floater fix added ten painted flyer sprites (city
+// drone + seagull, country butterfly + kite, gym rings, construction
+// crane hook load + kite + crow + survey drone + scaffold lamp),
+// each chroma-keyed and composite-validated like the rest; the gym
+// rings were regenerated as a single after the sheet key dropped
+// one of the pair.
 //
 // Three sprites were regenerated as singles after the sheet pass:
 // their sheet colors sat too close to the magenta key and keyed
@@ -99,6 +105,7 @@ const CITY_IDS = [
   "c-menu", "c-macaron", "c-planter", "c-bench", "c-mailbox",
   "c-hydrant", "c-taxi", "c-guitar", "c-dog", "c-cart",
   "c-stringlights", "c-kite", "c-neon", "c-crate", "c-her",
+  "c-drone", "c-seagull",
 ];
 
 const CITY_RECOLOR = {
@@ -109,6 +116,8 @@ const CITY_RECOLOR = {
   "c-bicycle": [{ hue: 215 }, { hue: 125 }], // red bike → blue / green
   "c-lamp": [{ hue: 185 }, { hue: 305 }], // amber glow → cyan / rose glow
   "c-pigeon": [{ hue: 30, sat: 1.3 }, { hue: -25, sat: 1.25 }], // grey → warm / russet neck
+  "c-drone": [{ hue: 200 }, { hue: -30, sat: 1.2 }], // grey-orange delivery drone → blue-grey / warm red-grey
+  "c-seagull": [{ hue: 200, sat: 0.7 }, { hue: 35, sat: 1.2 }], // white gull → cool white / cream
   "c-bag": [{ hue: 190 }, { hue: 25, sat: 1.1 }], // orange bag → blue / yellow
   "c-balloon": [{ hue: 265 }, { hue: 195 }], // red → violet / cyan
   "c-news": [{ tint: [1.05, 0.94, 0.72] }, { tint: [0.82, 0.9, 1.08] }], // newsprint → cream / blue-white
@@ -141,6 +150,7 @@ const COUNTRY_IDS = [
   "f-beehive", "f-windmill", "f-pumpkins", "f-corn", "f-goat",
   "f-pig", "f-mailbox", "f-clothesline", "f-bird", "f-bee",
   "f-pump", "f-lantern", "f-wagon", "f-pie", "f-her",
+  "f-butterfly", "f-kite",
 ];
 
 const COUNTRY_RECOLOR = {
@@ -169,6 +179,8 @@ const COUNTRY_RECOLOR = {
   "f-clothesline": [{ hue: 60 }, { hue: 180 }], // laundry → alternate colorways
   "f-bird": [{ hue: 215 }, { hue: 35 }], // cardinal → bluebird / orange
   "f-bee": [{ hue: -25 }, { hue: 35 }], // amber bee stays a bee: russet / golden
+  "f-butterfly": [{ hue: 265 }, { hue: 200 }], // monarch orange → violet / blue morpho
+  "f-kite": [{ hue: 230 }, { hue: 110 }], // red-gold farm kite → violet / green
   "f-pump": [{ hue: 215 }, { hue: 165 }], // red pump → blue / teal
   "f-lantern": [{ tint: [0.55, 0.55, 0.58] }, { tint: [1.05, 0.82, 0.55] }], // red lantern → black / bronze
   "f-wagon": [{ hue: 30, sat: 0.8 }, { hue: 115 }], // red wagon → brown / green
@@ -183,6 +195,7 @@ const GYM_IDS = [
   "y-scoreboard", "y-bench", "y-towels", "y-duffel", "y-fan",
   "y-racket", "y-soccer", "y-glove", "y-yogamat", "y-cooler",
   "y-pompom", "y-firstaid", "y-hurdle", "y-flag", "y-her",
+  "y-rings",
 ];
 
 const GYM_RECOLOR = {
@@ -202,6 +215,7 @@ const GYM_RECOLOR = {
   "y-kettlebell": [{ tint: [1.02, 0.58, 0.52] }, { tint: [0.58, 0.7, 1.06] }], // iron → red / blue cast
   "y-clipboard": [{ hue: 200, sat: 1.1 }, { hue: 330, sat: 1.2 }], // tan board → blue / pink
   "y-scoreboard": [{ hue: 180 }, { hue: -25 }], // LED dots → cyan-blue / amber
+  "y-rings": [{ tint: [0.82, 0.86, 0.95] }, { hue: 25, sat: 1.2 }], // pale wood rings → steel-strap grey / deeper wood
   "y-bench": [{ hue: 190 }, { hue: -28, sat: 1.2 }], // wood bench → blue / red stain
   "y-towels": [{ hue: 120 }, { hue: 240 }], // towel stack colors rotate
   "y-duffel": [{ hue: 215 }, { hue: 125 }], // red bag → blue / green
@@ -267,6 +281,7 @@ const CONSTRUCTION_IDS = [
   "b-generator", "b-mixer", "b-planks", "b-trowel", "b-wrench",
   "b-toolbelt", "b-sawhorse", "b-pipes", "b-worklight", "b-sign",
   "b-gloves", "b-thermos", "b-dog", "b-bin", "b-her",
+  "b-cranehook", "b-kite", "b-bird", "b-drone", "b-scaffoldlamp",
 ];
 
 const CONSTRUCTION_RECOLOR = {
@@ -280,6 +295,11 @@ const CONSTRUCTION_RECOLOR = {
   "b-level": [{ hue: -25, sat: 1.15 }, { hue: 185 }], // yellow level → amber / blue
   "b-cone": [{ hue: 22 }, { hue: -25, sat: 1.15 }], // orange cone → yellow / red
   "b-blueprint": [{ hue: -25, sat: 1.2 }, { hue: 30 }], // blue roll → deep blue / teal-blue
+  "b-cranehook": [{ tint: [0.85, 0.9, 1.08] }, { tint: [1.08, 0.95, 0.8] }], // steel hook block → blue steel / warm steel
+  "b-kite": [{ hue: -140 }, { hue: 60 }], // orange-blue site kite → red-led / green-led
+  "b-bird": [{ hue: 30, sat: 1.3 }, { hue: 210, sat: 0.8 }], // black crow → warm brown-black / blue-black sheen
+  "b-drone": [{ hue: 215 }, { hue: -30, sat: 1.2 }], // charcoal survey drone → blue / red cast
+  "b-scaffoldlamp": [{ tint: [0.75, 0.85, 1.1] }, { tint: [1.1, 0.8, 0.72] }], // green cage lamp → blue cast / red cast, glow stays warm
   "b-wheelbarrow": [{ hue: -130 }, { hue: 90 }], // green barrow → red / blue
   "b-bricks": [{ hue: -18, sat: 1.2 }, { hue: 25, sat: 1.05 }], // bricks → deep red / tan-brown
   "b-tape": [{ hue: -45, sat: 1.2 }, { hue: 75 }], // yellow tape → orange-red / green

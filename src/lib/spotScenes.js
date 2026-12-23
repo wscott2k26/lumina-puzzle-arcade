@@ -17,6 +17,19 @@
 // Puzzle space per world: choose which objects appear, where they
 // sit, their palettes and flips, then choose K differences from the
 // unlocked menu — see spotDiff.js for the honest math.
+//
+// SLOT CLASSES (floater fix, Dec 22): a slot is AIR (theme.airSlots)
+// or GROUNDED (everything else). Air slots may only ever hold
+// objects from the theme's flyers list, and that list is curated by
+// hand to things that genuinely fly, hang, or are suspended in the
+// world's fiction — a crane hook load, a kite, a bird; never a tool,
+// a hat, or a scarecrow. (The first painted pass shipped grounded
+// objects in the sky because four worlds' flyers lists named
+// grounded things.) Moves also stay inside their slot's band
+// (spotDiff.js), so a grounded object can never drift skyward. The
+// classification is pinned against an independent expected list in
+// tests/spotDiff.test.mjs — the engine's own lists are not the
+// source of truth there.
 
 const O = (id, label, flippable, palettes) => ({ id, label, flippable, palettes });
 
@@ -81,7 +94,7 @@ export const SPOT_THEMES = [
       [84, 266, 1.12], [150, 272, 1.14], [216, 268, 1.12], [280, 272, 1.14], [338, 268, 1.12], [196, 282, 1.16],
     ],
     airSlots: [0, 1, 2, 3, 4],
-    flyers: ["c-balloon", "c-pigeon", "c-lamp", "c-traffic", "c-sign", "c-flowerbox", "c-stringlights", "c-kite", "c-neon"],
+    flyers: ["c-balloon", "c-pigeon", "c-stringlights", "c-kite", "c-drone", "c-seagull"],
     objects: [
       O("c-coffee", "Coffee cup", true, [["#f1f5f9", "#92400e", "#57290c"], ["#fda4af", "#9f1239", "#881337"], ["#93c5fd", "#1e40af", "#172554"]]),
       O("c-croissant", "Croissant", true, [["#d97706", "#92400e", "#fde68a"], ["#b45309", "#713f12", "#fef3c7"], ["#f59e0b", "#78350f", "#fffbeb"]]),
@@ -112,6 +125,8 @@ export const SPOT_THEMES = [
       O("c-kite", "Kite", true, [["#ef4444", "#facc15", "#f8fafc"], ["#8b5cf6", "#38bdf8", "#f8fafc"], ["#22c55e", "#f472b6", "#f8fafc"]]),
       O("c-neon", "Neon star sign", false, [["#f472b6", "#86198f", "#fdf4ff"], ["#22d3ee", "#155e75", "#ecfeff"], ["#facc15", "#854d0e", "#fefce8"]]),
       O("c-crate", "Book crate", false, [["#92400e", "#451a03", "#dc2626"], ["#0f766e", "#042f2e", "#f59e0b"], ["#6d28d9", "#2e1065", "#38bdf8"]]),
+      O("c-drone", "Delivery drone", true, [["#94a3b8", "#334155", "#f97316"], ["#93c5fd", "#1e40af", "#f8fafc"], ["#fca5a5", "#991b1b", "#fef3c7"]]),
+      O("c-seagull", "Seagull", true, [["#f1f5f9", "#64748b", "#f59e0b"], ["#e0f2fe", "#0369a1", "#f59e0b"], ["#fef3c7", "#92400e", "#dc2626"]]),
       O("c-her", "Her, in the city", true, [["#16a34a", "#14532d", "#fda4af"], ["#16a34a", "#14532d", "#fde68a"], ["#22c55e", "#166534", "#bfdbfe"]]),
     ],
   },
@@ -125,13 +140,13 @@ SPOT_THEMES.push(
     backdrop: "country",
     slots: [
       [52, 82, 0.72], [124, 64, 0.68], [200, 56, 0.66], [284, 64, 0.68], [352, 86, 0.74], [92, 118, 0.8],
-      [62, 152, 0.9], [132, 144, 0.86], [202, 140, 0.88], [272, 144, 0.86], [338, 152, 0.9], [168, 172, 0.92],
+      [62, 152, 0.9], [132, 144, 0.86], [202, 140, 0.88], [270, 180, 0.94], [338, 152, 0.9], [168, 172, 0.92],
       [42, 220, 1.02], [108, 212, 1.0], [170, 222, 1.05], [234, 212, 1.0], [298, 222, 1.05], [356, 216, 1.0],
       [56, 246, 1.07], [122, 238, 1.05], [186, 248, 1.08], [250, 240, 1.05], [312, 248, 1.07], [358, 242, 1.06],
       [86, 264, 1.1], [158, 270, 1.13], [224, 266, 1.11], [284, 270, 1.13], [338, 266, 1.11], [196, 282, 1.15],
     ],
-    airSlots: [1, 2, 3],
-    flyers: ["f-scarecrow", "f-sunflower", "f-chicken", "f-bird", "f-bee", "f-lantern"],
+    airSlots: [1, 2, 3, 4],
+    flyers: ["f-bird", "f-bee", "f-butterfly", "f-kite"],
     objects: [
       O("f-rockingchair", "Rocking chair", true, [["#92400e", "#451a03", "#fde68a"], ["#0d9488", "#042f2e", "#99f6e4"], ["#be123c", "#4c0519", "#fecdd3"]]),
       O("f-milkcan", "Milk can", false, [["#94a3b8", "#475569", "#f1f5f9"], ["#60a5fa", "#1e40af", "#eff6ff"], ["#f87171", "#991b1b", "#fef2f2"]]),
@@ -162,6 +177,8 @@ SPOT_THEMES.push(
       O("f-lantern", "Barn lantern", false, [["#dc2626", "#450a0a", "#fde68a"], ["#1f2937", "#030712", "#fde68a"], ["#b45309", "#57290c", "#fef9c3"]]),
       O("f-wagon", "Wooden wagon", true, [["#b91c1c", "#450a0a", "#78350f"], ["#b45309", "#451a03", "#57534e"], ["#15803d", "#052e16", "#78350f"]]),
       O("f-pie", "Fresh pie", false, [["#d97706", "#92400e", "#dc2626"], ["#b45309", "#78350f", "#2563eb"], ["#f59e0b", "#92400e", "#7c3aed"]]),
+      O("f-butterfly", "Monarch butterfly", false, [["#f97316", "#7c2d12", "#111827"], ["#a855f7", "#6b21a8", "#fde68a"], ["#0ea5e9", "#1e40af", "#fef9c3"]]),
+      O("f-kite", "Farm kite", true, [["#dc2626", "#b45309", "#fde68a"], ["#7c3aed", "#312e81", "#f8fafc"], ["#059669", "#064e3b", "#facc15"]]),
       O("f-her", "Her, in the country", true, [["#16a34a", "#1d4ed8", "#fde68a"], ["#16a34a", "#be123c", "#fef3c7"], ["#22c55e", "#166534", "#fda4af"]]),
     ],
   },
@@ -178,7 +195,7 @@ SPOT_THEMES.push(
       [86, 262, 1.1], [156, 268, 1.13], [222, 264, 1.11], [282, 268, 1.13], [338, 264, 1.11], [196, 280, 1.15],
     ],
     airSlots: [0, 1, 2, 3, 4],
-    flyers: ["y-banner", "y-medal", "y-whistle", "y-clipboard", "y-stopwatch", "y-scoreboard"],
+    flyers: ["y-banner", "y-scoreboard", "y-medal", "y-whistle", "y-rings"],
     objects: [
       O("y-basketball", "Basketball", false, [["#ea580c", "#7c2d12", "#ffedd5"], ["#dc2626", "#7f1d1d", "#fee2e2"], ["#2563eb", "#172554", "#dbeafe"]]),
       O("y-trophy", "Trophy", false, [["#eab308", "#854d0e", "#fef08a"], ["#94a3b8", "#475569", "#f1f5f9"], ["#f59e0b", "#9a3412", "#ffedd5"]]),
@@ -209,6 +226,7 @@ SPOT_THEMES.push(
       O("y-firstaid", "First aid kit", false, [["#f8fafc", "#b91c1c", "#dc2626"], ["#dc2626", "#f8fafc", "#f8fafc"], ["#2563eb", "#f8fafc", "#f8fafc"]]),
       O("y-hurdle", "Hurdle", true, [["#f8fafc", "#111827", "#facc15"], ["#dc2626", "#f8fafc", "#111827"], ["#2563eb", "#f8fafc", "#facc15"]]),
       O("y-flag", "Referee flag", true, [["#facc15", "#dc2626", "#78350f"], ["#dc2626", "#facc15", "#78350f"], ["#22c55e", "#f8fafc", "#78350f"]]),
+      O("y-rings", "Gymnastic rings", false, [["#d6a35c", "#92600f", "#f5e0b8"], ["#94a3b8", "#475569", "#e2e8f0"], ["#b45309", "#57290c", "#fde68a"]]),
       O("y-her", "Her, at the gym", true, [["#16a34a", "#14532d", "#fb7185"], ["#16a34a", "#14532d", "#38bdf8"], ["#22c55e", "#166534", "#facc15"]]),
     ],
   },
@@ -275,7 +293,7 @@ SPOT_THEMES.push(
       [86, 262, 1.1], [156, 268, 1.13], [224, 264, 1.11], [284, 268, 1.13], [338, 264, 1.11], [196, 280, 1.15],
     ],
     airSlots: [0, 1, 2],
-    flyers: ["b-hardhat", "b-tape", "b-nails", "b-hammer", "b-blueprint"],
+    flyers: ["b-cranehook", "b-kite", "b-bird", "b-drone", "b-scaffoldlamp"],
     objects: [
       O("b-hardhat", "Hard hat", false, [["#eab308", "#a16207", "#fefce8"], ["#f1f5f9", "#94a3b8", "#f8fafc"], ["#ea580c", "#9a3412", "#ffedd5"]]),
       O("b-hammer", "Hammer", true, [["#78716c", "#92400e", "#e7e5e4"], ["#64748b", "#78350f", "#f1f5f9"], ["#a8a29e", "#713f12", "#fafaf9"]]),
@@ -306,6 +324,11 @@ SPOT_THEMES.push(
       O("b-thermos", "Thermos", true, [["#0f766e", "#042f2e", "#e2e8f0"], ["#b91c1c", "#450a0a", "#e2e8f0"], ["#1d4ed8", "#172554", "#e2e8f0"]]),
       O("b-dog", "Site dog", true, [["#b45309", "#57290c", "#f97316"], ["#78716c", "#292524", "#facc15"], ["#f1f5f9", "#64748b", "#dc2626"]]),
       O("b-bin", "Material bin", false, [["#2563eb", "#172554", "#f97316"], ["#475569", "#1e293b", "#facc15"], ["#15803d", "#052e16", "#f8fafc"]]),
+      O("b-cranehook", "Crane hook load", true, [["#78716c", "#292524", "#d6a35c"], ["#64748b", "#1e293b", "#b45309"], ["#a8a29e", "#44403c", "#eab308"]]),
+      O("b-kite", "Site kite", true, [["#f97316", "#1d4ed8", "#f8fafc"], ["#dc2626", "#7f1d1d", "#facc15"], ["#22c55e", "#14532d", "#f8fafc"]]),
+      O("b-bird", "Site crow", true, [["#1c1917", "#030712", "#d97706"], ["#334155", "#0f172a", "#f59e0b"], ["#44403c", "#1c1917", "#fbbf24"]]),
+      O("b-drone", "Survey drone", true, [["#57534e", "#1c1917", "#facc15"], ["#1e3a8a", "#172554", "#93c5fd"], ["#7f1d1d", "#450a0a", "#fca5a5"]]),
+      O("b-scaffoldlamp", "Scaffold lamp", false, [["#166534", "#052e16", "#fde68a"], ["#1e40af", "#172554", "#fef9c3"], ["#b91c1c", "#450a0a", "#fde68a"]]),
       O("b-her", "Her, on site", true, [["#16a34a", "#14532d", "#facc15"], ["#16a34a", "#14532d", "#f8fafc"], ["#22c55e", "#166534", "#f97316"]]),
     ],
   },
