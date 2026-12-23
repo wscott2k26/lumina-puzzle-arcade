@@ -1,11 +1,13 @@
-// spotPainted.test.mjs — Sharp Eyes painted-art sets. Her Garden is
-// the proof world for the painted pipeline: this suite pins that
-// every object the engine can place in the garden resolves to a
-// real painted sprite file that exists, is a WebP, and carries an
-// alpha channel (a sprite without alpha is a rectangle, not a
-// sprite), that built puzzles across seeds and levels never reach
-// for an object the set doesn't cover, and that the painted scope
-// stays exactly one world until the pipeline is proven.
+// spotPainted.test.mjs — Sharp Eyes painted-art sets. All six
+// worlds are painted (owner verdict Dec 22, 2026: "Roll it — paint
+// all six worlds"). This suite pins, per world: every object the
+// engine can place resolves to a real painted sprite file that
+// exists, is a WebP, and carries an alpha channel (a sprite
+// without alpha is a rectangle, not a sprite); built puzzles
+// across seeds and levels never reach for an object the set
+// doesn't cover; every object carries per-object recolor specs;
+// and the whole six-world payload stays inside its pinned budget
+// (measured 4.74 MB at the rollout, budget set with headroom).
 // Run: node tests/spotPainted.test.mjs
 
 import assert from "node:assert/strict";
@@ -44,98 +46,126 @@ function webpHasAlpha(path) {
 
 // ------------------------------------------------------------ scope
 {
-  assert.deepEqual(Object.keys(PAINTED_SETS), ["garden"], "painted scope is Her Garden only");
+  // Every shipped theme is painted — the vector scene renderer is
+  // retired for these worlds, so a theme without a set is a bug,
+  // not a fallback.
+  assert.deepEqual(
+    Object.keys(PAINTED_SETS).sort(),
+    SPOT_THEMES.map((theme) => theme.id).sort(),
+    "every Sharp Eyes theme has a painted set",
+  );
   for (const theme of SPOT_THEMES) {
-    if (theme.id === "garden") continue;
-    assert.equal(paintedSetFor(theme.id), null, `${theme.id} must stay vector for now`);
+    assert.ok(paintedSetFor(theme.id), `${theme.id} resolves a painted set`);
   }
 }
 
-// ------------------------------------------------- manifest vs files
-const garden = themeById("garden");
-const set = paintedSetFor("garden");
-assert.ok(set, "garden has a painted set");
-let totalBytes = 0;
-{
+// ------------------------------------- per-world manifest vs files
+// Per-world caps: the garden proof shipped at ~1.23 MB after its
+// backdrop trim; the five rollout worlds measured 678–800 KB each.
+const PER_WORLD_CAP = {
+  garden: 1_600_000,
+  city: 1_100_000,
+  country: 1_100_000,
+  gym: 1_100_000,
+  office: 1_100_000,
+  construction: 1_100_000,
+};
+// Total budget: measured 4.74 MB for all six worlds at the
+// rollout; pinned with ~20% headroom for future sprite swaps.
+const TOTAL_BUDGET = 5_700_000;
+let grandTotal = 0;
+for (const theme of SPOT_THEMES) {
+  const set = paintedSetFor(theme.id);
+  let worldBytes = 0;
   const backdropPath = publicFile(set.backdrop);
-  assert.equal(existsSync(backdropPath), true, "painted backdrop file exists");
-  totalBytes += statSync(backdropPath).size;
+  assert.equal(existsSync(backdropPath), true, `${theme.id} painted backdrop file exists`);
+  worldBytes += statSync(backdropPath).size;
 
   assert.equal(
     Object.keys(set.sprites).length,
-    garden.objects.length,
-    "a sprite entry for every garden object",
+    theme.objects.length,
+    `${theme.id}: a sprite entry for every object`,
   );
-  for (const obj of garden.objects) {
+  for (const obj of theme.objects) {
     const href = paintedSpriteFor(set, obj.id);
-    assert.ok(href, `${obj.id} resolves to a painted sprite`);
+    assert.ok(href, `${theme.id}/${obj.id} resolves to a painted sprite`);
     const path = publicFile(href);
-    assert.equal(existsSync(path), true, `${obj.id} sprite file exists (${href})`);
+    assert.equal(existsSync(path), true, `${theme.id}/${obj.id} sprite file exists (${href})`);
     const size = statSync(path).size;
-    assert.ok(size > 4000 && size < 150000, `${obj.id} sprite size sane (${size})`);
-    assert.equal(webpHasAlpha(path), true, `${obj.id} sprite carries an alpha channel`);
-    totalBytes += size;
+    assert.ok(size > 4000 && size < 150000, `${theme.id}/${obj.id} sprite size sane (${size})`);
+    assert.equal(webpHasAlpha(path), true, `${theme.id}/${obj.id} sprite carries an alpha channel`);
+    worldBytes += size;
   }
-  // The bundle-weight budget this proof is judged on: one painted
-  // world must stay near ~1.4 MB all-in (backdrop + 30 sprites).
-  assert.ok(totalBytes < 1_600_000, `garden painted payload too heavy: ${totalBytes}`);
+  assert.ok(
+    worldBytes < PER_WORLD_CAP[theme.id],
+    `${theme.id} painted payload too heavy: ${worldBytes}`,
+  );
+  grandTotal += worldBytes;
 }
+assert.ok(grandTotal < TOTAL_BUDGET, `six-world painted payload over budget: ${grandTotal}`);
 
 // ------------------------------------------------------- recolor path
 {
-  // Every object carries per-object recolor specs: palette 0 is the
-  // painting as made, palettes 1 and 2 are real, mutually different
-  // filter specs — a recolor difference must always be visible, and
-  // no object may fall back to a shared global rotation.
-  for (const obj of garden.objects) {
-    const specs = set.recolor[obj.id];
-    assert.ok(Array.isArray(specs), `${obj.id} has recolor specs`);
-    assert.equal(specs.length, obj.palettes.length, `${obj.id} one spec per palette`);
-    assert.equal(specs[0], null, `${obj.id} palette 0 renders as painted`);
-    for (const spec of specs.slice(1)) {
-      assert.ok(spec && typeof spec === "object", `${obj.id} palettes 1+ carry a filter spec`);
-      assert.ok(
-        spec.hue || spec.sat || spec.tint,
-        `${obj.id} recolor spec changes something (hue, sat or tint)`,
+  // Every object in every world carries per-object recolor specs:
+  // palette 0 is the painting as made, palettes 1 and 2 are real,
+  // mutually different filter specs — a recolor difference must
+  // always be visible, and no object may fall back to a shared
+  // global rotation.
+  for (const theme of SPOT_THEMES) {
+    const set = paintedSetFor(theme.id);
+    for (const obj of theme.objects) {
+      const specs = set.recolor[obj.id];
+      assert.ok(Array.isArray(specs), `${theme.id}/${obj.id} has recolor specs`);
+      assert.equal(specs.length, obj.palettes.length, `${theme.id}/${obj.id} one spec per palette`);
+      assert.equal(specs[0], null, `${theme.id}/${obj.id} palette 0 renders as painted`);
+      for (const spec of specs.slice(1)) {
+        assert.ok(spec && typeof spec === "object", `${theme.id}/${obj.id} palettes 1+ carry a filter spec`);
+        assert.ok(
+          spec.hue || spec.sat || spec.tint,
+          `${theme.id}/${obj.id} recolor spec changes something (hue, sat or tint)`,
+        );
+        if (spec.tint) assert.equal(spec.tint.length, 3, `${theme.id}/${obj.id} tint is an RGB triple`);
+      }
+      assert.notDeepEqual(specs[1], specs[2], `${theme.id}/${obj.id} palettes 1 and 2 differ`);
+      assert.equal(
+        paintedRecolorFor(set, obj.id, 0),
+        null,
+        `${theme.id}/${obj.id} palette 0 resolves to no filter`,
       );
-      if (spec.tint) assert.equal(spec.tint.length, 3, `${obj.id} tint is an RGB triple`);
+      assert.deepEqual(
+        paintedRecolorFor(set, obj.id, 1),
+        specs[1],
+        `${theme.id}/${obj.id} palette 1 resolves to its spec`,
+      );
     }
-    assert.notDeepEqual(specs[1], specs[2], `${obj.id} palettes 1 and 2 differ`);
-    assert.equal(
-      paintedRecolorFor(set, obj.id, 0),
-      null,
-      `${obj.id} palette 0 resolves to no filter`,
-    );
-    assert.deepEqual(
-      paintedRecolorFor(set, obj.id, 1),
-      specs[1],
-      `${obj.id} palette 1 resolves to its spec`,
-    );
   }
   assert.equal(paintedRecolorFor(null, "g-her", 1), null, "no set, no recolor");
 }
 
 // ------------------------------------------- puzzles stay resolvable
 {
-  const exercised = new Set();
-  for (const level of [1, 3, 5, 7, 10, 15, 23, 30]) {
-    for (let seed = 1; seed <= 40; seed += 1) {
-      const puzzle = buildSpotPuzzle({ themeId: "garden", seed: seed * 977 + level, level });
-      for (const list of [puzzle.placements, puzzle.variantPlacements]) {
-        for (const placement of list) {
-          exercised.add(placement.objectId);
-          const href = paintedSpriteFor(set, placement.objectId);
-          assert.ok(href, `level ${level} seed ${seed}: ${placement.objectId} has a sprite`);
-          assert.equal(
-            existsSync(publicFile(href)),
-            true,
-            `level ${level} seed ${seed}: ${placement.objectId} sprite file exists`,
-          );
+  for (const theme of SPOT_THEMES) {
+    const set = paintedSetFor(theme.id);
+    const exercised = new Set();
+    for (const level of [1, 3, 5, 7, 10, 15, 23, 30]) {
+      for (let seed = 1; seed <= 40; seed += 1) {
+        const puzzle = buildSpotPuzzle({ themeId: theme.id, seed: seed * 977 + level, level });
+        for (const list of [puzzle.placements, puzzle.variantPlacements]) {
+          for (const placement of list) {
+            exercised.add(placement.objectId);
+            const href = paintedSpriteFor(set, placement.objectId);
+            assert.ok(href, `${theme.id} level ${level} seed ${seed}: ${placement.objectId} has a sprite`);
+            assert.equal(
+              existsSync(publicFile(href)),
+              true,
+              `${theme.id} level ${level} seed ${seed}: ${placement.objectId} sprite file exists`,
+            );
+          }
         }
       }
     }
+    assert.equal(exercised.size, theme.objects.length, `${theme.id}: seeded draws exercise the whole library`);
   }
-  assert.equal(exercised.size, garden.objects.length, "seeded draws exercise the whole garden library");
 }
 
 // ---------------------------------------------------- renderer wiring
@@ -144,4 +174,9 @@ let totalBytes = 0;
   assert.match(scene, /paintedSetFor/, "SpotScene consults the painted manifest");
   assert.match(scene, /painted\.backdrop/, "SpotScene renders the painted backdrop");
   assert.match(scene, /paintedSpriteFor/, "SpotScene resolves placements to sprites");
+  // Grounding: painted placements sit in a soft contact shadow
+  // drawn from the placement itself (identical across the
+  // original/variant pair), skipped for airborne slots.
+  assert.match(scene, /cshadow/, "SpotScene defines the painted contact-shadow gradient");
+  assert.match(scene, /airSlots/, "SpotScene keeps airborne slots shadow-free");
 }

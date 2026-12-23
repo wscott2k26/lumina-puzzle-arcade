@@ -2051,6 +2051,15 @@ export default function SpotScene({ themeId, placements, side = "original", diff
         <Backdrop uid={`${uid}-${theme.id}`} />
       )}
       {painted && <RecolorFilters set={painted} uid={uid} />}
+      {painted && (
+        <defs>
+          <radialGradient id={`${uid}-cshadow`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#000000" stopOpacity=".34" />
+            <stop offset="70%" stopColor="#000000" stopOpacity=".16" />
+            <stop offset="100%" stopColor="#000000" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+      )}
       {ordered.map((placement) => {
         const obj = objectById.get(placement.objectId);
         if (!obj) return null;
@@ -2064,8 +2073,18 @@ export default function SpotScene({ themeId, placements, side = "original", diff
           // placement's palette picks the object's per-object
           // recolor spec (spotPainted.js), applied as an SVG filter.
           const recolor = paintedRecolorFor(painted, placement.objectId, paletteIndex);
+          // Grounding: a soft contact shadow under every grounded
+          // placement (airborne slots — open sky, high windows —
+          // get none). The shadow is a pure function of the
+          // placement, drawn inside the placement's own transform
+          // exactly like the vector art's baked-in ground ellipses:
+          // it moves, resizes and flips with the object, is never
+          // touched by the recolor filter, and so can never become
+          // a difference the key doesn't know about.
+          const grounded = !(theme.airSlots || []).includes(placement.slotIndex);
           return (
             <g key={placement.key} transform={`translate(${placement.x} ${placement.y}) scale(${placement.flip ? -placement.scale : placement.scale} ${placement.scale})`}>
+              {grounded && <ellipse cx="0" cy="19.6" rx="15.5" ry="3.4" fill={`url(#${uid}-cshadow)`} />}
               <image
                 href={sprite}
                 x="-24"

@@ -15,6 +15,7 @@ Cell order is left-to-right, top-to-bottom. Every sprite is validated:
 it must contain both transparent and opaque pixels and no strong magenta
 residue in opaque pixels; failures are reported, never silently shipped.
 """
+import os
 import sys
 from pathlib import Path
 
@@ -22,7 +23,11 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-MAX_SPRITE = 320  # px on the long side — sprites render at ~110 device px
+# px on the long side — sprites render at ~110 device px. The five
+# rollout worlds key at 256 (SPOT_MAX_SPRITE=256): at display size
+# the eye-check on validation composites showed no visible loss,
+# and it keeps the six-world payload lean. Garden stays 320.
+MAX_SPRITE = int(os.environ.get("SPOT_MAX_SPRITE", "320"))
 
 
 def sample_key(sheet: Image.Image) -> np.ndarray:
