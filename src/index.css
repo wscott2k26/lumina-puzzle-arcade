@@ -206,6 +206,30 @@
       linear-gradient(180deg, color-mix(in srgb, var(--world-from) 38%, #061428) 0%, #061428 52%, #050f22 100%);
   }
 
+  /* Premium color themes — recolor the app backdrop on every screen.
+     PlayerContext sets html[data-theme]; a stored Premium theme falls back
+     to the free Midnight default whenever the entitlement is inactive.
+     Per-game color worlds (inside .lumina-bg.world-*) keep their own
+     identity and are intentionally not overridden. */
+  html[data-theme="aurora"] .lumina-bg:not([class*="world-"]) {
+    background:
+      radial-gradient(90% 70% at 0% 0%, rgba(124, 58, 237, .42), transparent 58%),
+      radial-gradient(70% 58% at 100% 8%, rgba(45, 212, 191, .18), transparent 52%),
+      linear-gradient(180deg, #1b1040 0%, #120b31 46%, #0b0724 100%);
+  }
+  html[data-theme="ember"] .lumina-bg:not([class*="world-"]) {
+    background:
+      radial-gradient(90% 70% at 0% 0%, rgba(157, 23, 77, .4), transparent 58%),
+      radial-gradient(70% 58% at 100% 8%, rgba(245, 158, 11, .16), transparent 52%),
+      linear-gradient(180deg, #2b0f22 0%, #200a1a 46%, #170714 100%);
+  }
+  html[data-theme="lagoon"] .lumina-bg:not([class*="world-"]) {
+    background:
+      radial-gradient(90% 70% at 0% 0%, rgba(15, 118, 110, .42), transparent 58%),
+      radial-gradient(70% 58% at 100% 8%, rgba(34, 211, 238, .16), transparent 52%),
+      linear-gradient(180deg, #062a33 0%, #052028 46%, #04161d 100%);
+  }
+
   .play-panel {
     border: 1px solid rgba(255,255,255,.16);
     background:

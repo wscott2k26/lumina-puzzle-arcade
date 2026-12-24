@@ -33,6 +33,18 @@ import {
   successFraction,
   updateRating,
 } from "@/lib/adaptive";
+import {
+  PREMIUM_PRICE_FALLBACK,
+  effectiveCoachKind,
+  effectiveThemeId,
+  labAccessFor,
+  labStateFor,
+  loadCachedEntitlement,
+  purchasePremium,
+  recordLabPlay,
+  restorePremium,
+  revalidatePremium,
+} from "@/lib/premium";
 import { useAuth } from "@/lib/AuthContext";
 import { celebrateMilestone, celebrateTriumph, grantUnlocksFor } from "@/lib/celebrations";
 import { TROPHIES, diffNewTrophies, earnedTrophyIds, loadTrophyCase, recordTrophyAwards } from "@/lib/trophies";
@@ -107,12 +119,32 @@ export function PlayerProvider({ children }) {
 
   useEffect(() => { challengesRef.current = challenges; }, [challenges]);
   const [cloudState, setCloudState] = useState("guest");
+  // Premium entitlement: starts from the local cache for first paint, then a
+  // live store bridge (when this build has one) revalidates. No bridge ->
+  // fail-closed free, exactly as the free tier should be.
+  const [premiumState, setPremiumState] = useState(() => ({
+    entitled: false,
+    storeAvailable: false,
+    price: PREMIUM_PRICE_FALLBACK,
+    cachedEntitled: loadCachedEntitlement().entitled,
+  }));
+
+  useEffect(() => {
+    let cancelled = false;
+    revalidatePremium()
+      .then((state) => { if (!cancelled) setPremiumState({ ...state, cachedEntitled: state.entitled }); })
+      .catch(() => { /* fail-closed: stay free */ });
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     playerRef.current = player;
     savePlayer(player);
-    if (typeof document !== "undefined") document.documentElement.dataset.comfort = player.settings?.comfortMode ? "true" : "false";
-  }, [player]);
+    if (typeof document !== "undefined") {
+      document.documentElement.dataset.comfort = player.settings?.comfortMode ? "true" : "false";
+      document.documentElement.dataset.theme = effectiveThemeId(player, premiumState.entitled);
+    }
+  }, [player, premiumState.entitled]);
 
   useEffect(() => {
     setPlayer((prev) => withTodayDaily(prev, date));
@@ -449,6 +481,7 @@ export function PlayerProvider({ children }) {
         }
         next = { ...next, adapt };
       }
+      if (lab && data.slug) next = recordLabPlay(next, data.slug, date);
       return lab ? next : unlockFor(next);
     });
   }, [date, isAuthenticated]);
@@ -597,6 +630,30 @@ export function PlayerProvider({ children }) {
     setPlayer((prev) => ({ ...prev, settings: { ...(prev.settings || {}), ...patch } }));
   }, []);
 
+  const buyPremium = useCallback(async () => {
+    const result = await purchasePremium();
+    if (result.entitled) {
+      const state = await revalidatePremium();
+      setPremiumState({ ...state, cachedEntitled: state.entitled });
+    }
+    return result;
+  }, []);
+
+  const restorePremiumAccess = useCallback(async () => {
+    const result = await restorePremium();
+    const state = await revalidatePremium();
+    setPremiumState({ ...state, cachedEntitled: state.entitled });
+    return result;
+  }, []);
+
+  const refreshPremium = useCallback(async () => {
+    const state = await revalidatePremium();
+    setPremiumState({ ...state, cachedEntitled: state.entitled });
+    return state;
+  }, []);
+
+  const labAccess = useCallback((slug) => labAccessFor(player, slug, { entitled: premiumState.entitled, date }), [player, premiumState.entitled, date]);
+
   const value = useMemo(() => ({
     player,
     challenges,
@@ -614,6 +671,15 @@ export function PlayerProvider({ children }) {
     day2BonusActive: player.retention?.day2BonusFor === date,
     day2BonusArmed: Boolean(player.retention?.day2BonusFor) && String(player.retention.day2BonusFor) > date,
     reviewEligible: reviewEligibility(player, date).eligible,
+    isPremium: premiumState.entitled,
+    premiumStoreAvailable: premiumState.storeAvailable,
+    premiumPrice: premiumState.price || PREMIUM_PRICE_FALLBACK,
+    buyPremium,
+    restorePremiumAccess,
+    refreshPremium,
+    labAccess,
+    labPlayedToday: labStateFor(player, date).played,
+    coachKind: effectiveCoachKind(player, premiumState.entitled),
     recordGameResult,
     markServed,
     completeChallenge,
@@ -624,7 +690,7 @@ export function PlayerProvider({ children }) {
     markReviewAsked,
     snoozeReview,
     updateSettings,
-  }), [player, challenges, challengeSource, challengeLoading, cloudState, user, recordGameResult, markServed, completeChallenge, claimDaily, claimDailyGift, claimWeeklyReward, buyStreakShield, markReviewAsked, snoozeReview, updateSettings, date]);
+  }), [player, challenges, challengeSource, challengeLoading, cloudState, user, premiumState, buyPremium, restorePremiumAccess, refreshPremium, labAccess, recordGameResult, markServed, completeChallenge, claimDaily, claimDailyGift, claimWeeklyReward, buyStreakShield, markReviewAsked, snoozeReview, updateSettings, date]);
 
   return <PlayerContext.Provider value={value}>{children}</PlayerContext.Provider>;
 }

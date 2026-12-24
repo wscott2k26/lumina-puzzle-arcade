@@ -40,7 +40,7 @@ function bestLabel(game, player) {
 
 export default function Home() {
   const navigate = useNavigate();
-  const { player, challenges, challengeSource, challengeLoading, level, levelXp, user, cloudState, skillScores, shields, streakAtRiskNow, day2BonusActive } = usePlayer();
+  const { player, challenges, challengeSource, challengeLoading, level, levelXp, user, cloudState, skillScores, shields, streakAtRiskNow, day2BonusActive, coachKind } = usePlayer();
   const completed = player.daily.completed.length;
   const total = challenges.length || 5;
   const workoutTier = workoutTierFor(player);
@@ -95,13 +95,13 @@ export default function Home() {
           <div className="premium-glass mt-4 flex items-center gap-3 rounded-[24px] p-3.5">
             <div className="medal-ring shrink-0" style={{ width: 58, height: 58 }}>
               <div className="medal-core grid h-full w-full place-items-center" style={{ background: `radial-gradient(circle at 32% 26%, ${gameTheme(nextChallenge.game).to}, ${gameTheme(nextChallenge.game).from} 78%)` }}>
-                <GameAvatar kind={nextChallenge.game} size={50} />
+                <GameAvatar kind={coachKind || nextChallenge.game} size={50} />
               </div>
             </div>
             <div className="min-w-0">
-              <p className="text-[9px] font-black uppercase tracking-[.2em] text-white/55">Today's coach</p>
+              <p className="text-[9px] font-black uppercase tracking-[.2em] text-white/55">{coachKind ? "Your coach" : "Today's coach"}</p>
               <p className="truncate text-sm font-black text-white">{nextChallenge.title}</p>
-              <p className="text-[11px] font-semibold leading-snug text-white/60">Your {gameTheme(nextChallenge.game).skill.toLowerCase()} mascot is warmed up and waiting.</p>
+              <p className="text-[11px] font-semibold leading-snug text-white/60">{coachKind ? "Your personal coach is on duty — the workout below is ready when you are." : `Your ${gameTheme(nextChallenge.game).skill.toLowerCase()} mascot is warmed up and waiting.`}</p>
             </div>
           </div>
         )}

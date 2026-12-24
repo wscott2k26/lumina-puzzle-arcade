@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Accessibility, AudioLines, BookOpen, Brain, Calculator, CheckCircle2, ChevronRight, Cloud, CloudOff, Flame, Grid2X2, Images, LayoutGrid, Lightbulb, Loader2, LogOut, Lock, Mail, Music, Shapes, Share2, Shield, Sparkles, Star, Target, Trash2, Trophy, UserCircle2, Volume2, Vibrate, Zap } from "lucide-react";
+import { Accessibility, AudioLines, BookOpen, Brain, Calculator, CheckCircle2, ChevronRight, Cloud, CloudOff, Crown, Flame, Grid2X2, Images, LayoutGrid, Lightbulb, Loader2, LogOut, Lock, Mail, Music, Shapes, Share2, Shield, Sparkles, Star, Target, Trash2, Trophy, UserCircle2, Volume2, Vibrate, Zap } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import AmbientBackground from "@/components/lumina/AmbientBackground";
 import BottomNav from "@/components/lumina/BottomNav";
+import GameAvatar from "@/components/lumina/GameAvatar";
 import GoogleIcon from "@/components/GoogleIcon";
 import TrophyImage from "@/components/lumina/TrophyImage";
 import RemindersSection from "@/components/lumina/RemindersSection";
@@ -11,6 +12,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { evaluateTrophies } from "@/lib/trophies";
 import { buildStatsShareText, buildTrophyShareText, shareText } from "@/lib/shareStats";
 import { SKILL_THEMES } from "@/lib/gameThemes";
+import { COACHES, COLOR_THEMES } from "@/lib/premium";
 import { hapticOn, soundOn } from "@/lib/gameFeedback";
 import { MAX_STREAK_SHIELDS, STREAK_SHIELD_COST, clearLocalProgress, SKILL_META, todayKey } from "@/lib/playerProgress";
 import { storageSet } from "@/lib/storage";
@@ -45,7 +47,7 @@ function recentDays() {
 
 export default function Profile() {
   const navigate = useNavigate();
-  const { player, level, levelXp, achievements, cloudState, user, skillScores, updateSettings, shields, buyStreakShield } = usePlayer();
+  const { player, level, levelXp, achievements, cloudState, user, skillScores, updateSettings, shields, buyStreakShield, isPremium, premiumPrice } = usePlayer();
   const { logout, isAuthenticated, signInGoogle } = useAuth();
   const [deleting, setDeleting] = useState(false);
   const [deleteArmed, setDeleteArmed] = useState(false);
@@ -226,6 +228,42 @@ export default function Profile() {
         <section className="mt-5"><div className="flex items-end justify-between"><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-white/30">Training spectrum</p><h2 className="mt-1 text-xl font-black text-white">Skill balance</h2></div><button onClick={() => navigate("/insights")} className="min-h-11 rounded-xl px-2 text-[10px] font-black text-[#86d3ed]">View insights</button></div><div className="premium-glass mt-3 space-y-3 rounded-[26px] p-4">{SKILL_META.map((skill) => { const theme = SKILL_THEMES[skill.key] || SKILL_THEMES.focus; return <div key={skill.key}><div className="flex justify-between text-[10px] font-black"><span className="text-white/45">{skill.label}</span><span className="text-white/70">{skillScores[skill.key] || 0}</span></div><div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/[.06]"><div className="h-full rounded-full" style={{ width: `${skillScores[skill.key] || 0}%`, background: `linear-gradient(90deg, ${theme.from}, ${theme.to})` }} /></div></div>; })}</div></section>
 
         <section className="premium-glass mt-5 rounded-[28px] p-4"><div className="flex items-center gap-3"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#03bffc]/12 text-[#86d3ed]"><Shield className="h-5 w-5" /></div><div className="min-w-0 flex-1"><p className="text-sm font-black text-white">Streak Shields · <span className="tnum">{shields} ready</span></p><p className="mt-1 text-xs leading-5 text-white/40">A shield automatically saves your streak when a day gets missed. One refills free every Monday.</p></div></div><button onClick={buyStreakShield} disabled={shields >= MAX_STREAK_SHIELDS || player.lumens < STREAK_SHIELD_COST} className="mt-4 min-h-11 w-full rounded-2xl bg-white text-xs font-black text-[#024fc0] disabled:cursor-not-allowed disabled:opacity-40">{shields >= MAX_STREAK_SHIELDS ? "Shield pouch is full" : `Add a shield · ${STREAK_SHIELD_COST} Lumens`}</button></section>
+
+        <section className="premium-glass mt-5 rounded-[28px] p-4"><div className="flex items-center gap-3"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#fbbf24]/12 text-[#fbbf24]"><Crown className="h-5 w-5" /></div><div className="min-w-0 flex-1"><p className="text-sm font-black text-white">{isPremium ? "Lumina Premium — active" : "Lumina Premium"}</p><p className="mt-1 text-xs leading-5 text-white/40">{isPremium ? "The full Skill Lab, advanced insights, exclusive coaches and color themes are unlocked." : `${premiumPrice} once — no subscription. The full Skill Lab, advanced insights, exclusive coaches and themes.`}</p></div></div><button onClick={() => navigate("/premium")} className="mt-4 min-h-11 w-full rounded-2xl bg-white text-xs font-black text-[#024fc0]">{isPremium ? "View Premium" : "See Premium"}</button></section>
+
+        <section className="premium-glass mt-5 rounded-[28px] p-4">
+          <p className="text-sm font-black text-white">Your coach</p>
+          <p className="mt-1 text-xs leading-5 text-white/40">Pick the mascot who greets you on the home screen, or let the daily workout choose.</p>
+          <div className="mt-3 grid grid-cols-5 gap-2">
+            <button onClick={() => updateSettings({ coach: null })} className={`flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-2xl border px-1 ${!player.settings?.coach ? "border-[#03bffc]/50 bg-[#024fc0]/25" : "border-white/10 bg-white/[.04]"}`}>
+              <Sparkles className="h-5 w-5 text-[#86d3ed]" /><span className="text-[8px] font-black uppercase tracking-wide text-white/60">Daily</span>
+            </button>
+            {COACHES.map((coach) => {
+              const locked = coach.premium && !isPremium;
+              const selected = player.settings?.coach === coach.kind;
+              return (
+                <button key={coach.kind} onClick={() => (locked ? navigate("/premium") : updateSettings({ coach: coach.kind }))} className={`relative flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-2xl border px-1 ${selected ? "border-[#03bffc]/50 bg-[#024fc0]/25" : "border-white/10 bg-white/[.04]"}`}>
+                  <GameAvatar kind={coach.kind} size={36} mode="svg" />
+                  <span className="text-[8px] font-black uppercase tracking-wide text-white/60">{coach.skill}</span>
+                  {locked && <span className="absolute right-1.5 top-1.5 grid h-4 w-4 place-items-center rounded-full bg-black/40"><Lock className="h-2.5 w-2.5 text-[#fbbf24]" /></span>}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-4 text-sm font-black text-white">Color theme</p>
+          <div className="mt-3 grid grid-cols-4 gap-2">
+            {COLOR_THEMES.map((theme) => {
+              const locked = theme.premium && !isPremium;
+              const selected = (player.settings?.theme || "midnight") === theme.id;
+              return (
+                <button key={theme.id} onClick={() => (locked ? navigate("/premium") : updateSettings({ theme: theme.id }))} className={`relative overflow-hidden rounded-2xl border p-1.5 ${selected ? "border-[#03bffc]/60" : "border-white/10"}`}>
+                  <span className="block h-9 rounded-xl" style={{ background: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }} />
+                  <span className="mt-1.5 flex items-center justify-center gap-1 text-[8px] font-black uppercase tracking-wide text-white/60">{theme.name}{locked && <Lock className="h-2.5 w-2.5 text-[#fbbf24]" />}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
         <section className="mt-5"><div className="flex items-end justify-between"><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-white/30">Momentum</p><h2 className="mt-1 text-xl font-black text-white">Last 7 days</h2></div><span className="text-xs font-black text-[#86d3ed]">🔥 {player.streak}</span></div><div className="premium-glass mt-3 grid grid-cols-7 gap-2 rounded-[26px] p-4">{days.map((day) => { const active = player.activeDates.includes(day.key); return <div key={day.key} className="text-center"><div className={`mx-auto grid h-9 w-9 place-items-center rounded-xl border text-xs font-black ${active ? "border-[#03bffc]/40 bg-[#024fc0] text-white" : "border-white/[.06] bg-white/[.03] text-white/20"}`}>{active ? "L" : "·"}</div><p className="mt-2 text-[9px] font-bold text-white/30">{day.label}</p></div>; })}</div></section>
 
