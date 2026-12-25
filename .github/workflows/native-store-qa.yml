@@ -32,8 +32,8 @@ jobs:
         run: npm run qa
       - name: Sync existing Android project and preserve shipped icon
         env:
-          LUMINA_VERSION_NAME: "3.1.0"
-          LUMINA_VERSION_CODE: "5"
+          LUMINA_VERSION_NAME: "3.2.0"
+          LUMINA_VERSION_CODE: "6"
         run: |
           npx cap sync android
           npm run native:configure
@@ -43,8 +43,8 @@ jobs:
         run: |
           grep -R "com.stormandme.lumina" android/app/build.gradle* android/app/src/main/AndroidManifest.xml
           ! grep -R "usesCleartextTraffic=\"true\"" android/app/src/main/AndroidManifest.xml
-          grep -Eq 'versionCode[[:space:]]+5([[:space:]]|$)' android/app/build.gradle
-          grep -F 'versionName "3.1.0"' android/app/build.gradle
+          grep -Eq 'versionCode[[:space:]]+6([[:space:]]|$)' android/app/build.gradle
+          grep -F 'versionName "3.2.0"' android/app/build.gradle
           npm run identity
       - name: Build Android debug APK and release AAB
         working-directory: android
@@ -85,16 +85,16 @@ jobs:
         run: npm run qa
       - name: Sync existing iOS project
         env:
-          LUMINA_VERSION_NAME: "3.1.0"
-          LUMINA_VERSION_CODE: "5"
+          LUMINA_VERSION_NAME: "3.2.0"
+          LUMINA_VERSION_CODE: "6"
         run: |
           npx cap sync ios
           npm run native:configure
       - name: Verify bundle identity
         run: |
           grep -R "com.stormandme.lumina" ios/App/App.xcodeproj/project.pbxproj
-          grep -F 'MARKETING_VERSION = 3.1.0;' ios/App/App.xcodeproj/project.pbxproj
-          grep -F 'CURRENT_PROJECT_VERSION = 5;' ios/App/App.xcodeproj/project.pbxproj
+          grep -F 'MARKETING_VERSION = 3.2.0;' ios/App/App.xcodeproj/project.pbxproj
+          grep -F 'CURRENT_PROJECT_VERSION = 6;' ios/App/App.xcodeproj/project.pbxproj
       - name: Build iOS simulator app
         run: |
           if [ -d ios/App/App.xcworkspace ]; then
