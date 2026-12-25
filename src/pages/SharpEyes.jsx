@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Check, Compass, Eye, Lightbulb, Map, Sparkles } from "lucide-react";
+import EndActions from "@/components/game/EndActions";
 import GameNav from "@/components/game/GameNav";
 import DailyGoalBanner from "@/components/lumina/DailyGoalBanner";
 import GameChrome from "@/components/lumina/GameChrome";
@@ -235,6 +236,7 @@ export default function SharpEyes() {
               <button onClick={nextRound} className="min-h-12 flex-1 rounded-2xl bg-white font-extrabold text-[#701a75]">Next puzzle</button>
               <button onClick={() => setScreen("pick")} className="min-h-12 flex-1 rounded-2xl border border-white/15 bg-white/[.06] font-bold text-white">Change world</button>
             </div>
+            <EndActions game="eyes" primaryClassName="mt-3 min-h-12 w-full rounded-2xl border border-white/15 bg-white/[.06] font-black text-white" />
           </motion.section>
         )}
       </div>

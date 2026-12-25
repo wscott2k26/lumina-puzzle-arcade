@@ -12,7 +12,12 @@ const css = readFileSync(join(root, "src/index.css"), "utf8");
 assert.match(avatar, /function SvgAvatar/);
 assert.match(avatar, /function RenderAvatar/);
 assert.match(avatar, /mode !== "svg"/);
-assert.match(lab, /mode="svg"/);
+// v3.2.1 (Standard §2): Lab cards no longer stamp one skill mascot
+// across a whole category — each distinct game carries its own
+// glyph and palette from the per-game theme table.
+assert.match(lab, /studioGameTheme/);
+assert.match(lab, /GameGlyph/);
+assert.equal(lab.includes("avatarKindForSkill"), false, "Lab must not flatten games into per-skill avatars");
 assert.match(css, /mascot-float/);
 assert.match(css, /mascot-parallax/);
 assert.equal(css.includes("three.js") || avatar.includes("three"), false);

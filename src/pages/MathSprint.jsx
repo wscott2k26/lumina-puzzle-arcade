@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Calculator } from "lucide-react";
+import EndActions from "@/components/game/EndActions";
 import GameNav from "@/components/game/GameNav";
 import DailyGoalBanner from "@/components/lumina/DailyGoalBanner";
 import GameChrome from "@/components/lumina/GameChrome";
@@ -106,5 +107,5 @@ export default function MathSprint() {
     setOpts(choicesFor(first.answer));
     setDone(false);
   }
-  return <GameChrome className="world-math"><div className="mx-auto w-full max-w-md"><GameNav title={`${score} pts`} subtitle="Math Sprint" /><div className="mt-4"><DailyGoalBanner game="math" /></div><section className="play-panel world-math mt-4 rounded-[34px] p-6 text-center"><Calculator className="mx-auto h-7 w-7 text-cyan-100" />{!done ? <><p className="mt-4 text-xs font-bold uppercase tracking-wider text-white/60">Problem {index + 1}/{TOTAL}</p><h2 className="mt-8 text-5xl font-black text-white">{item.a} {item.op} {item.b}</h2><div className="mt-8 grid grid-cols-2 gap-3">{opts.map(v => <button key={v} onClick={() => pick(v)} className="choice-pad min-h-16 rounded-2xl text-xl">{v}</button>)}</div></> : <><h2 className="mt-5 text-3xl font-black text-white">Sprint complete</h2><p className="mt-2 text-white/70">{correct}/{TOTAL} correct</p><button onClick={reset} className="mt-6 min-h-12 w-full rounded-2xl bg-white font-black text-[#0369a1]">Play again</button></>}</section></div></GameChrome>;
+  return <GameChrome className="world-math"><div className="mx-auto w-full max-w-md"><GameNav title={`${score} pts`} subtitle="Math Sprint" /><div className="mt-4"><DailyGoalBanner game="math" /></div><section className="play-panel world-math mt-4 rounded-[34px] p-6 text-center"><Calculator className="mx-auto h-7 w-7 text-cyan-100" />{!done ? <><p className="mt-4 text-xs font-bold uppercase tracking-wider text-white/60">Problem {index + 1}/{TOTAL}</p><h2 className="mt-8 text-5xl font-black text-white">{item.a} {item.op} {item.b}</h2><div className="mt-8 grid grid-cols-2 gap-3">{opts.map(v => <button key={v} onClick={() => pick(v)} className="choice-pad min-h-16 rounded-2xl text-xl">{v}</button>)}</div></> : <><h2 className="mt-5 text-3xl font-black text-white">Sprint complete</h2><p className="mt-2 text-white/70">{correct}/{TOTAL} correct</p><EndActions game="math" onRestart={reset} primaryClassName="mt-6 min-h-12 w-full rounded-2xl bg-white font-black text-[#0369a1]" secondaryClassName="mt-3 min-h-12 w-full rounded-2xl border border-white/15 font-black text-white" /></>}</section></div></GameChrome>;
 }

@@ -127,16 +127,61 @@ const SKILL_STAT = {
   words: "word",
 };
 
-export const STUDIO_DRILLS = ROWS.map(([slug, title, skill, type, desc]) => ({
-  slug,
-  title,
-  skill,
-  type,
-  desc,
-  world: SKILL_WORLD[skill],
-  statGame: SKILL_STAT[skill],
-  rounds: type === "wait-tap" || type === "go-nogo" ? 6 : type === "sequence" ? 5 : 10,
-}));
+// v3.2.1 — the honest catalog (Storm And Me Standard §2). The 108
+// rows above are LEVELS of 19 distinct games, not 108 games. A level
+// keeps its slug (saved progress, lab allowance, and the engine all
+// key off it), but the catalog's top level is the parent game, and
+// every count the UI shows counts games and levels truthfully.
+const GAME_ROWS = [
+  ["stroop", "Stroop Clash", "Name the ink, ignore the word — the classic Stroop test at speed."],
+  ["match-color", "Hue Match", "Tap the color that was named, not the one shouting at you."],
+  ["odd-one", "Odd One Out", "Everything matches except one. Find it."],
+  ["direction", "Flip Arrows", "Arrows lie — tap the direction the rule demands."],
+  ["count", "Pulse Count", "Count the flashes of a single color, nothing else."],
+  ["go-nogo", "Go / No-Go", "Tap on green. Freeze on everything else."],
+  ["wait-tap", "Wait For It", "Hold… hold… tap the instant it fires."],
+  ["sequence", "Echo Sequence", "Watch the pattern light up, then play it back."],
+  ["pair-flash", "Flash Pairs", "A scene flashes once — remember what you saw."],
+  ["nback", "One-Back", "Was this the same as the one before it?"],
+  ["math", "Fast Math", "Quick sums against the clock."],
+  ["compare", "Bigger Wins", "Two values enter. Tap the larger."],
+  ["even-odd", "Even or Odd", "Call the parity before the clock does."],
+  ["pattern", "Pattern Next", "Find the rule. Pick what comes next."],
+  ["category", "Fits the Set", "Which one belongs with the set?"],
+  ["true-false", "True or False", "Judge the statement. No maybes."],
+  ["missing-letter", "Missing Letter", "One letter is gone. Put it back."],
+  ["scramble", "Unscramble", "The letters are right. The order is wrong."],
+  ["rhyme", "Rhyme Time", "Pick the word that rhymes."],
+];
+
+export const STUDIO_GAMES = GAME_ROWS.map(([id, title, blurb]) => ({ id, title, blurb }));
+
+export function studioGameById(id) {
+  return STUDIO_GAMES.find((game) => game.id === id) || null;
+}
+
+// Level numbers run inside each (game, skill) ladder, in catalog
+// order — Stroop Clash in Focus is Levels 1–7, Odd One Out carries a
+// Focus ladder and a Logic ladder, and so on.
+const levelCounters = new Map();
+export const STUDIO_DRILLS = ROWS.map(([slug, title, skill, type, desc]) => {
+  const ladderKey = `${type}:${skill}`;
+  const level = (levelCounters.get(ladderKey) || 0) + 1;
+  levelCounters.set(ladderKey, level);
+  return {
+    slug,
+    title,
+    skill,
+    type,
+    desc,
+    gameId: type,
+    gameTitle: studioGameById(type)?.title || title,
+    level,
+    world: SKILL_WORLD[skill],
+    statGame: SKILL_STAT[skill],
+    rounds: type === "wait-tap" || type === "go-nogo" ? 6 : type === "sequence" ? 5 : 10,
+  };
+});
 
 export function studioBySlug(slug) {
   return STUDIO_DRILLS.find((drill) => drill.slug === slug) || null;
@@ -147,4 +192,30 @@ export function studioBySkill() {
     (groups[drill.skill] ||= []).push(drill);
     return groups;
   }, {});
+}
+
+// The Lab's top level: per skill, the distinct games that live there,
+// each with its levels in order.
+export function studioGamesBySkill() {
+  const bySkill = {};
+  for (const drill of STUDIO_DRILLS) {
+    const skillGroups = (bySkill[drill.skill] ||= new Map());
+    if (!skillGroups.has(drill.gameId)) {
+      skillGroups.set(drill.gameId, { game: studioGameById(drill.gameId), variants: [] });
+    }
+    skillGroups.get(drill.gameId).variants.push(drill);
+  }
+  return Object.fromEntries(
+    Object.entries(bySkill).map(([skill, groups]) => [skill, [...groups.values()]]),
+  );
+}
+
+// The next level inside the same (game, skill) ladder, if one exists.
+export function studioNextVariant(drill) {
+  if (!drill) return null;
+  return (
+    STUDIO_DRILLS.find(
+      (other) => other.gameId === drill.gameId && other.skill === drill.skill && other.level === drill.level + 1,
+    ) || null
+  );
 }

@@ -4,7 +4,8 @@ import GameNav from "@/components/game/GameNav";
 import GameChrome from "@/components/lumina/GameChrome";
 import { usePlayer } from "@/context/PlayerContext";
 import { haptic, hapticOn, playTone, soundOn } from "@/lib/gameFeedback";import { celebrateClear } from "@/lib/celebrations";
-import { studioBySlug } from "@/lib/studioCatalog";
+import { studioBySlug, studioNextVariant } from "@/lib/studioCatalog";
+import { studioGameTheme } from "@/lib/gameThemes";
 import { makeRound, STUDIO_BANKS } from "@/lib/studioEngine";
 
 const STUDIO_BANK_SIZES = {
@@ -264,14 +265,19 @@ export default function StudioPlay() {
   }
 
   const speedLabel = phase === "idle" ? "Start" : phase === "wait" ? "Wait…" : phase === "go" ? "TAP" : phase === "stop" ? "HOLD" : "Done";
+  const gameTheme = studioGameTheme(drill.type);
+  const nextVariant = studioNextVariant(drill);
 
   return (
     <GameChrome className={drill.world}>
       <div className="mx-auto w-full max-w-md">
         <GameNav title={`${score.toLocaleString()} pts`} subtitle={drill.title} />
-        <section className={`skill-world ${drill.world} mt-4 overflow-hidden rounded-[32px] p-6 text-center`}>
+        <section
+          className={`skill-world ${drill.world} mt-4 overflow-hidden rounded-[32px] p-6 text-center`}
+          style={{ "--world-from": gameTheme.from, "--world-to": gameTheme.to, "--world-glow": gameTheme.glow }}
+        >
           <div className="relative z-10">
-            <p className="text-[10px] font-black uppercase tracking-[.22em] text-white/70">{drill.skill} · round {Math.min(round, total)}/{total}</p>
+            <p className="text-[10px] font-black uppercase tracking-[.22em] text-white/70">{drill.gameTitle} · Level {drill.level} · round {Math.min(round, total)}/{total}</p>
             {!done && isSpeed && (
               <button onClick={speedTap} className={`mt-6 grid min-h-[360px] w-full place-items-center rounded-[28px] border text-white shadow-[inset_0_2px_6px_rgba(255,255,255,.14),inset_0_-18px_30px_rgba(0,0,0,.3),0_16px_32px_rgba(3,8,24,.35)] transition ${phase === "go" ? "border-emerald-200/60 bg-[radial-gradient(80%_60%_at_50%_38%,rgba(110,231,183,.4),rgba(5,46,32,.25)_70%)]" : phase === "stop" ? "border-rose-300/50 bg-[radial-gradient(80%_60%_at_50%_38%,rgba(253,164,175,.32),rgba(60,8,20,.25)_70%)]" : "border-white/15 bg-[radial-gradient(80%_60%_at_50%_38%,rgba(255,255,255,.1),rgba(0,0,0,.28)_72%)]"}`}>
                 <div>
@@ -312,8 +318,26 @@ export default function StudioPlay() {
               <>
                 <h2 className="mt-10 text-3xl font-black text-white">Session complete</h2>
                 <p className="mt-2 text-white/70">{correct}/{total} correct</p>
-                <button onClick={restart} className="mt-6 min-h-12 w-full rounded-2xl bg-white font-black text-[#024fc0]">Play again</button>
-                <button onClick={() => navigate("/lab")} className="mt-3 min-h-12 w-full rounded-2xl border border-white/15 font-black text-white">More games</button>
+                {nextVariant ? (
+                  <>
+                    <button
+                      onClick={() => navigate(`/lab/${nextVariant.slug}`, { state: { from: "/lab" } })}
+                      className="mt-6 min-h-12 w-full rounded-2xl bg-white font-black text-[#024fc0]"
+                    >
+                      Next level · {nextVariant.title}
+                    </button>
+                    <div className="mt-3 flex gap-3">
+                      <button onClick={restart} className="min-h-12 flex-1 rounded-2xl border border-white/15 font-black text-white">Play again</button>
+                      <button onClick={() => navigate("/lab")} className="min-h-12 flex-1 rounded-2xl border border-white/15 font-black text-white">Done</button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <button onClick={() => navigate("/lab")} className="mt-6 min-h-12 w-full rounded-2xl bg-white font-black text-[#024fc0]">Done</button>
+                    <button onClick={restart} className="mt-3 min-h-12 w-full rounded-2xl border border-white/15 font-black text-white">Play again</button>
+                    <p className="mt-3 text-[11px] font-bold text-white/50">That was the last {drill.gameTitle} level — nice climb.</p>
+                  </>
+                )}
               </>
             )}
           </div>

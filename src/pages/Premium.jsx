@@ -6,16 +6,17 @@ import BottomNav from "@/components/lumina/BottomNav";
 import GameAvatar from "@/components/lumina/GameAvatar";
 import { usePlayer } from "@/context/PlayerContext";
 import { COLOR_THEMES, FREE_LAB_DAILY_ALLOWANCE, PREMIUM_COACH_KINDS } from "@/lib/premium";
-import { STUDIO_DRILLS } from "@/lib/studioCatalog";
+import { STUDIO_DRILLS, STUDIO_GAMES } from "@/lib/studioCatalog";
 
 const STUDIO_COUNT = STUDIO_DRILLS.length;
+const GAME_COUNT = STUDIO_GAMES.length;
 
 const UNLOCKS = [
   {
     icon: Zap,
     kind: "speed",
     title: "The full Skill Lab",
-    body: `All ${STUDIO_COUNT} drills, unlimited. The free tier includes ${FREE_LAB_DAILY_ALLOWANCE} fresh drills a day — Premium removes the daily cap for good.`,
+    body: `All ${GAME_COUNT} games — ${STUDIO_COUNT} levels — unlimited. The free tier includes ${FREE_LAB_DAILY_ALLOWANCE} fresh drills a day — Premium removes the daily cap for good.`,
   },
   {
     icon: TrendingUp,

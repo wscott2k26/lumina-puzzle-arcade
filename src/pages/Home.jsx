@@ -13,7 +13,7 @@ import SignInCard from "@/components/lumina/SignInCard";
 import StartSlab from "@/components/lumina/StartSlab";
 import { usePlayer } from "@/context/PlayerContext";
 import { gameTheme } from "@/lib/gameThemes";
-import { gameLevelFor, workoutDayCount, workoutTierFor } from "@/lib/playerProgress";
+import { GAME_META, gameLevelFor, workoutDayCount, workoutTierFor } from "@/lib/playerProgress";
 import { speakStart } from "@/lib/mascotVoice";
 
 const GAMES = [
@@ -101,7 +101,7 @@ export default function Home() {
             <div className="min-w-0">
               <p className="text-[9px] font-black uppercase tracking-[.2em] text-white/55">{coachKind ? "Your coach" : "Today's coach"}</p>
               <p className="truncate text-sm font-black text-white">{nextChallenge.title}</p>
-              <p className="text-[11px] font-semibold leading-snug text-white/60">{coachKind ? "Your personal coach is on duty — the workout below is ready when you are." : `Your ${gameTheme(nextChallenge.game).skill.toLowerCase()} mascot is warmed up and waiting.`}</p>
+              <p className="text-[11px] font-semibold leading-snug text-white/60">{coachKind ? "Your personal coach is on duty — the workout below is ready when you are." : `Your ${GAME_META[nextChallenge.game]?.name || "brain"} coach is warmed up and waiting.`}</p>
             </div>
           </div>
         )}
