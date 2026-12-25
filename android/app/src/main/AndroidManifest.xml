@@ -39,18 +39,4 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
-
-    <!-- Google Play Billing (Lumina Premium, one-time unlock).
-         The BILLING permission is declared by the Play Billing Library /
-         RevenueCat plugin at build time once the plugin is installed;
-         declaring it here keeps the merged manifest correct in every
-         build, and the queries block lets the app see the Play billing
-         service on Android 11+. -->
-    <uses-permission android:name="com.android.vending.BILLING" />
-
-    <queries>
-        <intent>
-            <action android:name="com.android.vending.billing.InAppBillingService.BIND" />
-        </intent>
-    </queries>
 </manifest>
