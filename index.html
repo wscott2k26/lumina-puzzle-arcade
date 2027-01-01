@@ -19,9 +19,43 @@
     <link rel="icon" href="/lumina-mark.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Lumina — Brain Games & Daily Training</title>
+    <style>
+      /* Boot watchdog styling (Guideline 4.2 fix): the page is Lumina navy
+         from the first paint — never a white screen — and if the app bundle
+         fails to start, a visible retry card replaces a blank page. */
+      html, body { background: #070B1D; margin: 0; }
+      #bootFallback { position: fixed; inset: 0; z-index: 9999; background: #070B1D; display: flex; align-items: center; justify-content: center; padding: 24px; font-family: "Nunito", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      #bootFallback.hidden { display: none; }
+      #bootFallback .boot-card { text-align: center; max-width: 320px; }
+      #bootFallback .boot-title { font-weight: 800; font-size: 22px; letter-spacing: 1px; color: #EAF2FF; margin-bottom: 8px; }
+      #bootFallback p { color: #9FB4D8; font-weight: 600; font-size: 14px; margin: 0 0 16px; }
+      #bootRetryBtn { background: #EAF2FF; color: #0A1230; border: 0; border-radius: 999px; padding: 12px 32px; font-size: 15px; font-weight: 800; letter-spacing: 1px; cursor: pointer; }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <!-- Boot watchdog: main.jsx sets window.__LUMINA_BOOTED once the app
+         has started. If that never happens (script error / stalled load),
+         the fallback card below is shown instead of a blank screen. -->
+    <div id="bootFallback" class="hidden" role="alert">
+      <div class="boot-card">
+        <div class="boot-title">START-UP INTERRUPTED</div>
+        <p>Lumina took too long to start.</p>
+        <button id="bootRetryBtn" type="button">RETRY</button>
+      </div>
+    </div>
+    <script>
+      (function () {
+        function showFallback() {
+          var f = document.getElementById('bootFallback');
+          if (f && !window.__LUMINA_BOOTED) f.classList.remove('hidden');
+        }
+        window.addEventListener('error', function () { setTimeout(showFallback, 1500); }, true);
+        setTimeout(showFallback, 8000);
+        var b = document.getElementById('bootRetryBtn');
+        if (b) b.addEventListener('click', function () { location.reload(); });
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
